@@ -4,6 +4,7 @@ import approvedCutouts from "./approved-cutouts.json" with { type: "json" };
 import existingCutouts from "./existing-cutouts.json" with { type: "json" };
 import atelierAssets from "./atelier-assets.json" with { type: "json" };
 import atelierPhotos from "./atelier-photos.json" with { type: "json" };
+import pinterestPhotos from "./pinterest-photos.json" with { type: "json" };
 export const assetUrl = (path) => path;
 export const photo = (id, w = 1200) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`;
@@ -523,6 +524,7 @@ export const assets = [
     .map((a) => ({ ...a, url: assetUrl(a.url) })),
   ...atelierAssets,
   ...atelierPhotos,
+  ...pinterestPhotos,
   ...originalAssets,
 ];
 // Existing websites may reference an archive image removed from the picker.
