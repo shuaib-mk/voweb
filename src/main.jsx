@@ -968,6 +968,7 @@ function App() {
                         )}
                         {type === "Templates" &&
                           index < 2 &&
+                          item.id.startsWith("curated-") &&
                           category === "All styles" &&
                           !query && (
                             <span
@@ -979,8 +980,8 @@ function App() {
                                 <Heart size={11} />
                               )}{" "}
                               {index === 0
-                                ? "COMMUNITY FAVORITE"
-                                : "MADE FOR BIG CELEBRATIONS"}
+                                ? "NEW COLLECTION"
+                                : "CURATED DESIGN"}
                             </span>
                           )}
                         <button
