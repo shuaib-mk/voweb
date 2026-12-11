@@ -58,7 +58,7 @@ const getSite = async (slug, columns = "*") => {
     "sites",
     `?slug=eq.${encodeURIComponent(slug)}&select=${columns}`,
   );
-  if (!r.ok) throw Error("Database unavailable");
+  if (!r.ok) throw Error(`Database unavailable (Supabase ${r.status}): ${(await r.text()).slice(0, 200)}`);
   return (await r.json())[0];
 };
 app.use((req, res, next) => {
