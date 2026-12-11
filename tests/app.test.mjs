@@ -6,6 +6,9 @@ import { readFile } from "node:fs/promises";
 import {
   templates,
   sections,
+  layoutNames,
+  heroLayouts,
+  heroVariantLayouts,
   palettes,
   fonts,
   assets,
@@ -27,7 +30,7 @@ async function request(path, body, token) {
 }
 test("catalog has complete, unique configurations and safe original art", () => {
   assert.ok(templates.length >= 572);
-  assert.equal(sections.length, 160);
+  assert.equal(sections.length, 404);
   assert.equal(palettes.length, 240);
   assert.equal(fonts.length, 80);
   assert.ok(assets.length >= 1408);
@@ -41,6 +44,20 @@ test("catalog has complete, unique configurations and safe original art", () => 
     assert.ok(fonts.some((f) => f.name === p.font));
   }
   assert.ok(!motifSvg(1, '" onload="alert(1)"').includes('onload="'));
+});
+test("all layout choices resolve to a working section and preserve old hero choices", () => {
+  assert.deepEqual(heroVariantLayouts.slice(0, 8), [
+    "botanical", "split", "editorial", "royal",
+    "minimal", "classic", "arch", "coastal",
+  ]);
+  assert.equal(new Set(heroLayouts).size, heroLayouts.length);
+  for (const kind of new Set(sections.map((s) => s.kind))) {
+    const choices = sections.filter((s) => s.kind === kind);
+    assert.equal(choices.length, kind === "hero" ? heroLayouts.length : layoutNames.length);
+    assert.deepEqual(choices.map((s) => s.variant), choices.map((_, i) => i));
+    if (kind === "hero")
+      for (const choice of choices) assert.equal(choice.heroLayout, heroVariantLayouts[choice.variant]);
+  }
 });
 test("publishing protects owner keys and RSVPs while guests can respond", async () => {
   const slug = "test-api-" + Date.now();

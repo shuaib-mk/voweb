@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { assetById, motifSvg } from "./library";
+import { assetById, motifSvg, pinterestPhotos } from "./library";
+import layoutCSS from "./layouts.css?raw";
 export function useFont(font) {
   useEffect(() => {
     const id = "font-" + font.replaceAll(" ", "-");
@@ -177,7 +178,7 @@ export function Wedding({ project: p, slug, preview = false }) {
         "--hero": `url("${safeUrl(p.image)}")`,
       }}
     >
-      <style>{weddingCSS + decorationCSS}</style>
+      <style>{weddingCSS + decorationCSS + layoutCSS}</style>
       <nav className="w-nav">
         <a href="#hero">{p.couple}</a>
         <div>
@@ -231,7 +232,7 @@ export function Wedding({ project: p, slug, preview = false }) {
                     We saved you a seat
                   </a>
                 )}
-                {["arch", "botanical", "classic", "poster", "garland", "letter", "deco", "gallery-wall"].includes(heroLayout) && (
+                {["arch", "botanical", "classic", "poster", "garland", "letter", "deco", "gallery-wall", "vignette", "album", "ribbon", "chapel", "polaroid"].includes(heroLayout) && (
                   <img
                     className="hero-img"
                     src={safeUrl(p.image)}
@@ -239,7 +240,7 @@ export function Wedding({ project: p, slug, preview = false }) {
                   />
                 )}
               </div>
-              {["split", "column", "panorama"].includes(heroLayout) && (
+              {["split", "column", "panorama", "filmstrip", "modernist"].includes(heroLayout) && (
                 <img
                   className="hero-img"
                   src={safeUrl(p.image)}
@@ -419,7 +420,10 @@ export function Wedding({ project: p, slug, preview = false }) {
       <footer className="w-footer">
         Made with love. Made with Voweb.
         <small>
-          Photography: Unsplash & Pexels · Original artwork: Voweb
+          Photography: Unsplash & Pexels
+          {pinterestPhotos.some((photo) => [p.image, ...p.gallery].includes(photo.url)) && (
+            <> · <a href={pinterestPhotos.find((photo) => [p.image, ...p.gallery].includes(photo.url)).sourceUrl} target="_blank" rel="noreferrer">Pinterest source</a></>
+          )} · Original artwork: Voweb
         </small>
         {artCredits.length > 0 && <details className="w-credits"><summary>Artwork credits</summary>{artCredits.map((asset) => <p key={asset.id}><a href={asset.sourceUrl} target="_blank" rel="noreferrer">{asset.name}</a> by {asset.author} · <a href={asset.licenseUrl} target="_blank" rel="noreferrer">{asset.license}</a></p>)}</details>}
       </footer>

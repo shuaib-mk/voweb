@@ -1205,6 +1205,27 @@ button:hover {
 .s-7 .eyebrow {
   color: #c9d3b5;
 }
+.section-thumb.s-8{border-left:4px solid #657253;text-align:left}
+.section-thumb.s-9 .section-images{display:grid;grid-template-columns:2fr 1fr 1fr}
+.section-thumb.s-10{border:2px solid #657253;outline:1px solid #a8b394;outline-offset:-12px}
+.section-thumb.s-11{text-align:left;padding-left:35%}
+.section-thumb.s-12{background:#f1e7df;box-shadow:8px 8px 0 #d5c4b5;transform:rotate(-1deg)}
+.section-thumb.s-13{border-inline:14px solid #657253}
+.section-thumb.s-14{text-align:left;columns:2}
+.section-thumb.s-15{border:24px solid #e3e8da}
+.section-thumb.s-16{border-radius:70px 70px 0 0;background:#eee6db}
+.section-thumb.s-17 h3{font-size:34px;font-style:italic}
+.section-thumb.s-18{background:#48543f;color:#fff}
+.section-thumb.s-19{border-top:2px solid #657253;border-bottom:2px solid #657253}
+.section-thumb.hero-filmstrip{position:relative;overflow:hidden;background:#48543f;color:#fff;text-align:right}
+.section-thumb.hero-filmstrip .section-images{position:absolute;left:0;top:0;bottom:0;width:38%;height:100%;filter:grayscale(1)}
+.section-thumb.hero-vignette{border-radius:45% 45% 0 0;background:#f0e5e5}
+.section-thumb.hero-album{border-block:2px solid #657253}
+.section-thumb.hero-ribbon{background:#eee4d9;outline:1px solid #657253;outline-offset:-15px}
+.section-thumb.hero-chapel{border:1px solid #657253;border-radius:45% 45% 0 0}
+.section-thumb.hero-sunset{background:#8d735d;color:#fff;text-align:left}
+.section-thumb.hero-polaroid .section-images img{border:6px solid white;border-bottom-width:14px;transform:rotate(-7deg);box-shadow:0 5px 12px #0002}
+.section-thumb.hero-modernist{background:#48543f;color:#fff;text-align:left}
 .s-line {
   height: 3px;
   width: 80%;

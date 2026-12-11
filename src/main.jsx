@@ -42,6 +42,9 @@ import {
 import {
   templates,
   sections,
+  layoutNames,
+  heroLayouts,
+  heroVariantLayouts,
   palettes,
   fonts,
   assets,
@@ -185,7 +188,7 @@ function TemplateThumb({ item, large = false }) {
 }
 function SectionThumb({ item }) {
   return (
-    <div className={`section-thumb s-${item.variant}`}>
+    <div className={`section-thumb s-${item.variant} ${item.heroLayout ? "hero-" + item.heroLayout : ""}`}>
       <span className="eyebrow">{item.layout}</span>
       <h3>
         {item.kind === "hero"
@@ -322,16 +325,7 @@ function App() {
         ...item,
         ...(item.kind === "hero"
           ? {
-              heroLayout: [
-                "botanical",
-                "split",
-                "editorial",
-                "royal",
-                "minimal",
-                "classic",
-                "arch",
-                "coastal",
-              ][item.variant],
+              heroLayout: item.heroLayout || heroVariantLayouts[item.variant],
             }
           : {}),
         id: crypto.randomUUID(),
@@ -645,7 +639,7 @@ function App() {
               </span>
               <span>
                 <Layers size={15} />
-                <b>160</b> flexible sections
+                <b>{sections.length}</b> flexible sections
               </span>
               <span>
                 <Palette size={15} />
@@ -1208,8 +1202,8 @@ function App() {
               <p>
                 Our {libraryCount.toLocaleString()} library items include{" "}
                 {templates.length}
-                template configurations across 32 wedding styles and 16 hero layouts,
-                160 sections across 20 content types and eight layouts, 240 palettes,
+                template configurations across 32 wedding styles and {heroLayouts.length} hero layouts,
+                {sections.length} sections across 20 content types and {layoutNames.length} section layouts, 240 palettes,
                 80 Google Fonts, and {assets.length} photos and artworks including{" "}
                 {studioCount} studio and sourced decorative pieces.
               </p>
@@ -1219,14 +1213,14 @@ function App() {
                 New collections can be added without rebuilding the editor.
               </p>
               <p>
-                Photography is served by Unsplash and Pexels. Each photo in the
+                Photography is served by Unsplash, Pexels, and Pinterest. Each photo in the
                 library includes a source link. Fonts are served by Google
                 Fonts. Original Voweb artwork is free to use in your wedding
                 website.
               </p>
               <p>
-                Pinterest is an inspiration source; no Pinterest imagery is
-                redistributed in this collection.
+                Pinterest photographs can be selected as cover images and link
+                back to their original image source.
               </p>
             </div>
           )}
@@ -1381,7 +1375,9 @@ function ResourcePreview({ resource: { item, type }, onUse }) {
             ? "Beautiful typography, freely available through Google Fonts."
             : type === "Color palettes"
               ? "A harmonious set of colors for your text, accents, and background."
-              : `Source: ${item.source}. Free to use in your wedding website.`}
+              : item.source === "Pinterest"
+                ? "Source: Pinterest. View the original image and its usage rights before publishing."
+                : `Source: ${item.source}. Free to use in your wedding website.`}
       </p>
       {item.author && (
         <p className="asset-credit">
@@ -1445,16 +1441,7 @@ function Editor({ project: p, update, onClose, notify }) {
               [key]: value,
               ...(key === "variant" && s.kind === "hero"
                 ? {
-                    heroLayout: [
-                      "botanical",
-                      "split",
-                      "editorial",
-                      "royal",
-                      "minimal",
-                      "classic",
-                      "arch",
-                      "coastal",
-                    ][value],
+                    heroLayout: heroVariantLayouts[value],
                   }
                 : {}),
             }
@@ -1474,16 +1461,7 @@ function Editor({ project: p, update, onClose, notify }) {
           ...item,
           ...(item.kind === "hero"
             ? {
-                heroLayout: [
-                  "botanical",
-                  "split",
-                  "editorial",
-                  "royal",
-                  "minimal",
-                  "classic",
-                  "arch",
-                  "coastal",
-                ][item.variant],
+                heroLayout: item.heroLayout || heroVariantLayouts[item.variant],
               }
             : {}),
           id: crypto.randomUUID(),
@@ -1884,21 +1862,12 @@ function Editor({ project: p, update, onClose, notify }) {
                       <label className="field">
                         Layout
                         <select
-                          value={s.variant}
+                          value={s.kind === "hero" ? Math.max(0, heroVariantLayouts.indexOf(s.heroLayout || p.layout)) : s.variant}
                           onChange={(e) =>
                             changeSection(i, "variant", Number(e.target.value))
                           }
                         >
-                          {[
-                            "Centered",
-                            "Split",
-                            "Editorial",
-                            "Framed",
-                            "Minimal",
-                            "Cards",
-                            "Soft arch",
-                            "Full bleed",
-                          ].map((x, i) => (
+                          {(s.kind === "hero" ? heroVariantLayouts : layoutNames).map((x, i) => (
                             <option value={i} key={x}>
                               {x}
                             </option>
@@ -1916,7 +1885,7 @@ function Editor({ project: p, update, onClose, notify }) {
                   }}
                 >
                   <Plus size={16} /> Add a section{" "}
-                  <span className="button-count">160</span>
+                  <span className="button-count">{sections.length}</span>
                 </button>
               </>
             ) : tab === "Decor" ? (
@@ -2004,24 +1973,14 @@ function Editor({ project: p, update, onClose, notify }) {
                         layout: e.target.value,
                         sections: p.sections.map((s) =>
                           s.kind === "hero"
-                            ? { ...s, heroLayout: e.target.value }
+                            ? { ...s, heroLayout: e.target.value, variant: heroVariantLayouts.indexOf(e.target.value) }
                             : s,
                         ),
                         updatedAt: Date.now(),
                       })
                     }
                   >
-                    {[
-                      "botanical",
-                      "royal",
-                      "minimal",
-                      "coastal",
-                      "editorial",
-                      "classic",
-                      "arch",
-                      "split",
-                      "poster", "ornate", "garland", "letter", "column", "panorama", "deco", "gallery-wall",
-                    ].map((l) => (
+                    {heroLayouts.map((l) => (
                       <option key={l}>{l}</option>
                     ))}
                   </select>

@@ -47,6 +47,18 @@ export const pexelsPhotos = [
   sourceUrl: `https://www.pexels.com/photo/${id}/`,
   kind: "Photography",
 }));
+// Photographs discovered on Pinterest; retain the original image URL for attribution.
+export const pinterestPhotos = [
+  ["549eaca078e34303f632605cbd63253e", "Garden wedding portrait"],
+  ["99085ccd08b832629de705530585310f", "Editorial wedding moment"],
+].map(([id, name], i) => ({
+  id: `pinterest-${i}`,
+  name,
+  url: `https://i.pinimg.com/736x/${id.slice(0, 2)}/${id.slice(2, 4)}/${id.slice(4, 6)}/${id}.jpg`,
+  source: "Pinterest",
+  sourceUrl: `https://i.pinimg.com/originals/${id.slice(0, 2)}/${id.slice(2, 4)}/${id.slice(4, 6)}/${id}.jpg`,
+  kind: "Photography",
+}));
 export const fontNames = [
   "Cormorant Garamond",
   "Playfair Display",
@@ -337,7 +349,8 @@ styleDefinitions.push(
   ["Retro", "Cherry on Top", "A love that feels like sunshine.", "Daisy & Max", 2, 170, "poster"],
 );
 const editionNames = ["Original", "Daylight", "Evening", "Keepsake", "Dawn", "Midnight", "Bloom", "Velvet", "Pearl", "Rose", "Golden", "Storybook", "Meadow", "Moonlight", "Summer", "Winter", "Heirloom", "Celebration"];
-const heroLayouts = ["botanical", "royal", "minimal", "coastal", "editorial", "classic", "arch", "split", "poster", "ornate", "garland", "letter", "column", "panorama", "deco", "gallery-wall"];
+export const heroLayouts = ["botanical", "royal", "minimal", "coastal", "editorial", "classic", "arch", "split", "poster", "ornate", "garland", "letter", "column", "panorama", "deco", "gallery-wall", "filmstrip", "vignette", "album", "ribbon", "chapel", "sunset", "polaroid", "modernist"];
+export const heroVariantLayouts = ["botanical", "split", "editorial", "royal", "minimal", "classic", "arch", "coastal", ...heroLayouts.filter((name) => !["botanical", "split", "editorial", "royal", "minimal", "classic", "arch", "coastal"].includes(name))];
 export const templates = Array.from({ length: editionNames.length }, (_, v) =>
   styleDefinitions.map(
     ([style, name, tagline, couple, img, pal, layout], i) => ({
@@ -405,14 +418,27 @@ export const layoutNames = [
   "Cards",
   "Soft arch",
   "Full bleed",
+  "Timeline",
+  "Mosaic",
+  "Double border",
+  "Side note",
+  "Postcard",
+  "Ribbon",
+  "Two columns",
+  "Inset",
+  "Scalloped",
+  "Portrait",
+  "Spotlight",
+  "Ruled",
 ];
 export const sections = sectionTypes.flatMap((kind) =>
-  layoutNames.map((layout, variant) => ({
+  (kind === "hero" ? heroVariantLayouts.map((name) => name.replaceAll("-", " ")) : layoutNames).map((layout, variant) => ({
     id: `${kind}-${variant}`,
     name: `${kind.replaceAll("-", " ").replace(/\b\w/g, (c) => c.toUpperCase())} · ${layout}`,
     kind,
     variant,
     layout,
+    ...(kind === "hero" ? { heroLayout: heroVariantLayouts[variant] } : {}),
   })),
 );
 export const motifNames = [
@@ -492,7 +518,7 @@ const originalAssets = colorFamilies
       sourceUrl: null,
     })),
   )
-  .concat(photos, pexelsPhotos);
+  .concat(photos, pexelsPhotos, pinterestPhotos);
 export const assets = [
   ...commonsArt
     .filter((a) => approvedCutouts.includes(a.id) || existingCutouts.includes(a.id))
