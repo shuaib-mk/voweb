@@ -47,6 +47,18 @@ export const pexelsPhotos = [
   sourceUrl: `https://www.pexels.com/photo/${id}/`,
   kind: "Photography",
 }));
+// Discovered on Unsplash's Pinterest board; downloaded from the original
+// Unsplash page under its free photo license, not from Pinterest's CDN.
+export const pinterestPhotos = [{
+  id: "pinterest-unsplash-floral",
+  name: "Soft pastel flowers — Planet Volumes",
+  url: assetUrl("/photos/pinterest-unsplash-floral.jpg"),
+  originalUrl: photo("photo-1782240930962-fed13d7f53a9"),
+  source: "Unsplash",
+  sourceUrl: "https://unsplash.com/photos/abstract-blurred-flowers-in-soft-pastel-colors-vT4PzlxQsPg",
+  pinterestUrl: "https://www.pinterest.com/pin/526147168990916245/",
+  kind: "Photography",
+}];
 export const fontNames = [
   "Cormorant Garamond",
   "Playfair Display",
@@ -492,7 +504,7 @@ const originalAssets = colorFamilies
       sourceUrl: null,
     })),
   )
-  .concat(photos, pexelsPhotos);
+  .concat(photos, pexelsPhotos, pinterestPhotos);
 export const assets = [
   ...commonsArt
     .filter((a) => approvedCutouts.includes(a.id) || existingCutouts.includes(a.id))
@@ -691,6 +703,9 @@ templates.unshift(...curatedEditions.flatMap(([edition, family], v) => curatedDe
   variant: v,
   decorations: artwork ? [{ id: `curated-decor-${i}-${v}`, assetId: artwork, scope: "hero", position: (i + v) % 3 === 0 ? "top-right" : "bottom-left", size: (i + v) % 3 === 0 ? 32 : 25, opacity: .8, rotation: 0, flip: false }] : [],
   background: null,
+  gallery: i % 5 === 3
+    ? [pinterestPhotos[0].url, photos[(image + 1) % photos.length].url, pexelsPhotos[i % pexelsPhotos.length].url]
+    : undefined,
   sections: ["hero", "story", "countdown", "schedule", "venue", "gallery", "rsvp", "faq"].map((kind, k) => ({
     id: `curated-${i}-${v}-${kind}`,
     kind,
@@ -742,7 +757,7 @@ export function createProject(template) {
     quote: "All along, there was some invisible string tying you to me.",
     thanks: "Thank you for being part of our forever.",
     image: template.image,
-    gallery: [photos[1].url, photos[2].url, photos[8].url],
+    gallery: template.gallery ? structuredClone(template.gallery) : [photos[1].url, photos[2].url, photos[8].url],
     palette: template.palette.colors,
     font: template.font,
     layout: template.layout,
