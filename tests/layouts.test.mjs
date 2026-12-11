@@ -7,6 +7,7 @@ import { createServer } from "vite";
 import { additionalLayouts, additionalLayoutCSS } from "../src/layout-recipes.js";
 import { sections, sectionTypes, layoutNames, templates, createProject, curatedLayouts, storedSectionChoice, effectiveSectionVariant, normalizeLayoutProject, pinterestPhotos, assets } from "../src/library.js";
 import { validProject } from "../src/validate.js";
+import { stat } from "node:fs/promises";
 
 test("1,140 new section choices have styles and render their real content", async () => {
   assert.equal(additionalLayouts.length, 60);
@@ -46,7 +47,7 @@ test("1,140 new section choices have styles and render their real content", asyn
   }
 });
 
-test("all catalog layouts and templates remain valid for publishing", () => {
+test("all catalog layouts and templates remain valid for publishing", async () => {
   for (const template of templates) assert.ok(validProject(createProject(template)), template.id);
   for (const choice of sections) {
     const project = createProject(templates[0]);
@@ -59,7 +60,9 @@ test("all catalog layouts and templates remain valid for publishing", () => {
   assert.equal(pinterestPhotos.length, 7);
   for (const photo of pinterestPhotos) {
     assert.ok(assets.some((asset) => asset.id === photo.id), photo.id);
-    assert.match(photo.url, /^https:\/\/i\.pinimg\.com\/(?:736x|1200x)\//);
+    assert.match(photo.url, /^\/photos\/pinterest-[a-z-]+\.jpg$/);
+    assert.match(photo.originalUrl, /^https:\/\/i\.pinimg\.com\/(?:736x|1200x)\//);
+    assert.ok((await stat(new URL(`../public${photo.url}`, import.meta.url))).size > 30_000);
     assert.match(photo.sourceUrl, /^https:\/\/www\.pinterest\.com\/pin\/\d+\/$/);
   }
   const legacyDraft = createProject(templates[0]);

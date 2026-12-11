@@ -60,7 +60,8 @@ export const pinterestPhotos = [
   ["pinterest-motion", "Running into forever", "39042670352b971ef18c11c3b13b288a", "1101482021414220816", "1200x"],
 ].map(([id, name, imageId, pinId, size]) => ({
   id, name,
-  url: `https://i.pinimg.com/${size}/${imageId.slice(0, 2)}/${imageId.slice(2, 4)}/${imageId.slice(4, 6)}/${imageId}.jpg`,
+  url: `/photos/${id}.jpg`,
+  originalUrl: `https://i.pinimg.com/${size}/${imageId.slice(0, 2)}/${imageId.slice(2, 4)}/${imageId.slice(4, 6)}/${imageId}.jpg`,
   source: "Pinterest",
   sourceUrl: `https://www.pinterest.com/pin/${pinId}/`,
   kind: "Photography",
