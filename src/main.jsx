@@ -94,7 +94,7 @@ function Logo() {
       <span className="logo-mark">
         <Leaf size={25} strokeWidth={1.4} />
       </span>
-      everafter<span className="logo-dot">.</span>
+      voweb<span className="logo-dot">.</span>
     </span>
   );
 }
@@ -221,8 +221,8 @@ function App() {
     [category, setCategory] = useState("All styles"),
     [sort, setSort] = useState("Featured"),
     [limit, setLimit] = useState(12),
-    [favorites, setFavorites] = useState(() => read("everafter-favorites", [])),
-    [projects, setProjects] = useState(() => read("everafter-projects", [])),
+    [favorites, setFavorites] = useState(() => read("voweb-favorites", read("everafter-favorites", []))),
+    [projects, setProjects] = useState(() => read("voweb-projects", read("everafter-projects", []))),
     [editing, setEditing] = useState(null),
     [modal, setModal] = useState(null),
     [toast, setToast] = useState(""),
@@ -232,8 +232,8 @@ function App() {
     [resource, setResource] = useState(null);
   useEffect(() => {
     try {
-      localStorage.setItem("everafter-favorites", JSON.stringify(favorites));
-      localStorage.setItem("everafter-projects", JSON.stringify(projects));
+      localStorage.setItem("voweb-favorites", JSON.stringify(favorites));
+      localStorage.setItem("voweb-projects", JSON.stringify(projects));
     } catch {
       setToast(
         "Your browser storage is full. Export your website to keep a copy.",
@@ -279,7 +279,7 @@ function App() {
     try {
       const p = JSON.parse(await file.text());
       if (!validProject(p) || !templates.some((t) => t.id === p.templateId))
-        throw Error("Please choose an Everafter project backup.");
+        throw Error("Please choose a Voweb project backup.");
       const restored = {
         ...createProject(templates.find((t) => t.id === p.templateId)),
         ...p,
@@ -293,7 +293,7 @@ function App() {
       setEditing(restored);
       setToast("Your wedding project has been restored.");
     } catch {
-      setToast("That file is not a valid Everafter project backup.");
+      setToast("That file is not a valid Voweb project backup.");
     }
     e.target.value = "";
   }
@@ -398,7 +398,7 @@ function App() {
         <button
           className="brand-button"
           onClick={() => navigate("Templates")}
-          aria-label="Everafter home"
+          aria-label="Voweb home"
         >
           <Logo />
         </button>
@@ -1105,7 +1105,7 @@ function App() {
                 >
                   <LayoutGrid size={23} />
                   <strong>Start with a template</strong>
-                  <span>64 complete designs, all yours.</span>
+                  <span>{templates.length} complete designs, all yours.</span>
                   <ArrowRight size={18} />
                 </button>
                 <button
@@ -1166,11 +1166,10 @@ function App() {
               <p>
                 Our {libraryCount.toLocaleString()} library items include{" "}
                 {templates.length}
-                template configurations across 16 wedding styles, 160 sections
-                across 20 content types and 8 layouts, 240 palettes, 80 Google
-                Fonts, {assets.length} photos and artworks including{" "}
-                {studioCount} new floral designs, colorways, historic prints,
-                and transparent PNGs.
+                template configurations across 32 wedding styles and 16 hero layouts,
+                160 sections across 20 content types and eight layouts, 240 palettes,
+                80 Google Fonts, and {assets.length} photos and artworks including{" "}
+                {studioCount} studio and sourced decorative pieces.
               </p>
               <p>
                 Templates and illustrations are part of a reusable system:
@@ -1180,7 +1179,7 @@ function App() {
               <p>
                 Photography is served by Unsplash and Pexels. Each photo in the
                 library includes a source link. Fonts are served by Google
-                Fonts. Original Everafter artwork is free to use in your wedding
+                Fonts. Original Voweb artwork is free to use in your wedding
                 website.
               </p>
               <p>
@@ -1592,7 +1591,7 @@ function Editor({ project: p, update, onClose, notify }) {
     const { renderToStaticMarkup } = await import("react-dom/server");
     const portable = structuredClone(p);
     async function embed(url) {
-      if (!url.startsWith("/photos/") && !url.startsWith("/artwork/"))
+      if (!url.startsWith("/photos/") && !url.startsWith("/artwork/") && !url.startsWith("https://upload.wikimedia.org/") && !url.startsWith(import.meta.env.VITE_ASSET_BASE_URL || "\0"))
         return url;
       const r = await fetch(url);
       const blob = await r.blob();
@@ -1747,7 +1746,7 @@ function Editor({ project: p, update, onClose, notify }) {
                   className="secondary full"
                   onClick={() =>
                     download(
-                      "everafter-project.json",
+                      "voweb-project.json",
                       JSON.stringify(p, null, 2),
                       "application/json",
                     )
@@ -1979,6 +1978,7 @@ function Editor({ project: p, update, onClose, notify }) {
                       "classic",
                       "arch",
                       "split",
+                      "poster", "ornate", "garland", "letter", "column", "panorama", "deco", "gallery-wall",
                     ].map((l) => (
                       <option key={l}>{l}</option>
                     ))}

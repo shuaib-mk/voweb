@@ -73,6 +73,9 @@ export function StudioBanner({ onExplore, compact = false }) {
 const categoryImages = [
   "studio-0-0",
   "redoute-bouquet-cutout",
+  "botanical-8676079",
+  "studio-50-0",
+  "studio-55-0",
   "studio-24-0",
   "studio-12-7",
   "garden-watercolor-wreath",
@@ -83,7 +86,7 @@ const categoryImages = [
 export function AssetCollections({ selected, onSelect }) {
   return (
     <div className="asset-collections">
-      {assetCategories.slice(0, 8).map((name, i) => {
+      {assetCategories.slice(0, categoryImages.length).map((name, i) => {
         const asset = assetById.get(categoryImages[i]);
         return (
           <button

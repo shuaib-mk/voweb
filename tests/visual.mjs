@@ -14,7 +14,7 @@ page.on("pageerror", (e) => errors.push(e.message));
 await page.goto("http://localhost:3000");
 await page.waitForLoadState("networkidle");
 await page.screenshot({
-  path: "/workspace/everafter/desktop.png",
+  path: "/workspace/voweb/desktop.png",
   fullPage: true,
   animations: "disabled",
 });
@@ -29,7 +29,7 @@ console.log(
 );
 await page.setViewportSize({ width: 390, height: 844 });
 await page.screenshot({
-  path: "/workspace/everafter/mobile.png",
+  path: "/workspace/voweb/mobile.png",
   fullPage: true,
   animations: "disabled",
 });

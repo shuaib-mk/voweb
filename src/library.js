@@ -1,4 +1,5 @@
 import studioAssets from "./studio-assets.json" with { type: "json" };
+import commonsArt from "./commons-art.json" with { type: "json" };
 export const assetUrl = (path) =>
   path?.startsWith("/") && import.meta.env?.VITE_ASSET_BASE_URL
     ? import.meta.env.VITE_ASSET_BASE_URL.replace(/\/$/, "") + path
@@ -318,24 +319,40 @@ export const styleDefinitions = [
     "classic",
   ],
 ];
-export const templates = Array.from({ length: 4 }, (_, v) =>
+styleDefinitions.push(
+  ["Persian", "Moonlit Jasmine", "Love beneath a thousand stars.", "Layla & Reza", 3, 180, "ornate"],
+  ["South Asian", "Marigold Promise", "A joyful beginning, together.", "Meera & Kabir", 6, 60, "garland"],
+  ["Muslim", "Saffron & Silk", "With love and blessings.", "Amina & Yusuf", 4, 140, "ornate"],
+  ["Jewish", "Under the Chuppah", "A lifetime of dancing starts here.", "Leah & Daniel", 0, 50, "column"],
+  ["Christian", "Grace & Joy", "Faith, hope, and forever.", "Grace & Matthew", 8, 80, "letter"],
+  ["African", "Golden Gathering", "Rooted in love and community.", "Nia & Kofi", 10, 190, "poster"],
+  ["East Asian", "Silk & Spring", "A beautiful new chapter.", "Yuna & Min", 3, 130, "column"],
+  ["Desert", "Sunset Vows", "Where the sky turns gold.", "Aria & Eli", 7, 20, "poster"],
+  ["Mountain", "Pine & Promise", "Forever, from here to the horizon.", "Rowan & Avery", 0, 90, "panorama"],
+  ["Tropical", "Palm & Petal", "Our favorite adventure is us.", "Maya & Kai", 7, 160, "panorama"],
+  ["Cottagecore", "The Little Garden", "Gather where love grows.", "Flora & Theo", 2, 10, "garland"],
+  ["Art Deco", "Golden Hour", "A night made for forever.", "Rae & Jules", 10, 50, "deco"],
+  ["Dark Academia", "The Last Page", "Our story continues.", "Iris & Adrian", 11, 100, "letter"],
+  ["Fairytale", "Once Upon Us", "A little magic, a lot of love.", "Ella & Finn", 0, 30, "ornate"],
+  ["Gothic", "Velvet Vows", "Love beyond the ordinary.", "Raven & Ash", 4, 70, "deco"],
+  ["Retro", "Cherry on Top", "A love that feels like sunshine.", "Daisy & Max", 2, 170, "poster"],
+);
+const editionNames = ["Original", "Daylight", "Evening", "Keepsake", "Dawn", "Midnight", "Bloom", "Velvet", "Pearl", "Rose", "Golden", "Storybook", "Meadow", "Moonlight", "Summer", "Winter", "Heirloom", "Celebration"];
+const heroLayouts = ["botanical", "royal", "minimal", "coastal", "editorial", "classic", "arch", "split", "poster", "ornate", "garland", "letter", "column", "panorama", "deco", "gallery-wall"];
+export const templates = Array.from({ length: editionNames.length }, (_, v) =>
   styleDefinitions.map(
     ([style, name, tagline, couple, img, pal, layout], i) => ({
       id: `template-${i}-${v}`,
-      name: v
-        ? `${name} · ${["", "Daylight", "Evening", "Keepsake"][v]}`
-        : name,
+      name: v ? `${name} · ${editionNames[v]}` : name,
       style,
       tagline,
       couple,
       image: photos[(img + v) % photos.length].url,
-      palette: palettes[pal + v * 2],
-      font: fontNames[
-        [0, 10, 6, 8, 4, 3, 1, 2, 12, 13, 5, 11, 7, 9, 22, 34][i] + v
-      ],
-      layout:
-        v === 1 ? "split" : v === 2 ? "editorial" : v === 3 ? "arch" : layout,
+      palette: palettes[(pal + v * 2) % palettes.length],
+      font: fontNames[([0, 10, 6, 8, 4, 3, 1, 2, 12, 13, 5, 11, 7, 9, 22, 34][i % 16] + v * 2) % fontNames.length],
+      layout: v === 0 ? layout : heroLayouts[(i + v * 3) % heroLayouts.length],
       variant: v,
+      decorations: [{id:`template-decor-${i}-${v}`,assetId:`studio-${[0,18,24,28,50,51,52,62,64,67,68,69][(i+v)%12]}-${v%12}`,scope:"hero",position:v%2?"bottom-left":"top-right",size:25+(v%4)*6,opacity:.82,rotation:0,flip:false}],
       sections: [
         "hero",
         "story",
@@ -472,20 +489,24 @@ const originalAssets = colorFamilies
       kind: "Illustrations",
       index: j * 20 + i,
       color: `hsl(${h} ${s}% 38%)`,
-      source: "Everafter original",
+      source: "Voweb original",
       sourceUrl: null,
     })),
   )
   .concat(photos, pexelsPhotos);
 export const assets = [
   ...studioAssets.map((a) => ({ ...a, url: assetUrl(a.url) })),
+  ...commonsArt.map((a) => ({ ...a, url: assetUrl(a.url) })),
   ...originalAssets,
 ];
 export const assetById = new Map(assets.map((a) => [a.id, a]));
-export const studioCount = studioAssets.length;
+export const studioCount = studioAssets.length + commonsArt.length;
 export const assetCategories = [
   "Flowers",
   "Bouquets",
+  "Floral archive",
+  "Cute details",
+  "Curated archive",
   "Bows & ribbons",
   "Greenery",
   "Frames & borders",

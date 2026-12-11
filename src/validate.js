@@ -33,6 +33,7 @@ const layouts = [
   "classic",
   "arch",
   "split",
+  "poster", "ornate", "garland", "letter", "column", "panorama", "deco", "gallery-wall",
 ];
 export function validProject(p) {
   return (

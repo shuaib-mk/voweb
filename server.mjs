@@ -4,7 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
 mkdirSync("data", { recursive: true });
-const db = new DatabaseSync("data/everafter.sqlite");
+const db = new DatabaseSync("data/voweb.sqlite");
 db.exec(
   "CREATE TABLE IF NOT EXISTS sites (slug TEXT PRIMARY KEY, token TEXT NOT NULL, project TEXT NOT NULL); CREATE TABLE IF NOT EXISTS rsvps (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT NOT NULL, name TEXT NOT NULL, email TEXT NOT NULL, attendance TEXT NOT NULL, guests INTEGER NOT NULL, dietary TEXT, created TEXT DEFAULT CURRENT_TIMESTAMP);",
 );
@@ -137,5 +137,5 @@ app.listen(3000, "0.0.0.0", (error) => {
     process.exitCode = 1;
     return;
   }
-  console.log("Everafter is ready on http://localhost:3000");
+  console.log("Voweb is ready on http://localhost:3000");
 });

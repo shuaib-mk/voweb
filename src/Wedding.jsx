@@ -13,7 +13,7 @@ export function useFont(font) {
   }, [font]);
 }
 export function safeUrl(url) {
-  return /^\/(photos|artwork)\/[a-z0-9-]+\.(jpg|png|svg)$/.test(url || "")
+  return /^\/(photos|artwork)\/[a-z0-9-]+\.(jpg|jpeg|png|svg|webp)$/.test(url || "")
     ? url
     : /^(https?:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(url || "")
       ? url
@@ -28,6 +28,16 @@ export function dateLabel(date) {
 }
 export const weddingCSS = `
 .wedding{--ink:#525d43;--soft:#d1d6c6;--paper:#f7f5ef;color:var(--ink);background:var(--paper);font-family:Arial,sans-serif;font-size:15px;line-height:1.7;min-height:100vh}.wedding *{box-sizing:border-box}.wedding h1,.wedding h2,.wedding h3,.wedding blockquote{font-family:var(--font),Georgia,serif;font-weight:400;line-height:1.1}.wedding h1{font-size:clamp(46px,7vw,100px);margin:20px 0}.wedding h2{font-size:clamp(34px,4vw,58px);margin:16px 0 28px}.wedding h3{font-size:27px}.wedding p{max-width:620px;margin:16px auto;white-space:pre-line}.wedding a{color:inherit}.wedding .eyebrow{font-size:10px;letter-spacing:3px;text-transform:uppercase}.w-nav{display:flex;justify-content:space-between;gap:20px;padding:26px 5%;border-bottom:1px solid color-mix(in srgb,var(--ink) 15%,transparent);font-size:11px;letter-spacing:1px}.w-nav div{display:flex;gap:24px}.w-nav a{text-decoration:none}.w-hero{min-height:660px;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;padding:70px 8%;background-size:cover;background-position:center}.w-hero .hero-content{position:relative;z-index:1;max-width:800px}.w-hero.editorial,.w-hero.coastal{background-image:linear-gradient(#0002,#0006),var(--hero);color:white}.w-hero.split{display:grid;grid-template-columns:1fr 1fr;gap:50px}.w-hero.split .hero-img{width:100%;height:500px;object-fit:cover}.w-hero.arch .hero-img,.w-hero.botanical .hero-img{width:240px;height:300px;object-fit:cover;border-radius:160px 160px 0 0;display:block;margin:28px auto 0}.w-hero.royal{margin:20px;border:1px solid var(--ink);outline:1px solid var(--ink);outline-offset:-8px}.w-hero.classic .hero-img{height:260px;width:75%;object-fit:cover;margin-top:25px}.w-art{position:absolute;width:180px;opacity:.25;left:-30px;bottom:40px;transform:rotate(20deg)}.w-art.right{left:auto;right:-30px;top:10px;transform:rotate(190deg)}.w-button{display:inline-block;border:1px solid var(--ink);padding:13px 27px;background:var(--ink);color:var(--paper)!important;border-radius:2px;font:inherit;cursor:pointer;text-decoration:none;font-size:12px;margin-top:18px}.w-hero.editorial .w-button,.w-hero.coastal .w-button{background:white;color:#34382e!important;border-color:white}.w-section{padding:80px 9%;text-align:center;scroll-margin-top:20px}.w-section:nth-child(odd){background:color-mix(in srgb,var(--blush) 30%,var(--paper))}.w-section.v-1{text-align:left}.w-section.v-1 p{margin-left:0}.w-section.v-2{padding:100px 14%}.w-section.v-2 h2{font-size:clamp(45px,5vw,75px)}.w-section.v-3{margin:24px;border:1px solid var(--soft);padding:60px 9%}.w-section.v-4{background:var(--paper);padding:60px 18%}.w-section.v-5 .w-panel{background:var(--paper);border:1px solid var(--soft);padding:35px;border-radius:10px}.w-section.v-6{border-radius:200px 200px 0 0;margin:20px;padding-top:100px}.w-section.v-7{background:var(--ink);color:var(--paper)}.w-section.v-7 .w-button{border-color:var(--paper);color:var(--ink)!important;background:var(--paper)}.w-gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.w-gallery img{width:100%;height:300px;object-fit:cover}.v-1 .w-gallery{grid-template-columns:2fr 1fr 1fr}.v-6 .w-gallery img{border-radius:200px 200px 0 0}.w-schedule{max-width:650px;margin:auto}.w-event{display:grid;grid-template-columns:1fr 2fr;gap:20px;text-align:left;padding:24px 0;border-bottom:1px solid var(--soft)}.w-count{font-family:var(--font),serif;font-size:80px;line-height:1.1}.w-faq{max-width:700px;margin:auto;text-align:left}.w-faq details{padding:18px 0;border-bottom:1px solid var(--soft)}.w-faq summary{cursor:pointer;font-weight:600}.w-form{max-width:500px;text-align:left;margin:30px auto}.w-form label{display:block;margin:15px 0;font-size:13px}.w-form input,.w-form select,.w-form textarea{display:block;width:100%;padding:14px;margin-top:7px;border:1px solid var(--soft);border-radius:3px;background:var(--paper);color:var(--ink);font:inherit}.w-form button{width:100%}.w-footer{text-align:center;padding:45px 20px;font-size:12px}.w-footer small{display:block;opacity:.6;margin-top:10px}.wedding blockquote{font-size:42px;max-width:740px;margin:30px auto}.w-venue-photo{width:100%;height:330px;object-fit:cover;margin-bottom:24px}@media(max-width:600px){.w-nav div{gap:12px}.w-nav{font-size:9px}.w-hero{min-height:600px;padding:50px 8%}.w-hero.split{grid-template-columns:1fr}.w-hero.split .hero-img{height:300px}.w-gallery{grid-template-columns:1fr}.w-gallery img{height:320px}.w-section{padding:55px 7%}.w-section.v-4{padding:55px 10%}.w-event{grid-template-columns:1fr 2fr}}
+.w-hero.poster{margin:28px;background:var(--blush);border:9px solid var(--paper);outline:1px solid var(--ink);outline-offset:-20px}.w-hero.poster h1{text-transform:uppercase;letter-spacing:-.07em;font-size:clamp(62px,9vw,150px)}.w-hero.poster .hero-img{width:170px;height:210px;object-fit:cover;transform:rotate(-6deg);box-shadow:12px 14px 0 var(--paper);margin:18px auto}
+.w-hero.ornate{margin:18px;border:2px solid var(--ink);border-radius:48% 48% 0 0;outline:1px solid var(--ink);outline-offset:-12px;background:var(--blush)}.w-hero.ornate h1{font-style:italic}
+.w-hero.garland{background:var(--paper);border-top:32px solid var(--blush);border-bottom:32px solid var(--blush)}.w-hero.garland .hero-img{height:220px;width:220px;border-radius:50%;object-fit:cover;margin:18px auto}.w-hero.garland h1{font-style:italic}
+.w-hero.letter{max-width:950px;margin:35px auto;min-height:610px;background:var(--paper);border:1px solid var(--soft);box-shadow:0 20px 55px #0001}.w-hero.letter h1{font-size:clamp(45px,6vw,88px)}.w-hero.letter .hero-img{width:130px;height:130px;object-fit:cover;border-radius:50%;margin:24px auto}
+.w-hero.column{display:grid;grid-template-columns:1fr 1fr;text-align:left;padding:0}.w-hero.column .hero-content{padding:10%}.w-hero.column .hero-img{width:100%;height:650px;object-fit:cover;grid-column:2;grid-row:1}.w-hero.column .hero-content{grid-column:1;grid-row:1}
+.w-hero.panorama{min-height:700px;background:var(--ink);color:var(--paper);padding-bottom:210px}.w-hero.panorama .hero-img{position:absolute;bottom:0;left:0;width:100%;height:180px;object-fit:cover}.w-hero.panorama .w-button{background:var(--paper);color:var(--ink)!important}
+.w-hero.deco{background:var(--ink);color:var(--paper);margin:20px;border:1px solid var(--soft);outline:8px double var(--soft);outline-offset:-24px}.w-hero.deco h1{text-transform:uppercase;letter-spacing:.09em;font-size:clamp(40px,6vw,90px)}.w-hero.deco .hero-img{width:190px;height:190px;object-fit:cover;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);margin:24px auto}.w-hero.deco .w-button{background:var(--paper);color:var(--ink)!important}
+.w-hero.gallery-wall{background:var(--blush)}.w-hero.gallery-wall .hero-img{width:230px;height:250px;object-fit:cover;border:12px solid var(--paper);transform:rotate(4deg);box-shadow:0 18px 40px #0002;margin:25px auto}
+@media(max-width:700px){.w-hero.column{display:flex;flex-direction:column}.w-hero.column .hero-img{height:260px}.w-hero.column .hero-content{padding:65px 8%}.w-hero.panorama{padding-bottom:160px}.w-hero.panorama .hero-img{height:145px}.w-hero.letter{margin:16px}.w-hero.ornate{border-radius:48% 48% 0 0}}
+
 `;
 function RSVP({ project, slug, preview }) {
   const [done, setDone] = useState(false),
@@ -151,6 +161,9 @@ export function Wedding({ project: p, slug, preview = false }) {
       0,
       Math.ceil((new Date(p.date + "T00:00:00") - Date.now()) / 86400000),
     );
+  const artCredits = [...new Set([...(p.decorations || []).map((d) => d.assetId), p.background?.assetId].filter(Boolean))]
+    .map((id) => assetById.get(id))
+    .filter((asset) => asset?.license?.startsWith("CC BY"));
   return (
     <div
       className="wedding"
@@ -217,7 +230,7 @@ export function Wedding({ project: p, slug, preview = false }) {
                     We saved you a seat
                   </a>
                 )}
-                {["arch", "botanical", "classic"].includes(heroLayout) && (
+                {["arch", "botanical", "classic", "poster", "garland", "letter", "deco", "gallery-wall"].includes(heroLayout) && (
                   <img
                     className="hero-img"
                     src={safeUrl(p.image)}
@@ -225,7 +238,7 @@ export function Wedding({ project: p, slug, preview = false }) {
                   />
                 )}
               </div>
-              {heroLayout === "split" && (
+              {["split", "column", "panorama"].includes(heroLayout) && (
                 <img
                   className="hero-img"
                   src={safeUrl(p.image)}
@@ -403,10 +416,11 @@ export function Wedding({ project: p, slug, preview = false }) {
         );
       })}
       <footer className="w-footer">
-        Made with love. Made with Everafter.
+        Made with love. Made with Voweb.
         <small>
-          Photography: Unsplash & Pexels · Original artwork: Everafter
+          Photography: Unsplash & Pexels · Original artwork: Voweb
         </small>
+        {artCredits.length > 0 && <details className="w-credits"><summary>Artwork credits</summary>{artCredits.map((asset) => <p key={asset.id}><a href={asset.sourceUrl} target="_blank" rel="noreferrer">{asset.name}</a> by {asset.author} · <a href={asset.licenseUrl} target="_blank" rel="noreferrer">{asset.license}</a></p>)}</details>}
       </footer>
     </div>
   );

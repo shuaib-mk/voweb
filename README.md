@@ -1,4 +1,4 @@
-# Everafter
+# Voweb
 
 A fresh, free wedding website creator. React, Vite, Express, and SQLite. No payment integrations, paid plans, gated templates, or account requirement.
 
@@ -22,23 +22,19 @@ npm start
 
 ## Included
 
-- 64 complete template configurations: 16 wedding styles × 4 editions. Each combines an eight-section website, typography, photography, palette, and hero composition. These are reusable system configurations, not 64 separately hand-coded pages.
-- 160 reusable sections: 20 content types × 8 layouts.
-- 240 palettes: 24 color families × 10 tonal arrangements.
-- 80 Google Fonts, locally bundled with their license files.
-- 480 original SVG illustration variations: 20 motif families × 24 color/composition variants.
-- 20 bundled photographs sourced from Unsplash and Pexels.
-- 1,044 total browsable library items, with search, style filtering, sorting, favorites, and progressive loading.
-- Live editor; section addition, deletion and ordering; editable content; photo uploads; palette, font and layout controls; desktop/mobile previews.
-- Browser-local drafts and favorites, JSON project backup and restoration.
-- HTML download with embedded photos. Exported RSVP forms open the guest's email app using the couple's contact email; they do not claim to collect server responses.
-- Server publication at `/w/:slug`, durable SQLite guest RSVP collection, owner-only response dashboard, and CSV download.
+- 584 complete template configurations: 32 wedding styles × 18 editions, plus eight featured romance designs. Each is an editable eight-section site with its own palette, type, imagery, hero layout, and artwork. There are 16 hero layouts and eight section layout variants.
+- 160 reusable sections: 20 content types × eight layouts.
+- 240 palettes and 80 bundled Google Fonts, with their licenses.
+- 3,408 browsable photos and decorative assets: 480 original motif variations, 888 original Studio SVGs across 74 designs, 20 Unsplash/Pexels photos, 18 public-domain botanical prints, two transparent featured cutouts, and 2,000 attributed Wikimedia Commons artworks (1,000 floral and 1,000 other).
+- Search, style filters, favorites, and progressive loading across 4,472 combined catalog items.
+- Live editor with section editing and ordering, photo upload, palette, font and layout controls, decorative placement, desktop and mobile previews, and HTML export.
+- Browser-local drafts and JSON backups; published sites with RSVP collection and owner-only response dashboard using the configured backend.
 
 ## Persistence and hosting
 
 Drafts and owner keys live in browser localStorage. Back up projects before clearing browser storage or switching browsers. Uploads are limited to 2 MB per image; browser storage limits still apply. Saved backups contain the owner key and must be kept private. The owner key allows republishing and viewing guest responses; the public site API never returns it. The server stores only a SHA-256 hash of the key alongside public site content.
 
-Published websites and RSVPs are stored in `data/everafter.sqlite`. Back up this directory and use a persistent disk when deploying. The running Cloud preview is private to the environment owner, **not public internet hosting**. Public sharing requires deployment on a host accessible to guests. The app can run on a Node host; it cannot persist RSVPs on a static-only host. HTML exports work on static hosts and use email-based RSVPs.
+Published websites and RSVPs are stored in `data/voweb.sqlite`. Back up this directory and use a persistent disk when deploying. The running Cloud preview is private to the environment owner, **not public internet hosting**. Public sharing requires deployment on a host accessible to guests. The app can run on a Node host; it cannot persist RSVPs on a static-only host. HTML exports work on static hosts and use email-based RSVPs.
 
 This implementation has no user-account recovery, email delivery service, custom-domain provisioning, or cross-device draft sync. These are not simulated. Before an unrestricted public launch, add deployment-level rate limiting, backups, monitoring, and an account/recovery strategy appropriate to the hosting environment.
 
@@ -64,11 +60,13 @@ Tests cover library invariants, owner key privacy and authorization, publishing,
 - Photography: [Unsplash](https://unsplash.com/license) and [Pexels](https://www.pexels.com/license/). Individual photo/source URLs are available in the library. Do not infer a photographer's name from a photo label.
 - Typography: [Google Fonts](https://fonts.google.com/), with individual licenses bundled.
 - Icons: Lucide, ISC licensed.
-- Decorative artwork: original procedural SVGs created for Everafter; free to use in wedding websites.
+- Decorative artwork: original procedural SVGs created for Voweb; free to use in wedding websites.
 - Pinterest was consulted for initial visual inspiration; a sign-in screen prevented deeper browsing. No Pinterest imagery is bundled or redistributed.
 
-## Romance Studio update
+## Artwork sourcing and storage
 
-The library now contains 72 templates and 1,120 assets (1,672 combined items). The 620 added artworks include 600 original SVG compositions/colorways across 50 designs and 12 palettes, 18 sourced public-domain/CC0 botanical prints with attribution, one AI-assisted background-removed historic bouquet, and one original AI-generated transparent watercolor wreath. Pinterest remains behind a sign-in screen; its images are not redistributed.
+`src/commons-art.json` records each imported Commons file's source URL, author, license, and thumbnail URL. The importer accepts public domain, CC0, CC BY, and CC BY-SA files with the required attribution metadata. It filters titles for relevant subjects and removes obvious book pages, advertisements, charts, and unrelated results. Artwork credits are shown in the library; CC BY and CC BY-SA credits also appear on sites that use those files. The 2,000 downloaded Commons files are cached under `public/artwork/commons-*` in this workspace; `scripts/sync-b2.mjs` copies them into B2 when the bucket is connected. The cache is ignored by Git to keep the repository manageable. On a fresh checkout, run `python3 scripts/import-commons.py` for a local preview or connect B2 before deploying. B2 assets are selected at build time with `VITE_ASSET_BASE_URL`.
 
-Open `/#assets` for the collection. The editor’s **Decor** tab supports section placement, size, rotation, flip, opacity, repeating patterns, and background scale. Art is embedded into downloaded HTML. Source/author/license records are in `public/artwork/credits.json`. Run `node tests/studio-check.mjs` for the decoration workflow check.
+The original Studio collection contains 888 SVG colorways across 74 base designs, plus the featured transparent historic bouquet and watercolor wreath. Open `/#assets` to browse. The editor’s **Decor** tab supports section placement, size, rotation, flip, opacity, repeating patterns, and background scale. Source records are in `public/artwork/credits.json` and `src/commons-art.json`. Run `node tests/studio-check.mjs` for the decoration workflow check.
+
+Pinterest can be used for inspiration once the sign-in wall is cleared. No Pinterest images are redistributed; author credit and free access alone do not grant redistribution rights.
