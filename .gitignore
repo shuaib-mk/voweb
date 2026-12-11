@@ -20,5 +20,10 @@ test-results/
 # Bundled artwork used by the site is source content.
 !/public/artwork/*.png
 !/public/previews/*.png
+!/public/cutouts/*.png
 public/artwork/commons-*
 __pycache__/
+.venv/
+.models/
+candidate-cutouts.json
+cutout-candidates/

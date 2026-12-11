@@ -276,6 +276,29 @@ test("mobile library and editor fit a narrow screen", async () => {
     await browser.close();
   }
 });
+test("asset picker shows cutouts and groups colorways by design", async () => {
+  const browser = await chromium.launch({
+    executablePath: "/usr/bin/chromium",
+    headless: true,
+    args: ["--no-sandbox"],
+  });
+  try {
+    const page = await browser.newPage();
+    await page.goto(base + "/#assets");
+    await page.locator(".asset-grid .catalog-card").first().waitFor();
+    const first = page.locator(".asset-grid .catalog-card img").first();
+    assert.match(await first.getAttribute("src"), /^\/cutouts\/commons-.*\.png$/);
+    assert.ok(await first.evaluate((img) => img.complete && img.naturalWidth > 0));
+    await page.getByLabel("Search library").fill("Eucalyptus sprig");
+    assert.equal(await page.locator(".asset-grid .catalog-card").count(), 1);
+    assert.equal(await page.locator(".asset-variants button").count(), 12);
+    const before = await first.getAttribute("src");
+    await page.locator(".asset-variants button").nth(1).click();
+    assert.notEqual(await first.getAttribute("src"), before);
+  } finally {
+    await browser.close();
+  }
+});
 test.after(() => {
   const db = new DatabaseSync("data/voweb.sqlite");
   for (const slug of slugs) {

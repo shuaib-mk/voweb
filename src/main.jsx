@@ -230,7 +230,8 @@ function App() {
     [mobileNav, setMobileNav] = useState(false),
     [filterOpen, setFilterOpen] = useState(false),
     [layoutFilter, setLayoutFilter] = useState("All layouts"),
-    [resource, setResource] = useState(null);
+    [resource, setResource] = useState(null),
+    [assetVariants, setAssetVariants] = useState({});
   useEffect(() => {
     try {
       localStorage.setItem("voweb-favorites", JSON.stringify(favorites));
@@ -371,6 +372,27 @@ function App() {
   if (sort === "A–Z")
     items = [...items].sort((a, b) => a.name.localeCompare(b.name));
   if (sort === "Newest first") items = [...items].reverse();
+  if (page === "Photos & assets") {
+    const groups = new Map();
+    for (const asset of items) {
+      const studio = /^studio-(\d+)-\d+$/.exec(asset.id);
+      const motif = /^asset-\d+-(\d+)$/.exec(asset.id);
+      const key = studio ? `studio-${studio[1]}` : motif ? `motif-${motif[1]}` : asset.id;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(asset);
+    }
+    items = [...groups.entries()].map(([key, variants]) => {
+      const selected = variants.find((variant) => variant.id === assetVariants[key]) || variants[0];
+      return {
+        ...selected,
+        _groupKey: key,
+        _variants: variants,
+        _groupTitle: key.startsWith("studio-")
+          ? selected.name.split(" · ")[0]
+          : selected.name,
+      };
+    });
+  }
   const tabs = Object.keys(catalog),
     isLibrary = tabs.includes(page) || page === "Favorites";
   if (editing)
@@ -987,6 +1009,25 @@ function App() {
                           </span>
                         </div>
                       </div>
+                      {item._variants?.length > 1 && (
+                        <div className="asset-variants" aria-label={`Colors for ${item._groupTitle}`}>
+                          <span>{item._variants.length} colors</span>
+                          <div>
+                            {item._variants.map((variant) => (
+                              <button
+                                key={variant.id}
+                                type="button"
+                                className={variant.id === item.id ? "chosen" : ""}
+                                style={{ backgroundColor: variant.color }}
+                                title={variant.name}
+                                aria-label={variant.name}
+                                aria-pressed={variant.id === item.id}
+                                onClick={() => setAssetVariants((old) => ({ ...old, [item._groupKey]: variant.id }))}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      )}
                       <div className="card-meta">
                         <div>
                           <h3>
@@ -1000,7 +1041,7 @@ function App() {
                                   : setResource({ item, type })
                               }
                             >
-                              {item.name}
+                              {item._groupTitle || item.name}
                             </button>
                           </h3>
                           <p>

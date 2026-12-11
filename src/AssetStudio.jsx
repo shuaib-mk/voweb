@@ -73,15 +73,15 @@ export function StudioBanner({ onExplore, compact = false }) {
 const categoryImages = [
   "studio-0-0",
   "redoute-bouquet-cutout",
-  "botanical-8676079",
   "studio-50-0",
-  "studio-55-0",
   "studio-24-0",
   "studio-12-7",
   "garden-watercolor-wreath",
   "studio-36-0",
   "studio-47-3",
-  "botanical-8676079",
+  "commons-20967846",
+  "photo-0",
+  "commons-98766861",
 ];
 export function AssetCollections({ selected, onSelect }) {
   return (
@@ -98,7 +98,7 @@ export function AssetCollections({ selected, onSelect }) {
               <img src={asset.url} alt="" loading="lazy" />
             </span>
             <strong>{name}</strong>
-            <small>{assets.filter((a) => a.kind === name).length} pieces</small>
+            <small>{assets.filter((a) => a.kind === name || a.style === name).length} pieces</small>
           </button>
         );
       })}

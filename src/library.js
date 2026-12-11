@@ -1,5 +1,7 @@
 import studioAssets from "./studio-assets.json" with { type: "json" };
 import commonsArt from "./commons-art.json" with { type: "json" };
+import approvedCutouts from "./approved-cutouts.json" with { type: "json" };
+import existingCutouts from "./existing-cutouts.json" with { type: "json" };
 export const assetUrl = (path) => path;
 export const photo = (id, w = 1200) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`;
@@ -492,21 +494,35 @@ const originalAssets = colorFamilies
   )
   .concat(photos, pexelsPhotos);
 export const assets = [
-  ...studioAssets.map((a) => ({ ...a, url: assetUrl(a.url) })),
-  ...commonsArt.map((a) => ({
-    ...a,
-    url: `/previews/${a.url.split("/").at(-1)}`,
-  })),
+  ...commonsArt
+    .filter((a) => approvedCutouts.includes(a.id) || existingCutouts.includes(a.id))
+    .map((a) => ({
+      ...a,
+      kind: a.kind === "Floral archive" ? "Flowers" : "Cute details",
+      style: a.kind === "Floral archive" ? "Vintage botanicals" : undefined,
+      url: approvedCutouts.includes(a.id)
+        ? `/cutouts/${a.id}.png`
+        : `/previews/${a.url.split("/").at(-1)}`,
+      format: "PNG",
+      transparent: true,
+    })),
+  ...studioAssets
+    .filter((a) => a.kind !== "Vintage botanicals")
+    .map((a) => ({ ...a, url: assetUrl(a.url) })),
   ...originalAssets,
 ];
-export const assetById = new Map(assets.map((a) => [a.id, a]));
-export const studioCount = studioAssets.length + commonsArt.length;
+// Existing websites may reference an archive image removed from the picker.
+// Keep those references resolvable without offering the scan as a new decoration.
+export const assetById = new Map([
+  ...commonsArt.map((a) => [a.id, { ...a, url: `/previews/${a.url.split("/").at(-1)}` }]),
+  ...studioAssets.map((a) => [a.id, { ...a, url: assetUrl(a.url) }]),
+  ...assets.map((a) => [a.id, a]),
+]);
+export const studioCount = assets.filter((a) => a.usage === "decoration").length;
 export const assetCategories = [
   "Flowers",
   "Bouquets",
-  "Floral archive",
   "Cute details",
-  "Curated archive",
   "Bows & ribbons",
   "Greenery",
   "Frames & borders",
