@@ -48,17 +48,23 @@ export const pexelsPhotos = [
   sourceUrl: `https://www.pexels.com/photo/${id}/`,
   kind: "Photography",
 }));
-// Pins are embedded from Pinterest; no copies of their images enter our library.
-export const pinterestPhotos = [];
-export const pinUrl = (value) => {
-  const match = /^https:\/\/(?:www\.)?pinterest\.com\/pin\/(\d+)\/?(?:\?.*)?$/.exec(value || "");
-  return match ? `https://www.pinterest.com/pin/${match[1]}/` : "";
-};
-export const curatedPins = [
-  "https://www.pinterest.com/pin/1069604980229195841/",
-  "https://www.pinterest.com/pin/830210512565349833/",
-  "https://www.pinterest.com/pin/878905683552270388/",
-];
+// Full photographs selected from Pinterest for layouts and the photo picker.
+// Keep a link to the specific Pin with each image used on a wedding page.
+export const pinterestPhotos = [
+  ["pinterest-couple", "A quiet wedding portrait", "048b36de929782f4a218687ea3f0edaf", "830210512565349833", "1200x"],
+  ["pinterest-lilies", "White lilies on silk", "5f4c1535665a49cb5fcadd28d211e663", "51861833204443204", "736x"],
+  ["pinterest-bouquet", "Bridal bouquet in hand", "a3f516a4a66fc845a94907378efa87d1", "717268678202909436", "736x"],
+  ["pinterest-reception", "Candlelit reception table", "e32b61f0853415c5cb402fab68bc96f9", "65794844550970410", "1200x"],
+  ["pinterest-blue-reception", "Blue floral reception", "c6fb457d0968983c80b2e7e8ce41bdae", "723109283980380839", "736x"],
+  ["pinterest-veil", "A kiss beneath the veil", "4d96b75e5baec8659950dea5cae8bf0b", "525091637828887854", "736x"],
+  ["pinterest-motion", "Running into forever", "39042670352b971ef18c11c3b13b288a", "1101482021414220816", "1200x"],
+].map(([id, name, imageId, pinId, size]) => ({
+  id, name,
+  url: `https://i.pinimg.com/${size}/${imageId.slice(0, 2)}/${imageId.slice(2, 4)}/${imageId.slice(4, 6)}/${imageId}.jpg`,
+  source: "Pinterest",
+  sourceUrl: `https://www.pinterest.com/pin/${pinId}/`,
+  kind: "Photography",
+}));
 export const fontNames = [
   "Cormorant Garamond",
   "Playfair Display",
@@ -435,7 +441,7 @@ export const layoutNames = [
 // Each entry has a content-specific composition, reviewed separately from the recipe grid.
 export const curatedLayouts = [
   ["story", "Opening letter"], ["story", "Chapter divider"], ["story", "Portrait memoir"],
-  ["gallery", "Pinterest lookbook"], ["gallery", "Film contact sheet"], ["gallery", "Gallery diptych"],
+  ["gallery", "Wedding photo journal"], ["gallery", "Film contact sheet"], ["gallery", "Gallery diptych"],
   ["schedule", "Ceremony program"], ["schedule", "Evening timeline"], ["schedule", "Numbered agenda"],
   ["rsvp", "Invitation card"], ["rsvp", "Response slip"], ["rsvp", "Formal reply"],
   ["venue", "Destination feature"], ["venue", "Location postcard"], ["venue", "Arrival guide"],
@@ -445,7 +451,11 @@ export const curatedLayouts = [
 ].map(([kind, name], index) => ({
   id: `curated-${index}`, name: `${kind.replaceAll("-", " ").replace(/\b\w/g, (c) => c.toUpperCase())} · ${name}`,
   kind, layout: name, variant: 80 + index, curated: true,
-  ...(index === 3 ? { pins: curatedPins } : {}),
+  ...([0, 1, 2].includes(index) ? { image: pinterestPhotos[[0, 6, 5][index]].url } : {}),
+  ...(index === 3 ? { images: [0, 1, 2, 3].map((i) => pinterestPhotos[i].url) } : {}),
+  ...(index === 4 ? { images: pinterestPhotos.map((photo) => photo.url) } : {}),
+  ...(index === 5 ? { images: [pinterestPhotos[5].url, pinterestPhotos[6].url] } : {}),
+  ...([12, 13].includes(index) ? { image: pinterestPhotos[index === 12 ? 4 : 3].url } : {}),
 }));
 export const sections = sectionTypes.flatMap((kind) =>
   (kind === "hero" ? heroVariantLayouts.map((name) => name.replaceAll("-", " ")) : layoutNames).map((layout, variant) => ({
@@ -465,7 +475,8 @@ export function storedSectionChoice(item) {
     variant: variant <= 7 ? variant : 0,
     ...(variant > 7 ? { layoutId: id } : {}),
     ...(kind === "hero" ? { heroLayout: heroVariantLayouts[variant] && variant < 8 ? heroVariantLayouts[variant] : "botanical" } : {}),
-    ...(item.pins ? { pins: item.pins } : {}),
+    ...(item.image ? { image: item.image } : {}),
+    ...(item.images ? { images: item.images } : {}),
   };
 }
 export function effectiveSectionVariant(section) {

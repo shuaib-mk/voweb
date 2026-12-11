@@ -54,6 +54,7 @@ import {
   createProject,
   motifSvg,
   photos,
+  pinterestPhotos,
   assetUrl,
   storedSectionChoice,
   effectiveSectionVariant,
@@ -194,6 +195,7 @@ function SectionThumb({ item }) {
   const recipe = item.variant >= 20 && item.kind !== "hero"
     ? additionalLayouts[item.variant - 20]
     : null;
+  const sampleImages = item.images || (item.image ? [item.image] : photos.slice(0, 3).map((photo) => photo.url));
   return (
     <div className={`section-thumb s-${item.variant} ${item.heroLayout ? "hero-" + item.heroLayout : ""} ${recipe ? "recipe-" + compositions.indexOf(recipe.composition) + " tone-" + treatments.indexOf(recipe.treatment) : ""}`}>
       <span className="eyebrow">{item.layout}</span>
@@ -206,8 +208,8 @@ function SectionThumb({ item }) {
       </h3>
       {["gallery", "venue", "story", "hero"].includes(item.kind) ? (
         <div className="section-images">
-          {[0, 1, 2].slice(0, item.variant % 2 ? 1 : 3).map((i) => (
-            <img key={i} src={photos[i].url} alt="" />
+          {sampleImages.slice(0, item.variant % 2 ? 1 : 3).map((url, i) => (
+            <img key={i} src={url} alt="" />
           ))}
         </div>
       ) : item.kind === "countdown" ? (
@@ -1376,7 +1378,7 @@ function ResourcePreview({ resource: { item, type }, onUse }) {
             : type === "Color palettes"
               ? "A harmonious set of colors for your text, accents, and background."
               : item.source === "Pinterest"
-                ? "Source: Pinterest. View the original image and its usage rights before publishing."
+                ? "Pinterest photograph. Its Pin is linked in the site's image credits."
                 : `Source: ${item.source}. Free to use in your wedding website.`}
       </p>
       {item.author && (
@@ -1437,7 +1439,7 @@ function Editor({ project: p, update, onClose, notify }) {
       p.sections.map((s, n) =>
         n === i
           ? key === "variant"
-            ? { ...s, ...storedSectionChoice(sections.find((item) => item.kind === s.kind && item.variant === value)), id: s.id, layoutId: value > 7 ? sections.find((item) => item.kind === s.kind && item.variant === value).id : undefined }
+            ? { ...s, image: undefined, images: undefined, ...storedSectionChoice(sections.find((item) => item.kind === s.kind && item.variant === value)), id: s.id, layoutId: value > 7 ? sections.find((item) => item.kind === s.kind && item.variant === value).id : undefined }
             : { ...s, [key]: value }
           : s,
       ),
@@ -1860,9 +1862,18 @@ function Editor({ project: p, update, onClose, notify }) {
                           ))}
                         </select>
                       </label>
-                      {s.kind === "gallery" && effectiveSectionVariant(s) === 83 && (
-                        <label className="field">Pinterest Pin links (one per line)
-                          <textarea value={(s.pins || []).join("\n")} onChange={(e) => changeSection(i, "pins", e.target.value.split("\n").slice(0, 6))} placeholder="https://www.pinterest.com/pin/123456789/" />
+                      {s.kind === "gallery" && [83, 84, 85].includes(effectiveSectionVariant(s)) && (
+                        <label className="field">Gallery image URLs (one per line)
+                          <textarea value={(s.images || []).join("\n")} onChange={(e) => changeSection(i, "images", e.target.value.split("\n").filter(Boolean).slice(0, 12))} placeholder="Paste photo URLs or leave blank to use your gallery" />
+                        </label>
+                      )}
+                      {([80, 81, 82, 92, 93].includes(effectiveSectionVariant(s))) && (
+                        <label className="field">Section photograph
+                          <select value={s.image} onChange={(e) => changeSection(i, "image", e.target.value)}>
+                            <option value="">Use cover photo</option>
+                            {pinterestPhotos.map((photo) => <option key={photo.id} value={photo.url}>{photo.name} · Pinterest</option>)}
+                            {photos.map((photo) => <option key={photo.id} value={photo.url}>{photo.name} · Unsplash</option>)}
+                          </select>
                         </label>
                       )}
                     </div>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { assetById, motifSvg, pinUrl, effectiveSectionVariant } from "./library";
+import { assetById, motifSvg, pinterestPhotos, effectiveSectionVariant } from "./library";
 import layoutCSS from "./layouts.css?raw";
 import curatedCSS from "./curated-layouts.css?raw";
 import { additionalLayoutCSS } from "./layout-recipes.js";
@@ -168,19 +168,8 @@ export function Wedding({ project: p, slug, preview = false }) {
   const artCredits = [...new Set([...(p.decorations || []).map((d) => d.assetId), p.background?.assetId].filter(Boolean))]
     .map((id) => assetById.get(id))
     .filter((asset) => asset?.license?.startsWith("CC BY"));
-  const hasPins = p.sections.some((s) => s.kind === "gallery" && effectiveSectionVariant(s) === 83 && s.pins?.some(pinUrl));
-  useEffect(() => {
-    if (!hasPins) return;
-    const script = document.querySelector('script[src="https://assets.pinterest.com/js/pinit.js"]');
-    if (window.PinUtils) window.PinUtils.build();
-    else if (script) script.addEventListener("load", () => window.PinUtils?.build(), { once: true });
-    else {
-      const next = document.createElement("script");
-      next.src = "https://assets.pinterest.com/js/pinit.js";
-      next.async = true;
-      document.head.appendChild(next);
-    }
-  }, [hasPins, JSON.stringify(p.sections.filter((s) => s.pins).map((s) => s.pins))]);
+  const usedPhotos = new Set([p.image, ...(p.gallery || []), ...p.sections.flatMap((s) => [s.image, ...(s.images || [])])]);
+  const pinterestCredits = pinterestPhotos.filter((photo) => usedPhotos.has(photo.url));
   return (
     <div
       className="wedding"
@@ -303,13 +292,9 @@ export function Wedding({ project: p, slug, preview = false }) {
               ) : (
                 <>
                   {s.kind === "story" && <p>{p.story}</p>}
-                  {s.kind === "gallery" && chosen === 83 && s.pins?.some(pinUrl) ? (
-                    <div className="w-pin-gallery" aria-label="Pinterest inspiration">
-                      {s.pins.map((url, j) => pinUrl(url) && <a key={j} data-pin-do="embedPin" href={pinUrl(url)}>View Pin {j + 1} on Pinterest</a>)}
-                    </div>
-                  ) : s.kind === "gallery" && (
+                  {s.kind === "gallery" && (
                     <div className="w-gallery">
-                      {p.gallery.map((url, j) => (
+                      {([83, 84, 85].includes(chosen) && s.images?.length ? s.images : p.gallery).map((url, j) => (
                         <img
                           src={safeUrl(url)}
                           alt={`A favorite moment ${j + 1}`}
@@ -345,7 +330,7 @@ export function Wedding({ project: p, slug, preview = false }) {
                   {s.kind === "venue" && (
                     <>
                       <img
-                        src={safeUrl(p.image)}
+                        src={safeUrl(s.image || p.image)}
                         className="w-venue-photo"
                         alt="Wedding celebration setting"
                         loading="lazy"
@@ -435,9 +420,9 @@ export function Wedding({ project: p, slug, preview = false }) {
                   )}
                 </>
               )}
-              {s.kind === "story" && chosen >= 20 && safeUrl(p.image) && (
+              {s.kind === "story" && chosen >= 20 && safeUrl(s.image || p.image) && (
                 <figure className="w-story-photo">
-                  <img src={safeUrl(p.image)} alt={`${p.couple} together`} loading="lazy" />
+                  <img src={safeUrl(s.image || p.image)} alt={`${p.couple} together`} loading="lazy" />
                 </figure>
               )}
             </div>
@@ -449,9 +434,9 @@ export function Wedding({ project: p, slug, preview = false }) {
         <small>
           Photography: Unsplash & Pexels · Original artwork: Voweb
         </small>
+        {pinterestCredits.length > 0 && <details className="w-credits"><summary>Pinterest photo credits</summary>{pinterestCredits.map((photo) => <p key={photo.id}><a href={photo.sourceUrl} target="_blank" rel="noreferrer">{photo.name} · View Pin on Pinterest</a></p>)}</details>}
         {artCredits.length > 0 && <details className="w-credits"><summary>Artwork credits</summary>{artCredits.map((asset) => <p key={asset.id}><a href={asset.sourceUrl} target="_blank" rel="noreferrer">{asset.name}</a> by {asset.author} · <a href={asset.licenseUrl} target="_blank" rel="noreferrer">{asset.license}</a></p>)}</details>}
       </footer>
-      {hasPins && <script async src="https://assets.pinterest.com/js/pinit.js" />}
     </div>
   );
 }

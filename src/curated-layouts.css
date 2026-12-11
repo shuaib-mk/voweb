@@ -12,8 +12,9 @@
 .wedding .w-section[data-curated="82"] .w-story-photo img{height:490px;object-fit:cover}
 .wedding .w-section[data-curated="83"]{background:var(--paper)}
 .wedding .w-section[data-curated="83"] .w-panel{max-width:1160px;margin:auto}
-.wedding .w-pin-gallery{display:flex;justify-content:center;align-items:start;flex-wrap:wrap;gap:24px;margin:42px auto}
-.wedding .w-pin-gallery>a{display:block;width:min(280px,100%);min-height:220px;padding:80px 20px;border:1px solid var(--rule);background:var(--blush)}
+.wedding .w-section[data-curated="83"] .w-gallery{grid-template-columns:1.5fr 1fr 1fr;gap:12px;max-width:1160px;margin:auto}
+.wedding .w-section[data-curated="83"] .w-gallery img{height:220px}
+.wedding .w-section[data-curated="83"] .w-gallery img:first-child{height:452px;grid-row:span 2}
 .wedding .w-section[data-curated="84"] .w-gallery{grid-template-columns:repeat(4,1fr);gap:8px;max-width:1100px;margin:auto}
 .wedding .w-section[data-curated="84"] .w-gallery img{height:230px;filter:grayscale(.25)}
 .wedding .w-section[data-curated="84"] .w-gallery img:nth-child(3n){grid-column:span 2}
@@ -70,6 +71,8 @@
 .wedding .w-section[data-curated="82"] .w-story-photo{margin-top:25px}
 .wedding .w-section[data-curated="82"] .w-story-photo img{height:320px}
 .wedding .w-section[data-curated="84"] .w-gallery,.wedding .w-section[data-curated="85"] .w-gallery{grid-template-columns:1fr 1fr}
+.wedding .w-section[data-curated="83"] .w-gallery{grid-template-columns:1fr 1fr}
+.wedding .w-section[data-curated="83"] .w-gallery img,.wedding .w-section[data-curated="83"] .w-gallery img:first-child{height:230px;grid-row:auto}
 .wedding .w-section[data-curated="84"] .w-gallery img,.wedding .w-section[data-curated="85"] .w-gallery img{height:190px;grid-column:auto;grid-row:auto}
 .wedding .w-section[data-curated="88"] .w-event{grid-template-columns:35px 90px 1fr;gap:8px}
 .wedding .w-section[data-curated="90"] .w-form,.wedding .w-section[data-curated="96"] .w-faq{display:block}
