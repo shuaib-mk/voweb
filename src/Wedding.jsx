@@ -39,6 +39,12 @@ export const weddingCSS = `
 .w-hero.gallery-wall{background:var(--blush)}.w-hero.gallery-wall .hero-img{width:230px;height:250px;object-fit:cover;border:12px solid var(--paper);transform:rotate(4deg);box-shadow:0 18px 40px #0002;margin:25px auto}
 @media(max-width:700px){.w-hero.column{display:flex;flex-direction:column}.w-hero.column .hero-img{height:260px}.w-hero.column .hero-content{padding:65px 8%}.w-hero.panorama{padding-bottom:160px}.w-hero.panorama .hero-img{height:145px}.w-hero.letter{margin:16px}.w-hero.ornate{border-radius:48% 48% 0 0}}
 
+.w-hero.folio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.88fr);gap:5%;text-align:left;background:var(--paper);padding:5% 7%;min-height:680px}.w-hero.folio:before{content:"NO. 01 / THE WEDDING EDITION";position:absolute;left:7%;top:32px;font-size:10px;letter-spacing:.24em;border-top:1px solid var(--ink);padding-top:12px}.w-hero.folio .hero-content{grid-column:1;grid-row:1;align-self:center}.w-hero.folio .hero-content p{margin-left:0}.w-hero.folio h1{font-size:clamp(58px,7vw,118px);letter-spacing:-.045em}.w-hero.folio .hero-img{grid-column:2;grid-row:1;width:100%;height:570px;object-fit:cover}.w-hero.folio .eyebrow{letter-spacing:.22em}
+.w-hero.cinema{display:flex;justify-content:flex-start;align-items:flex-end;text-align:left;padding:8% 9%;min-height:740px;background:#202625;color:#fff}.w-hero.cinema .hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}.w-hero.cinema:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#111a1bcc 0%,#17202766 54%,#10182018 100%),linear-gradient(0deg,#111b20aa,transparent 50%);z-index:0}.w-hero.cinema .hero-content{margin:0;max-width:720px;z-index:1}.w-hero.cinema h1{font-size:clamp(64px,8vw,132px);letter-spacing:-.04em}.w-hero.cinema p{margin-left:0}.w-hero.cinema .w-button{background:#fff;color:#263029!important;border-color:#fff}
+.w-hero.chapel{margin:24px;min-height:760px;padding:90px 7%;background:var(--paper);border:1px solid var(--soft);outline:1px solid var(--soft);outline-offset:-14px}.w-hero.chapel .hero-content{max-width:720px}.w-hero.chapel .hero-content:before{content:"✦";display:block;font-size:24px;margin-bottom:25px;color:var(--ink)}.w-hero.chapel h1{font-size:clamp(54px,7vw,105px);font-style:italic;letter-spacing:-.035em}.w-hero.chapel .hero-img{display:block;margin:32px auto 0;width:min(100%,360px);height:280px;object-fit:cover;border-radius:180px 180px 2px 2px}
+.w-hero.ribbon{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1fr);gap:5%;min-height:680px;padding:0 7% 0 0;text-align:left;background:var(--blush)}.w-hero.ribbon .hero-img{grid-column:1;grid-row:1;width:100%;height:680px;object-fit:cover;border-radius:0 48% 0 0}.w-hero.ribbon .hero-content{grid-column:2;grid-row:1;align-self:center;padding:60px 0}.w-hero.ribbon .hero-content p{margin-left:0}.w-hero.ribbon h1{font-size:clamp(58px,7vw,112px);letter-spacing:-.04em}.w-hero.ribbon .eyebrow{letter-spacing:.22em}
+@media(max-width:700px){.w-hero.folio,.w-hero.ribbon{display:flex;flex-direction:column;gap:0;padding:60px 7% 45px;text-align:center}.w-hero.folio:before{left:7%;top:18px;font-size:8px}.w-hero.folio .hero-content,.w-hero.ribbon .hero-content{padding:30px 0;order:1}.w-hero.folio .hero-content p,.w-hero.ribbon .hero-content p{margin-left:auto}.w-hero.folio .hero-img,.w-hero.ribbon .hero-img{order:2;height:330px;width:100%;border-radius:0}.w-hero.cinema{min-height:640px;padding:65px 8%;align-items:flex-end}.w-hero.cinema h1,.w-hero.folio h1,.w-hero.ribbon h1{font-size:clamp(48px,13vw,76px)}.w-hero.chapel{min-height:600px;margin:12px;padding:55px 8%}.w-hero.chapel .hero-img{height:240px}}
+
 `;
 function RSVP({ project, slug, preview }) {
   const [done, setDone] = useState(false),
@@ -231,7 +237,7 @@ export function Wedding({ project: p, slug, preview = false }) {
                     We saved you a seat
                   </a>
                 )}
-                {["arch", "botanical", "classic", "poster", "garland", "letter", "deco", "gallery-wall"].includes(heroLayout) && (
+                {["arch", "botanical", "classic", "poster", "garland", "letter", "deco", "gallery-wall", "chapel"].includes(heroLayout) && (
                   <img
                     className="hero-img"
                     src={safeUrl(p.image)}
@@ -239,7 +245,7 @@ export function Wedding({ project: p, slug, preview = false }) {
                   />
                 )}
               </div>
-              {["split", "column", "panorama"].includes(heroLayout) && (
+              {["split", "column", "panorama", "folio", "cinema", "ribbon"].includes(heroLayout) && (
                 <img
                   className="hero-img"
                   src={safeUrl(p.image)}

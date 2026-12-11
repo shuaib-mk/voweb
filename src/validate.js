@@ -34,6 +34,7 @@ const layouts = [
   "arch",
   "split",
   "poster", "ornate", "garland", "letter", "column", "panorama", "deco", "gallery-wall",
+  "folio", "cinema", "chapel", "ribbon",
 ];
 export function validProject(p) {
   return (
