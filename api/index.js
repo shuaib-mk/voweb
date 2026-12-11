@@ -1,6 +1,6 @@
 import express from "express";
 import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
-import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
+import { S3Client, PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { validProject } from "../src/validate.js";
 const app = express();
@@ -14,7 +14,6 @@ const needed = [
   "B2_BUCKET",
   "B2_KEY_ID",
   "B2_APPLICATION_KEY",
-  "B2_PUBLIC_BASE_URL",
 ];
 const config = () => needed.every((k) => process.env[k]);
 const sb = (table, query = "", options = {}) =>
@@ -48,6 +47,47 @@ const getSite = async (slug, columns = "*") => {
   );
   if (!r.ok) throw Error("Database unavailable");
   return (await r.json())[0];
+};
+// Photos live in a private B2 bucket, so there is no permanent public URL.
+// Readers get a fresh signed link (1 hour) every time a site is loaded.
+const s3 = () =>
+  new S3Client({
+    endpoint: process.env.B2_ENDPOINT,
+    region: process.env.B2_REGION,
+    credentials: {
+      accessKeyId: process.env.B2_KEY_ID,
+      secretAccessKey: process.env.B2_APPLICATION_KEY,
+    },
+    forcePathStyle: true,
+  });
+const signView = (key) =>
+  getSignedUrl(
+    s3(),
+    new GetObjectCommand({ Bucket: process.env.B2_BUCKET, Key: key }),
+    { expiresIn: 3600 },
+  );
+const resolvePhoto = async (value) => {
+  if (typeof value !== "string" || !value) return value;
+  if (value.startsWith("uploads/")) return signView(value);
+  try {
+    const u = new URL(value);
+    const b2host = new URL(process.env.B2_ENDPOINT).hostname;
+    if (u.hostname === b2host || u.hostname.endsWith(".backblazeb2.com")) {
+      const i = u.pathname.indexOf("/uploads/");
+      if (i >= 0) return signView(decodeURIComponent(u.pathname.slice(i + 1)));
+    }
+  } catch {}
+  return value;
+};
+const resolvePhotos = async (project) => {
+  if (!project || typeof project !== "object") return project;
+  const out = { ...project };
+  if (out.image !== undefined) out.image = await resolvePhoto(out.image);
+  if (out.venueImage !== undefined)
+    out.venueImage = await resolvePhoto(out.venueImage);
+  if (Array.isArray(out.gallery))
+    out.gallery = await Promise.all(out.gallery.map(resolvePhoto));
+  return out;
 };
 app.use((req, res, next) => {
   if (!config())
@@ -101,7 +141,7 @@ app.get("/api/sites/:slug", async (req, res, next) => {
   try {
     const row = await getSite(req.params.slug, "project");
     return row
-      ? res.json(row.project)
+      ? res.json(await resolvePhotos(row.project))
       : res.status(404).json({ error: "Website not found." });
   } catch (e) {
     next(e);
@@ -193,17 +233,8 @@ app.post("/api/uploads/sign", async (req, res, next) => {
         "image/gif": "gif",
       }[contentType],
       key = `uploads/${slug}/${randomBytes(16).toString("hex")}.${ext}`;
-    const client = new S3Client({
-      endpoint: process.env.B2_ENDPOINT,
-      region: process.env.B2_REGION,
-      credentials: {
-        accessKeyId: process.env.B2_KEY_ID,
-        secretAccessKey: process.env.B2_APPLICATION_KEY,
-      },
-      forcePathStyle: true,
-    });
     const uploadUrl = await getSignedUrl(
-      client,
+      s3(),
       new PutObjectCommand({
         Bucket: process.env.B2_BUCKET,
         Key: key,
@@ -211,9 +242,12 @@ app.post("/api/uploads/sign", async (req, res, next) => {
       }),
       { expiresIn: 300 },
     );
+    // No permanent public URL on a private bucket: publicUrl is a signed
+    // view link (1 hour). Readers re-sign it on every site load.
+    const publicUrl = await signView(key);
     res.json({
       uploadUrl,
-      publicUrl: `${process.env.B2_PUBLIC_BASE_URL.replace(/\/$/, "")}/${key}`,
+      publicUrl,
     });
   } catch (e) {
     next(e);
