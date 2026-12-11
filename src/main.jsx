@@ -55,6 +55,9 @@ import {
   motifSvg,
   photos,
   assetUrl,
+  storedSectionChoice,
+  effectiveSectionVariant,
+  normalizeLayoutProject,
 } from "./library";
 import { Wedding, useFont, safeUrl, dateLabel } from "./Wedding";
 import { additionalLayouts, compositions, treatments } from "./layout-recipes.js";
@@ -230,7 +233,7 @@ function App() {
     [sort, setSort] = useState("Featured"),
     [limit, setLimit] = useState(12),
     [favorites, setFavorites] = useState(() => read("voweb-favorites", read("everafter-favorites", []))),
-    [projects, setProjects] = useState(() => read("voweb-projects", read("everafter-projects", [])).map(normalizeProjectPhotos)),
+    [projects, setProjects] = useState(() => read("voweb-projects", read("everafter-projects", [])).map((p) => normalizeLayoutProject(normalizeProjectPhotos(p)))),
     [editing, setEditing] = useState(null),
     [modal, setModal] = useState(null),
     [toast, setToast] = useState(""),
@@ -286,7 +289,8 @@ function App() {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const p = JSON.parse(await file.text());
+      let p = JSON.parse(await file.text());
+      p = normalizeLayoutProject(p);
       if (!validProject(p) || !templates.some((t) => t.id === p.templateId))
         throw Error("Please choose a Voweb project backup.");
       const restored = normalizeProjectPhotos({
@@ -325,15 +329,7 @@ function App() {
     }
     p = structuredClone(p);
     if (type === "Sections")
-      p.sections.push({
-        ...item,
-        ...(item.kind === "hero"
-          ? {
-              heroLayout: item.heroLayout || heroVariantLayouts[item.variant],
-            }
-          : {}),
-        id: crypto.randomUUID(),
-      });
+      p.sections.push({ ...storedSectionChoice(item), id: crypto.randomUUID() });
     if (type === "Color palettes") p.palette = item.colors;
     if (type === "Typography") p.font = item.name;
     if (type === "Photos & assets") {
@@ -1440,15 +1436,9 @@ function Editor({ project: p, update, onClose, notify }) {
       "sections",
       p.sections.map((s, n) =>
         n === i
-          ? {
-              ...s,
-              [key]: value,
-              ...(key === "variant" && s.kind === "hero"
-                ? {
-                    heroLayout: heroVariantLayouts[value],
-                  }
-                : {}),
-            }
+          ? key === "variant"
+            ? { ...s, ...storedSectionChoice(sections.find((item) => item.kind === s.kind && item.variant === value)), id: s.id, layoutId: value > 7 ? sections.find((item) => item.kind === s.kind && item.variant === value).id : undefined }
+            : { ...s, [key]: value }
           : s,
       ),
     );
@@ -1461,15 +1451,7 @@ function Editor({ project: p, update, onClose, notify }) {
     if (picker === "Sections")
       change("sections", [
         ...p.sections,
-        {
-          ...item,
-          ...(item.kind === "hero"
-            ? {
-                heroLayout: item.heroLayout || heroVariantLayouts[item.variant],
-              }
-            : {}),
-          id: crypto.randomUUID(),
-        },
+        { ...storedSectionChoice(item), id: crypto.randomUUID() },
       ]);
     if (picker === "Color palettes") change("palette", item.colors);
     if (picker === "Typography") change("font", item.name);
@@ -1866,18 +1848,23 @@ function Editor({ project: p, update, onClose, notify }) {
                       <label className="field">
                         Layout
                         <select
-                          value={s.kind === "hero" ? Math.max(0, heroVariantLayouts.indexOf(s.heroLayout || p.layout)) : s.variant}
+                          value={effectiveSectionVariant(s)}
                           onChange={(e) =>
                             changeSection(i, "variant", Number(e.target.value))
                           }
                         >
-                          {(s.kind === "hero" ? heroVariantLayouts : layoutNames).map((x, i) => (
-                            <option value={i} key={x}>
-                              {x}
+                          {sections.filter((item) => item.kind === s.kind).map((item) => (
+                            <option value={item.variant} key={item.id}>
+                              {item.layout}
                             </option>
                           ))}
                         </select>
                       </label>
+                      {s.kind === "gallery" && effectiveSectionVariant(s) === 83 && (
+                        <label className="field">Pinterest Pin links (one per line)
+                          <textarea value={(s.pins || []).join("\n")} onChange={(e) => changeSection(i, "pins", e.target.value.split("\n").slice(0, 6))} placeholder="https://www.pinterest.com/pin/123456789/" />
+                        </label>
+                      )}
                     </div>
                   </details>
                 ))}
@@ -1970,14 +1957,14 @@ function Editor({ project: p, update, onClose, notify }) {
                 <label className="field">
                   Hero layout
                   <select
-                    value={p.layout}
+                    value={p.sections.find((s) => s.kind === "hero")?.layoutId ? heroVariantLayouts[effectiveSectionVariant(p.sections.find((s) => s.kind === "hero"))] : p.layout}
                     onChange={(e) =>
                       update({
                         ...p,
-                        layout: e.target.value,
+                        layout: heroLayouts.slice(0, 16).includes(e.target.value) ? e.target.value : "botanical",
                         sections: p.sections.map((s) =>
                           s.kind === "hero"
-                            ? { ...s, heroLayout: e.target.value, variant: heroVariantLayouts.indexOf(e.target.value) }
+                            ? { ...s, ...storedSectionChoice(sections.find((item) => item.kind === "hero" && item.heroLayout === e.target.value)), id: s.id }
                             : s,
                         ),
                         updatedAt: Date.now(),

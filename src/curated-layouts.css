@@ -1,0 +1,79 @@
+/* Individually composed around the content and controls of each section. */
+.wedding .w-section[data-curated]{--rule:color-mix(in srgb,var(--ink) 38%,transparent)}
+.wedding .w-section[data-curated="80"]{text-align:left;background:var(--paper)}
+.wedding .w-section[data-curated="80"] .w-panel{max-width:800px;margin:auto;border-left:2px solid var(--ink);padding-left:8%}
+.wedding .w-section[data-curated="80"] h2{font-style:italic}
+.wedding .w-section[data-curated="81"]{background:var(--ink);color:var(--paper);padding:110px 8%}
+.wedding .w-section[data-curated="81"] .w-panel{display:grid;grid-template-columns:130px 1fr;gap:10px 7%;text-align:left}
+.wedding .w-section[data-curated="81"] .eyebrow{grid-row:span 2;writing-mode:vertical-rl;transform:rotate(180deg)}
+.wedding .w-section[data-curated="81"] p{margin:0;max-width:520px}
+.wedding .w-section[data-curated="82"] .w-panel{max-width:1040px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:16px 8%;text-align:left;align-items:center}
+.wedding .w-section[data-curated="82"] .w-story-photo{grid-column:2;grid-row:1/span 3;margin:0;width:100%}
+.wedding .w-section[data-curated="82"] .w-story-photo img{height:490px;object-fit:cover}
+.wedding .w-section[data-curated="83"]{background:var(--paper)}
+.wedding .w-section[data-curated="83"] .w-panel{max-width:1160px;margin:auto}
+.wedding .w-pin-gallery{display:flex;justify-content:center;align-items:start;flex-wrap:wrap;gap:24px;margin:42px auto}
+.wedding .w-pin-gallery>a{display:block;width:min(280px,100%);min-height:220px;padding:80px 20px;border:1px solid var(--rule);background:var(--blush)}
+.wedding .w-section[data-curated="84"] .w-gallery{grid-template-columns:repeat(4,1fr);gap:8px;max-width:1100px;margin:auto}
+.wedding .w-section[data-curated="84"] .w-gallery img{height:230px;filter:grayscale(.25)}
+.wedding .w-section[data-curated="84"] .w-gallery img:nth-child(3n){grid-column:span 2}
+.wedding .w-section[data-curated="85"] .w-gallery{grid-template-columns:2fr 1fr;max-width:1000px;margin:auto}
+.wedding .w-section[data-curated="85"] .w-gallery img:first-child{height:540px;grid-row:span 2}
+.wedding .w-section[data-curated="85"] .w-gallery img:not(:first-child){height:260px}
+.wedding .w-section[data-curated="86"] .w-schedule{max-width:850px;border-block:2px solid var(--ink);padding:18px 0}
+.wedding .w-section[data-curated="86"] .w-event{grid-template-columns:110px 1fr;padding:20px 25px}
+.wedding .w-section[data-curated="86"] .w-event span{font-family:var(--font),serif;font-size:25px}
+.wedding .w-section[data-curated="87"]{background:var(--ink);color:var(--paper)}
+.wedding .w-section[data-curated="87"] .w-event{border-color:color-mix(in srgb,var(--paper) 30%,transparent);grid-template-columns:1fr 2fr}
+.wedding .w-section[data-curated="87"] .w-event:nth-child(even){padding-left:12%}
+.wedding .w-section[data-curated="88"] .w-schedule{counter-reset:event;max-width:920px}
+.wedding .w-section[data-curated="88"] .w-event{grid-template-columns:55px 130px 1fr;align-items:baseline}
+.wedding .w-section[data-curated="88"] .w-event:before{counter-increment:event;content:counter(event,decimal-leading-zero);font-family:var(--font),serif;font-size:30px}
+.wedding .w-section[data-curated="89"] .w-panel{max-width:850px;margin:auto;padding:60px 8%;border:1px solid var(--ink);outline:1px solid var(--ink);outline-offset:-13px;background:var(--paper)}
+.wedding .w-section[data-curated="90"] .w-form{max-width:720px;display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+.wedding .w-section[data-curated="90"] .w-form label:last-of-type,.wedding .w-section[data-curated="90"] .w-form button{grid-column:1/-1}
+.wedding .w-section[data-curated="90"] h2{font-style:italic}
+.wedding .w-section[data-curated="91"]{background:var(--ink);color:var(--paper)}
+.wedding .w-section[data-curated="91"] .w-panel{border-block:1px solid currentColor;max-width:900px;margin:auto;padding:35px 0}
+.wedding .w-section[data-curated="91"] .w-form{background:var(--paper);color:var(--ink);padding:32px;max-width:650px}
+.wedding .w-section[data-curated="92"] .w-panel{max-width:1060px;margin:auto;text-align:left}
+.wedding .w-section[data-curated="92"] .w-venue-photo{height:480px}
+.wedding .w-section[data-curated="92"] h3{font-size:44px;margin:0}
+.wedding .w-section[data-curated="93"] .w-panel{max-width:850px;margin:auto;padding:35px;background:var(--paper);box-shadow:16px 18px 0 var(--soft);transform:rotate(-1deg)}
+.wedding .w-section[data-curated="93"] .w-venue-photo{height:380px}
+.wedding .w-section[data-curated="94"] .w-panel{max-width:1050px;margin:auto;display:grid;grid-template-columns:1.4fr 1fr;gap:10px 7%;text-align:left;align-items:start}
+.wedding .w-section[data-curated="94"] .w-venue-photo{grid-column:1;grid-row:1/span 5;height:480px}
+.wedding .w-section[data-curated="94"] h2{margin:0}
+.wedding .w-section[data-curated="95"] .w-faq{max-width:850px;border-top:1px solid var(--ink)}
+.wedding .w-section[data-curated="95"] .w-faq details{padding:24px 5%}
+.wedding .w-section[data-curated="95"] .w-faq summary{font-family:var(--font),serif;font-size:25px;font-weight:400}
+.wedding .w-section[data-curated="96"] .w-faq{max-width:1000px;display:grid;grid-template-columns:1fr 1fr;gap:0 45px}
+.wedding .w-section[data-curated="96"] .w-faq details{break-inside:avoid}
+.wedding .w-section[data-curated="97"] .w-faq{max-width:850px}
+.wedding .w-section[data-curated="97"] .w-faq details{background:var(--paper);margin:10px 0;padding:20px 26px;border:1px solid var(--soft)}
+.wedding .w-section[data-curated="97"] .w-faq details[open]{border-color:var(--ink)}
+.wedding .w-section[data-curated="98"]{background:var(--ink);color:var(--paper);padding-block:115px}
+.wedding .w-section[data-curated="98"] .w-count{font-size:clamp(120px,20vw,260px);letter-spacing:-.08em}
+.wedding .w-section[data-curated="99"] .w-panel{max-width:750px;margin:auto;border:1px solid var(--ink);border-radius:50% 50% 0 0;padding:100px 10% 60px}
+.wedding .w-section[data-curated="99"] .w-count{font-style:italic}
+.wedding .w-section[data-curated="100"] .w-panel{max-width:900px;margin:auto;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:15px;text-align:left}
+.wedding .w-section[data-curated="100"] .w-count{grid-column:2;grid-row:1/span 3;font-size:clamp(110px,15vw,210px);border-left:1px solid var(--ink);padding-left:15%}
+.wedding .w-section[data-curated="101"] .w-panel{max-width:950px;margin:auto;border-top:2px solid var(--ink);padding-top:50px;display:flex;align-items:baseline;justify-content:space-between;text-align:left;gap:30px}
+.wedding .w-section[data-curated="101"] h2{max-width:350px}
+.wedding .w-section[data-curated="102"]{background:var(--ink);color:var(--paper)}
+.wedding .w-section[data-curated="102"] h2{font-style:italic;font-size:clamp(50px,7vw,95px)}
+.wedding .w-section[data-curated="103"]{padding:100px 8%;background:linear-gradient(90deg,var(--blush) 0 50%,var(--paper) 50% 100%)}
+.wedding .w-section[data-curated="103"] .w-panel{max-width:800px;margin:auto;border:1px solid var(--ink);background:var(--paper);padding:55px 8%}
+@media(max-width:700px){
+.wedding .w-section[data-curated="81"] .w-panel,.wedding .w-section[data-curated="82"] .w-panel,.wedding .w-section[data-curated="94"] .w-panel,.wedding .w-section[data-curated="100"] .w-panel{display:block}
+.wedding .w-section[data-curated="81"] .eyebrow{writing-mode:initial;transform:none}
+.wedding .w-section[data-curated="82"] .w-story-photo{margin-top:25px}
+.wedding .w-section[data-curated="82"] .w-story-photo img{height:320px}
+.wedding .w-section[data-curated="84"] .w-gallery,.wedding .w-section[data-curated="85"] .w-gallery{grid-template-columns:1fr 1fr}
+.wedding .w-section[data-curated="84"] .w-gallery img,.wedding .w-section[data-curated="85"] .w-gallery img{height:190px;grid-column:auto;grid-row:auto}
+.wedding .w-section[data-curated="88"] .w-event{grid-template-columns:35px 90px 1fr;gap:8px}
+.wedding .w-section[data-curated="90"] .w-form,.wedding .w-section[data-curated="96"] .w-faq{display:block}
+.wedding .w-section[data-curated="94"] .w-venue-photo{height:300px}
+.wedding .w-section[data-curated="100"] .w-count{border-left:0;border-top:1px solid var(--ink);padding:20px 0 0}
+.wedding .w-section[data-curated="101"] .w-panel{display:block}
+}

@@ -31,7 +31,7 @@ async function request(path, body, token) {
 }
 test("catalog has complete, unique configurations and safe original art", () => {
   assert.ok(templates.length >= 572);
-  assert.equal(sections.length, 1544);
+  assert.equal(sections.length, 1568);
   assert.equal(palettes.length, 240);
   assert.equal(fonts.length, 80);
   assert.ok(assets.length >= 1408);
@@ -58,8 +58,8 @@ test("all layout choices resolve to a working section and preserve old hero choi
   assert.equal(new Set(heroLayouts).size, heroLayouts.length);
   for (const kind of new Set(sections.map((s) => s.kind))) {
     const choices = sections.filter((s) => s.kind === kind);
-    assert.equal(choices.length, kind === "hero" ? heroLayouts.length : layoutNames.length);
-    assert.deepEqual(choices.map((s) => s.variant), choices.map((_, i) => i));
+    assert.equal(choices.length, kind === "hero" ? heroLayouts.length : layoutNames.length + (choices.some((s) => s.curated) ? 3 : 0));
+    assert.deepEqual(choices.filter((s) => !s.curated).map((s) => s.variant), choices.filter((s) => !s.curated).map((_, i) => i));
     if (kind === "hero")
       for (const choice of choices) assert.equal(choice.heroLayout, heroVariantLayouts[choice.variant]);
   }

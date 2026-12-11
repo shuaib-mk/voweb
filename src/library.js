@@ -48,18 +48,17 @@ export const pexelsPhotos = [
   sourceUrl: `https://www.pexels.com/photo/${id}/`,
   kind: "Photography",
 }));
-// Photographs discovered on Pinterest; retain the original image URL for attribution.
-export const pinterestPhotos = [
-  ["549eaca078e34303f632605cbd63253e", "Garden wedding portrait"],
-  ["99085ccd08b832629de705530585310f", "Editorial wedding moment"],
-].map(([id, name], i) => ({
-  id: `pinterest-${i}`,
-  name,
-  url: `https://i.pinimg.com/736x/${id.slice(0, 2)}/${id.slice(2, 4)}/${id.slice(4, 6)}/${id}.jpg`,
-  source: "Pinterest",
-  sourceUrl: `https://i.pinimg.com/originals/${id.slice(0, 2)}/${id.slice(2, 4)}/${id.slice(4, 6)}/${id}.jpg`,
-  kind: "Photography",
-}));
+// Pins are embedded from Pinterest; no copies of their images enter our library.
+export const pinterestPhotos = [];
+export const pinUrl = (value) => {
+  const match = /^https:\/\/(?:www\.)?pinterest\.com\/pin\/(\d+)\/?(?:\?.*)?$/.exec(value || "");
+  return match ? `https://www.pinterest.com/pin/${match[1]}/` : "";
+};
+export const curatedPins = [
+  "https://www.pinterest.com/pin/1069604980229195841/",
+  "https://www.pinterest.com/pin/830210512565349833/",
+  "https://www.pinterest.com/pin/878905683552270388/",
+];
 export const fontNames = [
   "Cormorant Garamond",
   "Playfair Display",
@@ -433,6 +432,21 @@ export const layoutNames = [
   "Ruled",
   ...additionalLayouts.map((layout) => layout.name),
 ];
+// Each entry has a content-specific composition, reviewed separately from the recipe grid.
+export const curatedLayouts = [
+  ["story", "Opening letter"], ["story", "Chapter divider"], ["story", "Portrait memoir"],
+  ["gallery", "Pinterest lookbook"], ["gallery", "Film contact sheet"], ["gallery", "Gallery diptych"],
+  ["schedule", "Ceremony program"], ["schedule", "Evening timeline"], ["schedule", "Numbered agenda"],
+  ["rsvp", "Invitation card"], ["rsvp", "Response slip"], ["rsvp", "Formal reply"],
+  ["venue", "Destination feature"], ["venue", "Location postcard"], ["venue", "Arrival guide"],
+  ["faq", "Guest notes"], ["faq", "Question index"], ["faq", "Open details"],
+  ["countdown", "Save the date"], ["countdown", "Timepiece"], ["countdown", "Date window"],
+  ["footer", "Colophon"], ["footer", "Final note"], ["footer", "Closing ribbon"],
+].map(([kind, name], index) => ({
+  id: `curated-${index}`, name: `${kind.replaceAll("-", " ").replace(/\b\w/g, (c) => c.toUpperCase())} · ${name}`,
+  kind, layout: name, variant: 80 + index, curated: true,
+  ...(index === 3 ? { pins: curatedPins } : {}),
+}));
 export const sections = sectionTypes.flatMap((kind) =>
   (kind === "hero" ? heroVariantLayouts.map((name) => name.replaceAll("-", " ")) : layoutNames).map((layout, variant) => ({
     id: `${kind}-${variant}`,
@@ -442,7 +456,44 @@ export const sections = sectionTypes.flatMap((kind) =>
     layout,
     ...(kind === "hero" ? { heroLayout: heroVariantLayouts[variant] } : {}),
   })),
-);
+).concat(curatedLayouts);
+export function storedSectionChoice(item) {
+  const { id, kind, variant } = item;
+  return {
+    id: item.id,
+    kind,
+    variant: variant <= 7 ? variant : 0,
+    ...(variant > 7 ? { layoutId: id } : {}),
+    ...(kind === "hero" ? { heroLayout: heroVariantLayouts[variant] && variant < 8 ? heroVariantLayouts[variant] : "botanical" } : {}),
+    ...(item.pins ? { pins: item.pins } : {}),
+  };
+}
+export function effectiveSectionVariant(section) {
+  const choice = section.layoutId && sections.find((x) => x.id === section.layoutId && x.kind === section.kind);
+  return choice ? choice.variant : section.variant;
+}
+export function normalizeLayoutProject(project) {
+  const savedHero = project.layout;
+  return {
+    ...project,
+    layout: heroLayouts.slice(0, 16).includes(project.layout) ? project.layout : "botanical",
+    sections: (project.sections || []).map((section) => {
+      const next = { ...section };
+      if (next.kind === "hero" && !next.layoutId && !next.heroLayout && heroVariantLayouts.indexOf(savedHero) >= 16) {
+        next.layoutId = `hero-${heroVariantLayouts.indexOf(savedHero)}`;
+      }
+      if (next.variant > 7) {
+        next.layoutId ||= `${next.kind}-${next.variant}`;
+        next.variant = 0;
+      }
+      if (next.kind === "hero" && next.heroLayout && !heroLayouts.slice(0, 16).includes(next.heroLayout)) {
+        next.layoutId ||= `hero-${heroVariantLayouts.indexOf(next.heroLayout)}`;
+        next.heroLayout = "botanical";
+      }
+      return next;
+    }),
+  };
+}
 export const motifNames = [
   "Petal",
   "Botanical",
@@ -696,8 +747,10 @@ export function createProject(template) {
     gallery: [photos[1].url, photos[2].url, photos[8].url],
     palette: template.palette.colors,
     font: template.font,
-    layout: template.layout,
-    sections: structuredClone(template.sections),
+    layout: heroLayouts.slice(0, 16).includes(template.layout) ? template.layout : "botanical",
+    sections: structuredClone(template.sections).map((section) => section.kind === "hero" && !heroLayouts.slice(0, 16).includes(template.layout)
+      ? { ...section, layoutId: `hero-${heroVariantLayouts.indexOf(template.layout)}` }
+      : section),
     updatedAt: Date.now(),
   };
 }

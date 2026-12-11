@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { assetById, motifSvg, pinterestPhotos } from "./library";
+import { assetById, motifSvg, pinUrl, effectiveSectionVariant } from "./library";
 import layoutCSS from "./layouts.css?raw";
+import curatedCSS from "./curated-layouts.css?raw";
 import { additionalLayoutCSS } from "./layout-recipes.js";
 export function useFont(font) {
   useEffect(() => {
@@ -167,6 +168,19 @@ export function Wedding({ project: p, slug, preview = false }) {
   const artCredits = [...new Set([...(p.decorations || []).map((d) => d.assetId), p.background?.assetId].filter(Boolean))]
     .map((id) => assetById.get(id))
     .filter((asset) => asset?.license?.startsWith("CC BY"));
+  const hasPins = p.sections.some((s) => s.kind === "gallery" && effectiveSectionVariant(s) === 83 && s.pins?.some(pinUrl));
+  useEffect(() => {
+    if (!hasPins) return;
+    const script = document.querySelector('script[src="https://assets.pinterest.com/js/pinit.js"]');
+    if (window.PinUtils) window.PinUtils.build();
+    else if (script) script.addEventListener("load", () => window.PinUtils?.build(), { once: true });
+    else {
+      const next = document.createElement("script");
+      next.src = "https://assets.pinterest.com/js/pinit.js";
+      next.async = true;
+      document.head.appendChild(next);
+    }
+  }, [hasPins, JSON.stringify(p.sections.filter((s) => s.pins).map((s) => s.pins))]);
   return (
     <div
       className="wedding"
@@ -179,7 +193,7 @@ export function Wedding({ project: p, slug, preview = false }) {
         "--hero": `url("${safeUrl(p.image)}")`,
       }}
     >
-      <style>{weddingCSS + decorationCSS + layoutCSS + additionalLayoutCSS}</style>
+      <style>{weddingCSS + decorationCSS + layoutCSS + additionalLayoutCSS + curatedCSS}</style>
       <nav className="w-nav">
         <a href="#hero">{p.couple}</a>
         <div>
@@ -197,7 +211,8 @@ export function Wedding({ project: p, slug, preview = false }) {
         </div>
       </nav>
       {p.sections.map((s, i) => {
-        const heroLayout = s.heroLayout || p.layout;
+        const chosen = effectiveSectionVariant(s);
+        const heroLayout = s.kind === "hero" && s.layoutId ? ["botanical", "split", "editorial", "royal", "minimal", "classic", "arch", "coastal", "poster", "ornate", "garland", "letter", "column", "panorama", "deco", "gallery-wall", "filmstrip", "vignette", "album", "ribbon", "chapel", "sunset", "polaroid", "modernist"][chosen] || s.heroLayout || p.layout : s.heroLayout || p.layout;
         if (s.kind === "hero")
           return (
             <section
@@ -273,8 +288,9 @@ export function Wedding({ project: p, slug, preview = false }) {
         };
         return (
           <section
-            className={`w-section v-${s.variant}`}
-            data-layout-recipe={s.variant >= 20 ? s.variant : undefined}
+            className={`w-section v-${chosen}`}
+            data-layout-recipe={chosen >= 20 && chosen < 80 ? chosen : undefined}
+            data-curated={chosen >= 80 ? chosen : undefined}
             id={s.kind}
             key={s.id + "-" + i}
           >
@@ -287,7 +303,11 @@ export function Wedding({ project: p, slug, preview = false }) {
               ) : (
                 <>
                   {s.kind === "story" && <p>{p.story}</p>}
-                  {s.kind === "gallery" && (
+                  {s.kind === "gallery" && chosen === 83 && s.pins?.some(pinUrl) ? (
+                    <div className="w-pin-gallery" aria-label="Pinterest inspiration">
+                      {s.pins.map((url, j) => pinUrl(url) && <a key={j} data-pin-do="embedPin" href={pinUrl(url)}>View Pin {j + 1} on Pinterest</a>)}
+                    </div>
+                  ) : s.kind === "gallery" && (
                     <div className="w-gallery">
                       {p.gallery.map((url, j) => (
                         <img
@@ -415,7 +435,7 @@ export function Wedding({ project: p, slug, preview = false }) {
                   )}
                 </>
               )}
-              {s.kind === "story" && s.variant >= 20 && safeUrl(p.image) && (
+              {s.kind === "story" && chosen >= 20 && safeUrl(p.image) && (
                 <figure className="w-story-photo">
                   <img src={safeUrl(p.image)} alt={`${p.couple} together`} loading="lazy" />
                 </figure>
@@ -427,13 +447,11 @@ export function Wedding({ project: p, slug, preview = false }) {
       <footer className="w-footer">
         Made with love. Made with Voweb.
         <small>
-          Photography: Unsplash & Pexels
-          {pinterestPhotos.some((photo) => [p.image, ...p.gallery].includes(photo.url)) && (
-            <> · <a href={pinterestPhotos.find((photo) => [p.image, ...p.gallery].includes(photo.url)).sourceUrl} target="_blank" rel="noreferrer">Pinterest source</a></>
-          )} · Original artwork: Voweb
+          Photography: Unsplash & Pexels · Original artwork: Voweb
         </small>
         {artCredits.length > 0 && <details className="w-credits"><summary>Artwork credits</summary>{artCredits.map((asset) => <p key={asset.id}><a href={asset.sourceUrl} target="_blank" rel="noreferrer">{asset.name}</a> by {asset.author} · <a href={asset.licenseUrl} target="_blank" rel="noreferrer">{asset.license}</a></p>)}</details>}
       </footer>
+      {hasPins && <script async src="https://assets.pinterest.com/js/pinit.js" />}
     </div>
   );
 }
