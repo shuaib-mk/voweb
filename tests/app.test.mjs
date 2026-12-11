@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { chromium } from "@playwright/test";
 import { DatabaseSync } from "node:sqlite";
 import { readFile } from "node:fs/promises";
+import { additionalLayouts, additionalLayoutCSS } from "../src/layout-recipes.js";
 import {
   templates,
   sections,
@@ -30,7 +31,7 @@ async function request(path, body, token) {
 }
 test("catalog has complete, unique configurations and safe original art", () => {
   assert.ok(templates.length >= 572);
-  assert.equal(sections.length, 404);
+  assert.equal(sections.length, 1544);
   assert.equal(palettes.length, 240);
   assert.equal(fonts.length, 80);
   assert.ok(assets.length >= 1408);
@@ -46,6 +47,10 @@ test("catalog has complete, unique configurations and safe original art", () => 
   assert.ok(!motifSvg(1, '" onload="alert(1)"').includes('onload="'));
 });
 test("all layout choices resolve to a working section and preserve old hero choices", () => {
+  assert.equal(additionalLayouts.length, 60);
+  assert.equal(new Set(additionalLayouts.map((layout) => layout.name)).size, 60);
+  for (let variant = 20; variant < 80; variant++)
+    assert.ok(additionalLayoutCSS.includes(`.wedding .w-section.v-${variant} .w-panel`));
   assert.deepEqual(heroVariantLayouts.slice(0, 8), [
     "botanical", "split", "editorial", "royal",
     "minimal", "classic", "arch", "coastal",

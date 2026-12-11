@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { assetById, motifSvg, pinterestPhotos } from "./library";
 import layoutCSS from "./layouts.css?raw";
+import { additionalLayoutCSS } from "./layout-recipes.js";
 export function useFont(font) {
   useEffect(() => {
     const id = "font-" + font.replaceAll(" ", "-");
@@ -178,7 +179,7 @@ export function Wedding({ project: p, slug, preview = false }) {
         "--hero": `url("${safeUrl(p.image)}")`,
       }}
     >
-      <style>{weddingCSS + decorationCSS + layoutCSS}</style>
+      <style>{weddingCSS + decorationCSS + layoutCSS + additionalLayoutCSS}</style>
       <nav className="w-nav">
         <a href="#hero">{p.couple}</a>
         <div>
@@ -273,6 +274,7 @@ export function Wedding({ project: p, slug, preview = false }) {
         return (
           <section
             className={`w-section v-${s.variant}`}
+            data-layout-recipe={s.variant >= 20 ? s.variant : undefined}
             id={s.kind}
             key={s.id + "-" + i}
           >

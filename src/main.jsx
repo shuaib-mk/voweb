@@ -57,6 +57,7 @@ import {
   assetUrl,
 } from "./library";
 import { Wedding, useFont, safeUrl, dateLabel } from "./Wedding";
+import { additionalLayouts, compositions, treatments } from "./layout-recipes.js";
 import "./styles.css";
 import {
   AssetVisual,
@@ -187,8 +188,11 @@ function TemplateThumb({ item, large = false }) {
   );
 }
 function SectionThumb({ item }) {
+  const recipe = item.variant >= 20 && item.kind !== "hero"
+    ? additionalLayouts[item.variant - 20]
+    : null;
   return (
-    <div className={`section-thumb s-${item.variant} ${item.heroLayout ? "hero-" + item.heroLayout : ""}`}>
+    <div className={`section-thumb s-${item.variant} ${item.heroLayout ? "hero-" + item.heroLayout : ""} ${recipe ? "recipe-" + compositions.indexOf(recipe.composition) + " tone-" + treatments.indexOf(recipe.treatment) : ""}`}>
       <span className="eyebrow">{item.layout}</span>
       <h3>
         {item.kind === "hero"

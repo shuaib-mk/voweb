@@ -2,6 +2,7 @@ import studioAssets from "./studio-assets.json" with { type: "json" };
 import commonsArt from "./commons-art.json" with { type: "json" };
 import approvedCutouts from "./approved-cutouts.json" with { type: "json" };
 import existingCutouts from "./existing-cutouts.json" with { type: "json" };
+import { additionalLayouts } from "./layout-recipes.js";
 export const assetUrl = (path) => path;
 export const photo = (id, w = 1200) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`;
@@ -430,6 +431,7 @@ export const layoutNames = [
   "Portrait",
   "Spotlight",
   "Ruled",
+  ...additionalLayouts.map((layout) => layout.name),
 ];
 export const sections = sectionTypes.flatMap((kind) =>
   (kind === "hero" ? heroVariantLayouts.map((name) => name.replaceAll("-", " ")) : layoutNames).map((layout, variant) => ({

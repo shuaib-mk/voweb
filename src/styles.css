@@ -1226,6 +1226,34 @@ button:hover {
 .section-thumb.hero-sunset{background:#8d735d;color:#fff;text-align:left}
 .section-thumb.hero-polaroid .section-images img{border:6px solid white;border-bottom-width:14px;transform:rotate(-7deg);box-shadow:0 5px 12px #0002}
 .section-thumb.hero-modernist{background:#48543f;color:#fff;text-align:left}
+.section-thumb[class*="recipe-"]{position:relative;overflow:hidden}
+.section-thumb.tone-0{background:#e8ecde;color:#526047;border-radius:75px 75px 0 0}
+.section-thumb.tone-1{background:#f7f6f0;color:#343a32}
+.section-thumb.tone-1 h3{text-transform:uppercase;letter-spacing:.03em}
+.section-thumb.tone-2{background:#f0e4df;color:#77594e;border:5px double #b99f91}
+.section-thumb.tone-3{background:#384237;color:#f7f5ed}
+.section-thumb.tone-3 .eyebrow{color:#e0d9c6}
+.section-thumb.recipe-0{text-align:left;padding-left:30%;border-left:10px solid currentColor}
+.section-thumb.recipe-1{text-align:right;padding-right:30%;border-right:10px solid currentColor}
+.section-thumb.recipe-2{box-shadow:inset 15px 15px 0 #c4cbb5,inset -15px -15px 0 #c4cbb5}
+.section-thumb.recipe-3{text-align:left;padding-left:70px;border-block:2px solid currentColor}
+.section-thumb.recipe-3 .eyebrow{writing-mode:vertical-rl;position:absolute;left:20px;top:35px}
+.section-thumb.recipe-4 h3{background:#53624c;color:#fff;padding:12px}
+.section-thumb.recipe-4 h3::first-letter{color:#a6b19d}
+.section-thumb.recipe-5{padding-inline:10px}
+.section-thumb.recipe-5 .section-images{height:115px}
+.section-thumb.recipe-6{outline:1px solid currentColor;outline-offset:-16px}
+.section-thumb.recipe-7{text-align:left;columns:2}
+.section-thumb.recipe-7 h3{column-span:all}
+.section-thumb.recipe-8{border-radius:48% 48% 4px 4px;padding-top:55px}
+.section-thumb.recipe-9{background-image:linear-gradient(145deg,#c9d1c1 0 48%,transparent 48%)}
+.section-thumb.recipe-10{margin-inline:18px;width:calc(100% - 36px);min-height:235px;border:1px solid currentColor}
+.section-thumb.recipe-10 h3{text-transform:uppercase;font-size:32px}
+.section-thumb.recipe-11{border:20px solid #d4dcc9;outline:1px solid currentColor;outline-offset:-30px}
+.section-thumb.recipe-12{text-align:left;border-left:3px dotted currentColor}
+.section-thumb.recipe-13 .section-images{display:grid;grid-template-columns:repeat(3,1fr)}
+.section-thumb.recipe-13 .section-images img{width:100%}
+.section-thumb.recipe-14{margin:12px;width:calc(100% - 24px);height:211px;border-radius:24px;box-shadow:0 12px 25px #0002}
 .s-line {
   height: 3px;
   width: 80%;
