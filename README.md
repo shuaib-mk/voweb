@@ -25,8 +25,8 @@ npm start
 - 584 complete template configurations: 32 wedding styles × 18 editions, plus eight featured romance designs. Each is an editable eight-section site with its own palette, type, imagery, hero layout, and artwork. There are 16 hero layouts and eight section layout variants.
 - 160 reusable sections: 20 content types × eight layouts.
 - 240 palettes and 80 bundled Google Fonts, with their licenses.
-- 3,408 browsable photos and decorative assets: 480 original motif variations, 888 original Studio SVGs across 74 designs, 20 Unsplash/Pexels photos, 18 public-domain botanical prints, two transparent featured cutouts, and 2,000 attributed Wikimedia Commons artworks (1,000 floral and 1,000 other).
-- Search, style filters, favorites, and progressive loading across 4,472 combined catalog items.
+- 4,308 browsable photos and decorative assets: 480 original motif variations, 888 original Studio SVGs across 74 designs, 20 Unsplash/Pexels photos, 18 public-domain botanical prints, two transparent featured cutouts, and 2,900 attributed Wikimedia Commons artworks (1,400 floral and 1,500 other).
+- Search, style filters, favorites, and progressive loading across 5,372 combined catalog items.
 - Live editor with section editing and ordering, photo upload, palette, font and layout controls, decorative placement, desktop and mobile previews, and HTML export.
 - Browser-local drafts and JSON backups; published sites with RSVP collection and owner-only response dashboard using the configured backend.
 
@@ -65,7 +65,7 @@ Tests cover library invariants, owner key privacy and authorization, publishing,
 
 ## Artwork sourcing and storage
 
-`src/commons-art.json` records each imported Commons file's source URL, author, license, and thumbnail URL. The importer accepts public domain, CC0, CC BY, and CC BY-SA files with the required attribution metadata. It filters titles for relevant subjects and removes obvious book pages, advertisements, charts, and unrelated results. Artwork credits are shown in the library; CC BY and CC BY-SA credits also appear on sites that use those files. The 2,000 downloaded Commons files are cached under `public/artwork/commons-*` in this workspace; `scripts/sync-b2.mjs` copies them into B2 when the bucket is connected. The cache is ignored by Git to keep the repository manageable. On a fresh checkout, run `python3 scripts/import-commons.py` for a local preview or connect B2 before deploying. B2 assets are selected at build time with `VITE_ASSET_BASE_URL`.
+`src/commons-art.json` records each imported Commons file's source URL, author, license, and thumbnail URL. The importer accepts public domain, CC0, CC BY, and CC BY-SA files with the required attribution metadata. It filters titles for relevant subjects and removes obvious book pages, advertisements, charts, and unrelated results. Artwork credits are shown in the library; CC BY and CC BY-SA credits also appear on sites that use those files. The 2,900 downloaded Commons files are cached under `public/artwork/commons-*` in this workspace; `scripts/sync-b2.mjs` copies them into B2 when the bucket is connected. The cache is ignored by Git to keep the repository manageable. On a fresh checkout, run `python3 scripts/import-commons.py` for a local preview or connect B2 before deploying. B2 assets are selected at build time with `VITE_ASSET_BASE_URL`.
 
 The original Studio collection contains 888 SVG colorways across 74 base designs, plus the featured transparent historic bouquet and watercolor wreath. Open `/#assets` to browse. The editor’s **Decor** tab supports section placement, size, rotation, flip, opacity, repeating patterns, and background scale. Source records are in `public/artwork/credits.json` and `src/commons-art.json`. Run `node tests/studio-check.mjs` for the decoration workflow check.
 

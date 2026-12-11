@@ -1,7 +1,7 @@
 """Import attributed, reusable Commons thumbnails into the Voweb asset catalog.
 
 Run from the project root. The manifest is resumable; already downloaded files
-and page IDs are skipped. Only public domain and CC0 files are imported.
+and page IDs are skipped. Only public domain, CC0, and attributed CC BY files are imported.
 """
 import concurrent.futures
 import html
@@ -65,7 +65,7 @@ OTHER = [
 ALLOWED = {'Public domain', 'CC0', 'No restrictions', 'PD', 'CC BY 4.0', 'CC BY 3.0', 'CC BY-SA 4.0', 'CC BY-SA 3.0'}
 FLORAL_TITLE = re.compile(r'\b(flower|flowers|rose|rosa|peony|tulip|lily|lilies|orchid|poppy|hydrangea|floral|wildflower|blossom|bouquet|anemone|daisy|chrysanthemum|camellia|iris|violet|sunflower|carnation|marigold|gardenia)\b', re.I)
 OTHER_TITLE = re.compile(r'\b(butterfly|butterflies|bird|birds|lace|ribbon|bow|frame|ornament|heart|cherub|star|moon|textile|paisley|marriage|jewel|jewelry|shell|ring|gate|mandala|deco|decorative|wallpaper|invitation|feather|fruit|dove|embroidery|pattern|hummingbird|seashell|wedding|cake|pearl)\b', re.I)
-BAD = re.compile(r'\b(map|diagram|chart|graph|flag|logo|screenshot|scan of text|page [0-9]+|cover|poster|advertisement|newspaper|receipt|anatomy|bridge|building|framing|hotel|school|ferry|bus|tomlin|jackson|debutante|eurovision|comics|politician|football|cutting|portrait|grave|lodge|laboratory|catalog|catalogue|guide|laboratory|journal|bulletin|volume|novel|report|brochure|magazine|manual|book|thumb)\b', re.I)
+BAD = re.compile(r'\b(map|diagram|chart|graph|flag|logo|screenshot|scan of text|page [0-9]+|cover|poster|advertisement|newspaper|receipt|anatomy|bridge|building|framing|hotel|school|ferry|bus|tomlin|jackson|debutante|eurovision|comics|politician|football|cutting|portrait|grave|lodge|laboratory|catalog|catalogue|guide|laboratory|journal|bulletin|volume|novel|report|brochure|magazine|manual|book|thumb|compass|signature|soprano|badge|tract|cigarettes|vase|bowl|stationery|quilt|slices|operatic|scene|ship|fountain)\b', re.I)
 EXT = {'.jpg', '.jpeg', '.png', '.webp', '.svg'}
 
 def get_json(params):
@@ -157,8 +157,9 @@ if missing:
     print('Restored', restored, 'of', len(missing), 'cached artworks', flush=True)
 by_id = {x['id']: x for x in existing}
 counts = {g: sum(x['kind'] == k for x in existing) for g,k in [('floral','Floral archive'),('other','Curated archive')]}
+target = {'floral': 1400, 'other': 1500}
 for group, queries in [('floral', FLORAL), ('other', OTHER)]:
-    if counts[group] >= 1000:
+    if counts[group] >= target[group]:
         continue
     for query in queries:
         pool = []
@@ -172,13 +173,13 @@ for group, queries in [('floral', FLORAL), ('other', OTHER)]:
             print('Search failed:', query, e, flush=True)
         with concurrent.futures.ThreadPoolExecutor(max_workers=6) as executor:
             for entry, ok in zip(pool, executor.map(download, pool)):
-                if ok and counts[group] < 1000:
+                if ok and counts[group] < target[group]:
                     existing.append(entry)
                     counts[group] += 1
                 else:
                     pathlib.Path('public' + entry['url']).unlink(missing_ok=True)
         MANIFEST.write_text(json.dumps(existing, ensure_ascii=False, indent=2))
         print(group, counts[group], 'after', query, flush=True)
-        if counts[group] >= 1000:
+        if counts[group] >= target[group]:
             break
 print('Imported', len(existing), 'license-verified files', flush=True)
