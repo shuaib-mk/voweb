@@ -2,6 +2,8 @@
 
 A fresh, free wedding website creator. React, Vite, Express, and SQLite. No payment integrations, paid plans, gated templates, or account requirement.
 
+See [DEPLOYMENT.md](DEPLOYMENT.md) to connect Supabase, Backblaze B2, and Vercel.
+
 ## Run
 
 Requires Node.js 24+ (uses built-in `node:sqlite`).

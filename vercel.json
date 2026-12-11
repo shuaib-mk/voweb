@@ -1,0 +1,1 @@
+{"version":2,"buildCommand":"npm run build","outputDirectory":"dist","functions":{"api/index.js":{"maxDuration":10}},"rewrites":[{"source":"/api/:path*","destination":"/api/index"},{"source":"/w/:path*","destination":"/index.html"},{"source":"/((?!assets/|artwork/|photos/|fonts/).*)","destination":"/index.html"}]}

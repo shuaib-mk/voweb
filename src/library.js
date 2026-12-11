@@ -1,4 +1,8 @@
 import studioAssets from "./studio-assets.json" with { type: "json" };
+export const assetUrl = (path) =>
+  path?.startsWith("/") && import.meta.env?.VITE_ASSET_BASE_URL
+    ? import.meta.env.VITE_ASSET_BASE_URL.replace(/\/$/, "") + path
+    : path;
 export const photo = (id, w = 1200) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`;
 export const photos = [
@@ -17,7 +21,7 @@ export const photos = [
 ].map(([id, name], i) => ({
   id: `photo-${i}`,
   name,
-  url: `/photos/photo-${i}.jpg`,
+  url: assetUrl(`/photos/photo-${i}.jpg`),
   originalUrl: photo(id),
   source: "Unsplash",
   sourceUrl: photo(id),
@@ -37,7 +41,7 @@ export const pexelsPhotos = [
     "Forever together",
     "A joyful day",
   ][i],
-  url: `/photos/pexels-${id}.jpg`,
+  url: assetUrl(`/photos/pexels-${id}.jpg`),
   originalUrl: `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=1200`,
   source: "Pexels",
   sourceUrl: `https://www.pexels.com/photo/${id}/`,
@@ -473,7 +477,10 @@ const originalAssets = colorFamilies
     })),
   )
   .concat(photos, pexelsPhotos);
-export const assets = [...studioAssets, ...originalAssets];
+export const assets = [
+  ...studioAssets.map((a) => ({ ...a, url: assetUrl(a.url) })),
+  ...originalAssets,
+];
 export const assetById = new Map(assets.map((a) => [a.id, a]));
 export const studioCount = studioAssets.length;
 export const assetCategories = [

@@ -51,6 +51,7 @@ import {
   createProject,
   motifSvg,
   photos,
+  assetUrl,
 } from "./library";
 import { Wedding, useFont, safeUrl, dateLabel } from "./Wedding";
 import "./styles.css";
@@ -1456,6 +1457,30 @@ function Editor({ project: p, update, onClose, notify }) {
     setPicker(null);
     notify("A lovely choice. Your design has been updated.");
   }
+  async function uploadToB2(blob, siteSlug, token) {
+    const signed = await fetch("/api/uploads/sign", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + token,
+      },
+      body: JSON.stringify({
+        slug: siteSlug,
+        contentType: blob.type,
+        size: blob.size,
+      }),
+    });
+    const result = await signed.json();
+    if (!signed.ok) throw Error(result.error);
+    const sent = await fetch(result.uploadUrl, {
+      method: "PUT",
+      headers: { "Content-Type": blob.type },
+      body: blob,
+    });
+    if (!sent.ok)
+      throw Error("Photo upload failed. Check B2 CORS and bucket access.");
+    return result.publicUrl;
+  }
   async function upload(e, gallery = false) {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -1468,14 +1493,29 @@ function Editor({ project: p, update, onClose, notify }) {
       notify("Choose a JPG, PNG, WebP or GIF image under 2 MB.");
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () =>
+    try {
+      let url;
+      if (p.slug && p.token) url = await uploadToB2(file, p.slug, p.token);
+      else
+        url = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.readAsDataURL(file);
+        });
       change(
         gallery ? "gallery" : "image",
-        gallery ? [...p.gallery, String(reader.result)] : String(reader.result),
+        gallery ? [...p.gallery, url] : url,
       );
-    reader.readAsDataURL(file);
-    e.target.value = "";
+      notify(
+        p.slug
+          ? "Photo uploaded to Backblaze B2."
+          : "Photo added to your draft. It will move to B2 when you publish.",
+      );
+    } catch (error) {
+      notify(error.message);
+    } finally {
+      e.target.value = "";
+    }
   }
   async function publish(e) {
     e.preventDefault();
@@ -1492,12 +1532,37 @@ function Editor({ project: p, update, onClose, notify }) {
       });
       const data = await res.json();
       if (!res.ok) throw Error(data.error);
-      update({
+      const ownerToken = data.token || p.token;
+      let published = {
         ...p,
         slug: data.slug,
-        token: data.token || p.token,
+        token: ownerToken,
         publishedAt: Date.now(),
-      });
+      };
+      if (
+        published.image.startsWith("data:") ||
+        published.gallery.some((url) => url.startsWith("data:"))
+      ) {
+        const transfer = async (url) =>
+          url.startsWith("data:")
+            ? uploadToB2(await (await fetch(url)).blob(), data.slug, ownerToken)
+            : url;
+        published.image = await transfer(published.image);
+        published.gallery = await Promise.all(published.gallery.map(transfer));
+        const saved = await fetch("/api/sites", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + ownerToken,
+          },
+          body: JSON.stringify({ project: published, slug: data.slug }),
+        });
+        if (!saved.ok)
+          throw Error(
+            "Website published, but photo transfer failed. Publish again after checking B2 settings.",
+          );
+      }
+      update(published);
       notify("Your wedding website is published on this server.");
     } catch (e) {
       setError(e.message);

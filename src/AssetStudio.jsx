@@ -10,7 +10,7 @@ import {
   Download,
   Flower2,
 } from "lucide-react";
-import { assets, assetById, assetCategories, studioCount } from "./library";
+import { assets,assetUrl, assetById, assetCategories, studioCount } from "./library";
 import { positions } from "./decorations";
 export function AssetVisual({ item, className = "" }) {
   return (
@@ -57,14 +57,14 @@ export function StudioBanner({ onExplore, compact = false }) {
         <div className="mood-paper">
           <span>WITH ALL MY HEART</span>
           <strong>love, always</strong>
-          <img src="/artwork/garden-watercolor-wreath.png" alt="" />
+          <img src={assetUrl("/artwork/garden-watercolor-wreath.png")} alt="" />
         </div>
         <img
           className="mood-bouquet"
-          src="/artwork/redoute-bouquet-cutout.png"
+          src={assetUrl("/artwork/redoute-bouquet-cutout.png")}
           alt=""
         />
-        <img className="mood-bow" src="/artwork/studio-24-0.svg" alt="" />
+        <img className="mood-bow" src={assetUrl("/artwork/studio-24-0.svg")} alt="" />
         <span className="mood-note">a little touch of forever ♡</span>
       </div>
     </section>
