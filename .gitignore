@@ -19,5 +19,6 @@ test-results/
 
 # Bundled artwork used by the site is source content.
 !/public/artwork/*.png
+!/public/previews/*.png
 public/artwork/commons-*
 __pycache__/

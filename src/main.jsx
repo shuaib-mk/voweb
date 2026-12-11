@@ -64,6 +64,7 @@ import {
 import { addAsset } from "./decorations";
 import { assetCategories, assetById, studioCount } from "./library";
 import { validProject } from "./validate";
+import { normalizeProjectPhotos } from "./media";
 const icons = {
   Templates: LayoutGrid,
   Sections: Layers,
@@ -222,7 +223,7 @@ function App() {
     [sort, setSort] = useState("Featured"),
     [limit, setLimit] = useState(12),
     [favorites, setFavorites] = useState(() => read("voweb-favorites", read("everafter-favorites", []))),
-    [projects, setProjects] = useState(() => read("voweb-projects", read("everafter-projects", []))),
+    [projects, setProjects] = useState(() => read("voweb-projects", read("everafter-projects", [])).map(normalizeProjectPhotos)),
     [editing, setEditing] = useState(null),
     [modal, setModal] = useState(null),
     [toast, setToast] = useState(""),
@@ -280,12 +281,12 @@ function App() {
       const p = JSON.parse(await file.text());
       if (!validProject(p) || !templates.some((t) => t.id === p.templateId))
         throw Error("Please choose a Voweb project backup.");
-      const restored = {
+      const restored = normalizeProjectPhotos({
         ...createProject(templates.find((t) => t.id === p.templateId)),
         ...p,
         id: p.id || crypto.randomUUID(),
         updatedAt: Date.now(),
-      };
+      });
       setProjects((old) => [
         restored,
         ...old.filter((x) => x.id !== restored.id),
@@ -1591,7 +1592,7 @@ function Editor({ project: p, update, onClose, notify }) {
     const { renderToStaticMarkup } = await import("react-dom/server");
     const portable = structuredClone(p);
     async function embed(url) {
-      if (!url.startsWith("/photos/") && !url.startsWith("/artwork/") && !url.startsWith("https://upload.wikimedia.org/") && !url.startsWith(import.meta.env.VITE_ASSET_BASE_URL || "\0"))
+      if (!url.startsWith("/photos/") && !url.startsWith("/artwork/") && !url.startsWith("/previews/") && !url.startsWith("/api/media/uploads/") && !url.startsWith("https://upload.wikimedia.org/"))
         return url;
       const r = await fetch(url);
       const blob = await r.blob();

@@ -1,9 +1,6 @@
 import studioAssets from "./studio-assets.json" with { type: "json" };
 import commonsArt from "./commons-art.json" with { type: "json" };
-export const assetUrl = (path) =>
-  path?.startsWith("/") && import.meta.env?.VITE_ASSET_BASE_URL
-    ? import.meta.env.VITE_ASSET_BASE_URL.replace(/\/$/, "") + path
-    : path;
+export const assetUrl = (path) => path;
 export const photo = (id, w = 1200) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`;
 export const photos = [
@@ -496,7 +493,10 @@ const originalAssets = colorFamilies
   .concat(photos, pexelsPhotos);
 export const assets = [
   ...studioAssets.map((a) => ({ ...a, url: assetUrl(a.url) })),
-  ...commonsArt.map((a) => ({ ...a, url: assetUrl(a.url) })),
+  ...commonsArt.map((a) => ({
+    ...a,
+    url: `/previews/${a.url.split("/").at(-1)}`,
+  })),
   ...originalAssets,
 ];
 export const assetById = new Map(assets.map((a) => [a.id, a]));

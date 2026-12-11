@@ -3,6 +3,8 @@ import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
 import { S3Client, PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { validProject } from "../src/validate.js";
+import commonsArt from "../src/commons-art.json" with { type: "json" };
+import { normalizeProjectPhotos } from "../src/media.js";
 const app = express();
 app.disable("x-powered-by");
 app.use(express.json({ limit: "12mb" }));
@@ -16,6 +18,16 @@ const needed = [
   "B2_APPLICATION_KEY",
 ];
 const config = () => needed.every((k) => process.env[k]);
+const artworkKeys = new Set(commonsArt.map((asset) => asset.url.slice(1)));
+const b2Client = () => new S3Client({
+  endpoint: process.env.B2_ENDPOINT,
+  region: process.env.B2_REGION,
+  credentials: {
+    accessKeyId: process.env.B2_KEY_ID,
+    secretAccessKey: process.env.B2_APPLICATION_KEY,
+  },
+  forcePathStyle: true,
+});
 const sb = (table, query = "", options = {}) =>
   fetch(
     `${process.env.SUPABASE_URL.replace(/\/$/, "")}/rest/v1/${table}${query}`,
@@ -48,47 +60,6 @@ const getSite = async (slug, columns = "*") => {
   if (!r.ok) throw Error("Database unavailable");
   return (await r.json())[0];
 };
-// Photos live in a private B2 bucket, so there is no permanent public URL.
-// Readers get a fresh signed link (1 hour) every time a site is loaded.
-const s3 = () =>
-  new S3Client({
-    endpoint: process.env.B2_ENDPOINT,
-    region: process.env.B2_REGION,
-    credentials: {
-      accessKeyId: process.env.B2_KEY_ID,
-      secretAccessKey: process.env.B2_APPLICATION_KEY,
-    },
-    forcePathStyle: true,
-  });
-const signView = (key) =>
-  getSignedUrl(
-    s3(),
-    new GetObjectCommand({ Bucket: process.env.B2_BUCKET, Key: key }),
-    { expiresIn: 3600 },
-  );
-const resolvePhoto = async (value) => {
-  if (typeof value !== "string" || !value) return value;
-  if (value.startsWith("uploads/")) return signView(value);
-  try {
-    const u = new URL(value);
-    const b2host = new URL(process.env.B2_ENDPOINT).hostname;
-    if (u.hostname === b2host || u.hostname.endsWith(".backblazeb2.com")) {
-      const i = u.pathname.indexOf("/uploads/");
-      if (i >= 0) return signView(decodeURIComponent(u.pathname.slice(i + 1)));
-    }
-  } catch {}
-  return value;
-};
-const resolvePhotos = async (project) => {
-  if (!project || typeof project !== "object") return project;
-  const out = { ...project };
-  if (out.image !== undefined) out.image = await resolvePhoto(out.image);
-  if (out.venueImage !== undefined)
-    out.venueImage = await resolvePhoto(out.venueImage);
-  if (Array.isArray(out.gallery))
-    out.gallery = await Promise.all(out.gallery.map(resolvePhoto));
-  return out;
-};
 app.use((req, res, next) => {
   if (!config())
     return res
@@ -112,12 +83,12 @@ app.post("/api/sites", async (req, res, next) => {
         .status(409)
         .json({ error: "That address is taken. Try another one." });
     const token = existing ? null : randomBytes(32).toString("hex");
-    const clean = Object.fromEntries(
+    const clean = normalizeProjectPhotos(Object.fromEntries(
       Object.entries(project).filter(
         ([key]) =>
           !["token", "publishedAt", "slug", "artworkUrls"].includes(key),
       ),
-    );
+    ));
     const r = await sb(
       "sites",
       existing ? `?slug=eq.${encodeURIComponent(slug)}` : "",
@@ -141,7 +112,7 @@ app.get("/api/sites/:slug", async (req, res, next) => {
   try {
     const row = await getSite(req.params.slug, "project");
     return row
-      ? res.json(await resolvePhotos(row.project))
+      ? res.json(normalizeProjectPhotos(row.project))
       : res.status(404).json({ error: "Website not found." });
   } catch (e) {
     next(e);
@@ -234,7 +205,7 @@ app.post("/api/uploads/sign", async (req, res, next) => {
       }[contentType],
       key = `uploads/${slug}/${randomBytes(16).toString("hex")}.${ext}`;
     const uploadUrl = await getSignedUrl(
-      s3(),
+      b2Client(),
       new PutObjectCommand({
         Bucket: process.env.B2_BUCKET,
         Key: key,
@@ -242,13 +213,39 @@ app.post("/api/uploads/sign", async (req, res, next) => {
       }),
       { expiresIn: 300 },
     );
-    // No permanent public URL on a private bucket: publicUrl is a signed
-    // view link (1 hour). Readers re-sign it on every site load.
-    const publicUrl = await signView(key);
     res.json({
       uploadUrl,
-      publicUrl,
+      publicUrl: `/api/media/${key}`,
     });
+  } catch (e) {
+    next(e);
+  }
+});
+app.get("/api/media/uploads/:slug/:filename", async (req, res, next) => {
+  const { slug, filename } = req.params;
+  if (!/^[a-z0-9][a-z0-9-]{2,59}$/.test(slug) || !/^[a-f0-9]{32}\.(jpg|png|webp|gif)$/.test(filename))
+    return res.status(404).end();
+  try {
+    const url = await getSignedUrl(b2Client(), new GetObjectCommand({
+      Bucket: process.env.B2_BUCKET,
+      Key: `uploads/${slug}/${filename}`,
+    }), { expiresIn: 300 });
+    res.set("Cache-Control", "private, no-store");
+    res.redirect(307, url);
+  } catch (e) {
+    next(e);
+  }
+});
+app.get("/api/media/artwork/:filename", async (req, res, next) => {
+  const key = `artwork/${req.params.filename}`;
+  if (!artworkKeys.has(key)) return res.status(404).end();
+  try {
+    const url = await getSignedUrl(b2Client(), new GetObjectCommand({
+      Bucket: process.env.B2_BUCKET,
+      Key: key,
+    }), { expiresIn: 300 });
+    res.set("Cache-Control", "private, no-store");
+    res.redirect(307, url);
   } catch (e) {
     next(e);
   }

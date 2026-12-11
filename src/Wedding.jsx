@@ -13,7 +13,8 @@ export function useFont(font) {
   }, [font]);
 }
 export function safeUrl(url) {
-  return /^\/(photos|artwork)\/[a-z0-9-]+\.(jpg|jpeg|png|svg|webp)$/.test(url || "")
+  return (/^\/(photos|artwork|previews)\/[a-z0-9-]+\.(jpg|jpeg|png|svg|webp)$/.test(url || "") ||
+    /^\/api\/media\/uploads\/[a-z0-9][a-z0-9-]{2,59}\/[a-f0-9]{32}\.(jpg|png|webp|gif)$/.test(url || ""))
     ? url
     : /^(https?:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(url || "")
       ? url
