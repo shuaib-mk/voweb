@@ -33,6 +33,7 @@ test("1,140 new section choices have styles and render their real content", asyn
     const html = renderToStaticMarkup(React.createElement(Wedding, { project, preview: true }));
     assert.equal((html.match(/data-layout-recipe="/g) || []).length, 1140);
     assert.equal((html.match(/data-rsvp-form/g) || []).length, 60);
+    assert.equal((html.match(/class="w-story-photo"/g) || []).length, 60);
     for (const kind of sectionTypes.filter((name) => name !== "hero"))
       for (let variant = 20; variant < 80; variant++)
         assert.ok(

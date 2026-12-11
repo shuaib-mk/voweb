@@ -415,6 +415,11 @@ export function Wedding({ project: p, slug, preview = false }) {
                   )}
                 </>
               )}
+              {s.kind === "story" && s.variant >= 20 && safeUrl(p.image) && (
+                <figure className="w-story-photo">
+                  <img src={safeUrl(p.image)} alt={`${p.couple} together`} loading="lazy" />
+                </figure>
+              )}
             </div>
           </section>
         );

@@ -10,6 +10,7 @@ export const compositions = [
     content: "grid-column:2;margin-top:0",
     first: "grid-row:2",
     gallery: "grid-template-columns:2fr 1fr 1fr",
+    storyPhoto: "width:70%;justify-self:end",
   },
   {
     name: "Right rail",
@@ -20,6 +21,7 @@ export const compositions = [
     content: "grid-column:1;margin-top:0",
     first: "grid-row:2",
     gallery: "grid-template-columns:1fr 1fr 2fr",
+    storyPhoto: "width:70%;justify-self:start",
   },
   {
     name: "Layered paper",
@@ -27,6 +29,7 @@ export const compositions = [
     panel: "max-width:980px;margin:auto;padding:65px 7%;background:var(--paper);color:var(--ink);box-shadow:15px 17px 0 var(--soft),0 26px 60px #0002",
     heading: "font-style:italic",
     gallery: "grid-template-columns:repeat(2,minmax(0,1fr))",
+    storyPhoto: "width:65%;margin-inline:auto",
   },
   {
     name: "Museum label",
@@ -36,6 +39,7 @@ export const compositions = [
     heading: "grid-column:2;grid-row:1;margin:0",
     content: "grid-column:2",
     gallery: "grid-template-columns:repeat(4,minmax(0,1fr))",
+    storyPhoto: "grid-column:2;width:75%",
   },
   {
     name: "Banner title",
@@ -43,6 +47,7 @@ export const compositions = [
     panel: "max-width:1100px;margin:auto",
     heading: "display:block;padding:20px 6%;background:var(--ink);color:var(--paper);margin:15px auto 38px",
     gallery: "grid-template-columns:repeat(4,minmax(0,1fr))",
+    storyPhoto: "width:100%",
   },
   {
     name: "Wide canvas",
@@ -50,7 +55,9 @@ export const compositions = [
     panel: "max-width:1500px;margin:auto",
     heading: "font-size:clamp(50px,6vw,95px)",
     gallery: "grid-template-columns:repeat(5,minmax(0,1fr));gap:8px",
-    schedule: "max-width:1200px",
+    schedule: "max-width:1200px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px",
+    faq: "max-width:1200px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px",
+    storyPhoto: "width:min(900px,100%);margin-inline:auto",
   },
   {
     name: "Corner frame",
@@ -58,6 +65,7 @@ export const compositions = [
     panel: "max-width:1100px;margin:auto;border:1px solid currentColor;outline:1px solid var(--soft);outline-offset:-14px;padding:65px 7%",
     heading: "font-style:italic",
     gallery: "grid-template-columns:repeat(3,minmax(0,1fr));gap:12px",
+    storyPhoto: "width:60%;margin-inline:auto",
   },
   {
     name: "Two columns",
@@ -67,8 +75,10 @@ export const compositions = [
     heading: "column-span:all;text-align:left;border-bottom:1px solid currentColor;padding-bottom:18px",
     gallery: "column-span:all;grid-template-columns:repeat(2,minmax(0,1fr))",
     schedule: "column-span:all",
-    form: "column-span:all",
+    form: "column-span:all;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px",
+    formButton: "grid-column:1/-1",
     faq: "column-span:all",
+    storyPhoto: "column-span:all;width:80%;margin-inline:auto",
   },
   {
     name: "Oval salon",
@@ -77,6 +87,7 @@ export const compositions = [
     heading: "font-style:italic",
     gallery: "grid-template-columns:repeat(2,minmax(0,1fr))",
     image: "border-radius:50% 50% 0 0",
+    storyPhoto: "width:45%;margin-inline:auto",
   },
   {
     name: "Diagonal story",
@@ -84,6 +95,7 @@ export const compositions = [
     panel: "max-width:980px;margin:auto;padding:45px 5%;transform:rotate(-1deg)",
     heading: "font-size:clamp(42px,5vw,76px)",
     gallery: "grid-template-columns:1fr 2fr 1fr",
+    storyPhoto: "width:75%;margin-left:auto;transform:rotate(2deg)",
   },
   {
     name: "Tall poster",
@@ -91,12 +103,14 @@ export const compositions = [
     panel: "width:100%;padding:60px 6%",
     heading: "font-size:clamp(60px,7vw,108px);line-height:.95;text-transform:uppercase;letter-spacing:-.045em",
     gallery: "grid-template-columns:repeat(2,minmax(0,1fr))",
+    storyPhoto: "width:55%;margin-inline:auto",
   },
   {
     name: "Inset window",
     root: "padding:65px 7%",
     panel: "max-width:1050px;margin:auto;border:18px solid var(--blush);outline:1px solid var(--ink);outline-offset:-28px;padding:65px 7%",
     gallery: "grid-template-columns:2fr 1fr 1fr",
+    storyPhoto: "width:75%;margin-inline:auto",
   },
   {
     name: "Dotted path",
@@ -105,17 +119,20 @@ export const compositions = [
     heading: "font-style:italic",
     event: "border-left:2px solid currentColor;padding-left:24px;margin-left:12px",
     gallery: "grid-template-columns:repeat(3,minmax(0,1fr))",
+    storyPhoto: "width:70%",
   },
   {
     name: "Collected cards",
     root: "text-align:left",
     panel: "max-width:1050px;margin:auto",
     heading: "text-align:center",
+    content: "background:var(--paper);color:var(--ink);padding:24px;border:1px solid var(--soft);break-inside:avoid",
     gallery: "grid-template-columns:repeat(4,minmax(0,1fr));gap:12px",
     schedule: "max-width:1050px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px",
     event: "display:block;background:var(--paper);color:var(--ink);padding:24px;border:1px solid var(--soft)",
     faq: "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px",
     form: "background:var(--paper);color:var(--ink);padding:32px;border:1px solid var(--soft)",
+    storyPhoto: "width:60%;margin-inline:auto",
   },
   {
     name: "Floating island",
@@ -123,6 +140,7 @@ export const compositions = [
     panel: "max-width:980px;margin:auto;padding:65px 8%;background:var(--paper);color:var(--ink);border-radius:28px;box-shadow:0 30px 70px #0003",
     gallery: "grid-template-columns:repeat(3,minmax(0,1fr))",
     image: "border-radius:12px",
+    storyPhoto: "width:70%;margin-inline:auto",
   },
 ];
 
@@ -178,7 +196,7 @@ export const additionalLayoutCSS = additionalLayouts.map(({ composition: c, trea
     [section, [t.root, c.root]],
     [`${section} .w-panel`, [t.panel, c.panel]],
     [`${section} .w-panel>.eyebrow`, [c.eyebrow]],
-    [`${section} .w-panel>h2`, [t.heading, c.heading]],
+    [`${section} .w-panel>h2`, [t.heading, c.heading, t.name === "Evening" && c.name === "Banner title" ? "background:var(--paper);color:var(--ink)" : ""]],
     [`${section} .w-panel>:not(.eyebrow):not(h2)`, [c.content]],
     [`${section} .w-panel>:nth-child(3)`, [c.first]],
     [`${section} .w-gallery`, [c.gallery]],
@@ -186,12 +204,16 @@ export const additionalLayoutCSS = additionalLayouts.map(({ composition: c, trea
     [`${section} .w-schedule`, [c.schedule]],
     [`${section} .w-event`, [t.event, c.event]],
     [`${section} .w-form`, [c.form]],
+    [`${section} .w-form button`, [c.formButton]],
     [`${section} .w-faq`, [c.faq]],
     [`${section} .w-button`, [t.button]],
+    [`${section} .w-story-photo`, [c.storyPhoto]],
   ];
   return rules.filter(([, declarations]) => declarations.some(Boolean))
     .map(([selector, declarations]) => `${selector}{${declarations.filter(Boolean).join(";")}}`).join("\n");
 }).join("\n") + `
+.wedding .w-section[data-layout-recipe] .w-story-photo{max-width:100%;margin-block:24px;line-height:0}
+.wedding .w-section[data-layout-recipe] .w-story-photo img{width:100%;height:clamp(220px,34vw,440px);object-fit:cover;display:block}
 @media(max-width:700px){
   .wedding .w-section[data-layout-recipe]{margin-inline:0;padding:55px 6%;min-height:0;border-radius:0;display:block}
   .wedding .w-section[data-layout-recipe] .w-panel{display:block;columns:1;transform:none;padding:36px 6%;border-radius:12px;min-width:0}
@@ -201,5 +223,6 @@ export const additionalLayoutCSS = additionalLayouts.map(({ composition: c, trea
   .wedding .w-section[data-layout-recipe] .w-gallery img{height:200px}
   .wedding .w-section[data-layout-recipe] .w-schedule,
   .wedding .w-section[data-layout-recipe] .w-faq{display:block}
-  .wedding .w-section[data-layout-recipe] .w-form{padding:20px;max-width:100%}
+  .wedding .w-section[data-layout-recipe] .w-form{padding:20px;max-width:100%;display:block}
+  .wedding .w-section[data-layout-recipe] .w-story-photo{width:100%;max-width:100%;height:auto;margin:22px 0;transform:none}
 }`;
