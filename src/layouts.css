@@ -6,13 +6,13 @@
 .wedding .w-hero.vignette .hero-img{width:min(240px,60vw);height:290px;object-fit:cover;border-radius:48% 48% 0 0;margin:28px auto}
 .wedding .w-hero.album{background:var(--paper);border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
 .wedding .w-hero.album .hero-img{display:block;width:min(500px,80vw);height:250px;object-fit:cover;margin:28px auto 0;border:12px solid white;box-shadow:0 15px 35px #0002}
-.wedding .w-hero.ribbon{background:var(--blush)}
-.wedding .w-hero.ribbon:before,.wedding .w-hero.ribbon:after{content:"";position:absolute;inset:24px;pointer-events:none;border:1px solid var(--ink)}
-.wedding .w-hero.ribbon:after{inset:34px;border-color:var(--soft)}
-.wedding .w-hero.ribbon .hero-img{width:160px;height:210px;object-fit:cover;border-radius:100px 100px 0 0;margin:22px auto}
-.wedding .w-hero.chapel{background:var(--paper);margin:20px;border:1px solid var(--soft)}
-.wedding .w-hero.chapel .hero-content{padding:65px 5%;border:1px solid var(--soft);border-radius:45% 45% 0 0;max-width:650px;width:100%}
-.wedding .w-hero.chapel .hero-img{width:180px;height:220px;object-fit:cover;border-radius:50% 50% 0 0;margin:18px auto}
+.wedding .w-hero.ribbon:not(.designs-hero){background:var(--blush);display:flex;align-items:center;justify-content:center;text-align:center;padding:70px 8%}
+.wedding .w-hero.ribbon:not(.designs-hero):before,.wedding .w-hero.ribbon:not(.designs-hero):after{content:"";position:absolute;inset:24px;pointer-events:none;border:1px solid var(--ink)}
+.wedding .w-hero.ribbon:not(.designs-hero):after{inset:34px;border-color:var(--soft)}
+.wedding .w-hero.ribbon:not(.designs-hero) .hero-img{width:160px;height:210px;object-fit:cover;border-radius:100px 100px 0 0;margin:22px auto}
+.wedding .w-hero.chapel:not(.designs-hero){background:var(--paper);margin:20px;border:1px solid var(--soft)}
+.wedding .w-hero.chapel:not(.designs-hero) .hero-content{padding:65px 5%;border:1px solid var(--soft);border-radius:45% 45% 0 0;max-width:650px;width:100%}
+.wedding .w-hero.chapel:not(.designs-hero) .hero-img{width:180px;height:220px;object-fit:cover;border-radius:50% 50% 0 0;margin:18px auto}
 .wedding .w-hero.sunset{background-image:linear-gradient(90deg,#231d17ad,#231d1760),var(--hero);color:#fff;justify-content:flex-start;text-align:left;background-position:center}
 .wedding .w-hero.sunset .hero-content{max-width:600px}
 .wedding .w-hero.sunset .w-button,.wedding .w-hero.filmstrip .w-button,.wedding .w-hero.modernist .w-button{background:var(--paper);color:var(--ink)!important}
@@ -66,7 +66,7 @@
 .wedding .w-hero.filmstrip,.wedding .w-hero.modernist{display:flex;flex-direction:column-reverse}
 .wedding .w-hero.filmstrip .hero-img,.wedding .w-hero.modernist .hero-img{height:280px;min-height:0}
 .wedding .w-hero.filmstrip .hero-content,.wedding .w-hero.modernist .hero-content{padding:60px 8%}
-.wedding .w-hero.vignette,.wedding .w-hero.chapel{margin:12px}
+.wedding .w-hero.vignette,.wedding .w-hero.chapel:not(.designs-hero){margin:12px}
 .wedding .w-section.v-9 .w-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
 .wedding .w-section.v-9 .w-gallery img{height:170px}
 .wedding .w-section.v-9 .w-schedule{grid-template-columns:1fr}

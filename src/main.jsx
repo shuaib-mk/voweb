@@ -54,7 +54,7 @@ import {
   createProject,
   motifSvg,
   photos,
-  pinterestPhotos,
+  pinterestScenePhotos,
   assetUrl,
   storedSectionChoice,
   effectiveSectionVariant,
@@ -138,7 +138,7 @@ function TemplateThumb({ item, large = false }) {
         </span>
         <span>OUR STORY　 THE DAY　 RSVP</span>
       </div>
-      {["botanical", "royal", "minimal", "classic", "arch"].includes(
+      {["botanical", "royal", "minimal", "classic", "arch", "chapel"].includes(
         item.layout,
       ) ? (
         <>
@@ -964,6 +964,7 @@ function App() {
                         )}
                         {type === "Templates" &&
                           index < 2 &&
+                          item.id.startsWith("curated-") &&
                           category === "All styles" &&
                           !query && (
                             <span
@@ -975,8 +976,8 @@ function App() {
                                 <Heart size={11} />
                               )}{" "}
                               {index === 0
-                                ? "COMMUNITY FAVORITE"
-                                : "MADE FOR BIG CELEBRATIONS"}
+                                ? "NEW COLLECTION"
+                                : "CURATED DESIGN"}
                             </span>
                           )}
                         <button
@@ -1871,7 +1872,7 @@ function Editor({ project: p, update, onClose, notify }) {
                         <label className="field">Section photograph
                           <select value={s.image} onChange={(e) => changeSection(i, "image", e.target.value)}>
                             <option value="">Use cover photo</option>
-                            {pinterestPhotos.map((photo) => <option key={photo.id} value={photo.url}>{photo.name} · Pinterest</option>)}
+                            {pinterestScenePhotos.map((photo) => <option key={photo.id} value={photo.url}>{photo.name} · Pinterest</option>)}
                             {photos.map((photo) => <option key={photo.id} value={photo.url}>{photo.name} · Unsplash</option>)}
                           </select>
                         </label>

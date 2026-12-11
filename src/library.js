@@ -3,6 +3,7 @@ import commonsArt from "./commons-art.json" with { type: "json" };
 import approvedCutouts from "./approved-cutouts.json" with { type: "json" };
 import existingCutouts from "./existing-cutouts.json" with { type: "json" };
 import { additionalLayouts } from "./layout-recipes.js";
+import { studioDirections } from "./studio-collection.js";
 export const assetUrl = (path) => path;
 export const photo = (id, w = 1200) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`;
@@ -50,7 +51,7 @@ export const pexelsPhotos = [
 }));
 // Full photographs selected from Pinterest for layouts and the photo picker.
 // Keep a link to the specific Pin with each image used on a wedding page.
-export const pinterestPhotos = [
+export const pinterestScenePhotos = [
   ["pinterest-couple", "A quiet wedding portrait", "048b36de929782f4a218687ea3f0edaf", "830210512565349833", "1200x"],
   ["pinterest-lilies", "White lilies on silk", "5f4c1535665a49cb5fcadd28d211e663", "51861833204443204", "736x"],
   ["pinterest-bouquet", "Bridal bouquet in hand", "a3f516a4a66fc845a94907378efa87d1", "717268678202909436", "736x"],
@@ -64,6 +65,39 @@ export const pinterestPhotos = [
   originalUrl: `https://i.pinimg.com/${size}/${imageId.slice(0, 2)}/${imageId.slice(2, 4)}/${imageId.slice(4, 6)}/${imageId}.jpg`,
   source: "Pinterest",
   sourceUrl: `https://www.pinterest.com/pin/${pinId}/`,
+  kind: "Photography",
+}));
+// Discovered on Unsplash's Pinterest board; downloaded from the original
+// Unsplash page under its free photo license, not from Pinterest's CDN.
+export const pinterestPhotos = [{
+  id: "pinterest-unsplash-floral",
+  name: "Soft pastel flowers — Planet Volumes",
+  url: assetUrl("/photos/pinterest-unsplash-floral.jpg"),
+  originalUrl: photo("photo-1782240930962-fed13d7f53a9"),
+  source: "Unsplash",
+  sourceUrl: "https://unsplash.com/photos/abstract-blurred-flowers-in-soft-pastel-colors-vT4PzlxQsPg",
+  pinterestUrl: "https://www.pinterest.com/pin/526147168990916245/",
+  kind: "Photography",
+}];
+// Individually reviewed for the Atelier collection. The source pages are kept
+// with each bundled image so the editor can show the original photo credit.
+export const atelierPhotos = [
+  ["pexels-30760098", "A colorful garden portrait", "Pexels", "https://www.pexels.com/photo/outdoor-wedding-portrait-with-vibrant-bouquet-30760098/"],
+  ["pexels-14216341", "A couple in rose and blue", "Pexels", "https://www.pexels.com/photo/bride-and-groom-with-bouquet-in-park-14216341/"],
+  ["pexels-35546930", "A quiet embrace in the garden", "Pexels", "https://www.pexels.com/photo/romantic-outdoor-wedding-portrait-of-a-couple-35546930/"],
+  ["pexels-16866919", "Under the flowering arch", "Pexels", "https://www.pexels.com/photo/portrait-of-newlywed-couple-in-garden-16866919/"],
+  ["pexels-34317963", "A classic garden portrait", "Pexels", "https://www.pexels.com/photo/elegant-outdoor-wedding-portrait-of-bride-and-groom-34317963/"],
+  ["pexels-29768159", "Bride among the trees", "Pexels", "https://www.pexels.com/photo/elegant-outdoor-bridal-portrait-in-garden-setting-29768159/"],
+  ["unsplash-monochrome", "A walk together in black and white", "Unsplash", "https://unsplash.com/photos/a-bride-and-groom-walking-together-in-black-and-white-rf2KU78yvgI", "photo-1780291116341-1eb2bfb8e6ba"],
+  ["unsplash-marigold", "Henna and marigold details", "Unsplash", "https://unsplash.com/photos/couple-holding-hands-with-henna-and-marigold-flowers-N1KLW-J5IsY", "photo-1771992230867-6478af331c26"],
+  ["unsplash-sunset", "A wedding at sunset", "Unsplash", "https://unsplash.com/photos/couple-in-wedding-attire-on-a-beach-at-sunset-ejUtbAi71_s", "photo-1768611259479-0f5ad277fa41"],
+].map(([id, name, source, sourceUrl, unsplashId]) => ({
+  id: `atelier-${id}`,
+  name,
+  source,
+  sourceUrl,
+  originalUrl: unsplashId ? photo(unsplashId) : `https://images.pexels.com/photos/${id.slice(7)}/pexels-photo-${id.slice(7)}.jpeg?auto=compress&cs=tinysrgb&w=1200`,
+  url: assetUrl(`/photos/curated-${id.replace("unsplash-", "")}.jpg`),
   kind: "Photography",
 }));
 export const fontNames = [
@@ -356,7 +390,7 @@ styleDefinitions.push(
   ["Retro", "Cherry on Top", "A love that feels like sunshine.", "Daisy & Max", 2, 170, "poster"],
 );
 const editionNames = ["Original", "Daylight", "Evening", "Keepsake", "Dawn", "Midnight", "Bloom", "Velvet", "Pearl", "Rose", "Golden", "Storybook", "Meadow", "Moonlight", "Summer", "Winter", "Heirloom", "Celebration"];
-export const heroLayouts = ["botanical", "royal", "minimal", "coastal", "editorial", "classic", "arch", "split", "poster", "ornate", "garland", "letter", "column", "panorama", "deco", "gallery-wall", "filmstrip", "vignette", "album", "ribbon", "chapel", "sunset", "polaroid", "modernist"];
+export const heroLayouts = ["botanical", "royal", "minimal", "coastal", "editorial", "classic", "arch", "split", "poster", "ornate", "garland", "letter", "column", "panorama", "deco", "gallery-wall", "filmstrip", "vignette", "album", "ribbon", "chapel", "sunset", "polaroid", "modernist", "folio", "cinema"];
 export const heroVariantLayouts = ["botanical", "split", "editorial", "royal", "minimal", "classic", "arch", "coastal", ...heroLayouts.filter((name) => !["botanical", "split", "editorial", "royal", "minimal", "classic", "arch", "coastal"].includes(name))];
 export const templates = Array.from({ length: editionNames.length }, (_, v) =>
   styleDefinitions.map(
@@ -450,13 +484,13 @@ export const curatedLayouts = [
   ["countdown", "Save the date"], ["countdown", "Timepiece"], ["countdown", "Date window"],
   ["footer", "Colophon"], ["footer", "Final note"], ["footer", "Closing ribbon"],
 ].map(([kind, name], index) => ({
-  id: `curated-${index}`, name: `${kind.replaceAll("-", " ").replace(/\b\w/g, (c) => c.toUpperCase())} · ${name}`,
+  id: `curated-section-${index}`, name: `${kind.replaceAll("-", " ").replace(/\b\w/g, (c) => c.toUpperCase())} · ${name}`,
   kind, layout: name, variant: 80 + index, curated: true,
-  ...([0, 1, 2].includes(index) ? { image: pinterestPhotos[[0, 6, 5][index]].url } : {}),
-  ...(index === 3 ? { images: [0, 1, 2, 3].map((i) => pinterestPhotos[i].url) } : {}),
-  ...(index === 4 ? { images: pinterestPhotos.map((photo) => photo.url) } : {}),
-  ...(index === 5 ? { images: [pinterestPhotos[5].url, pinterestPhotos[6].url] } : {}),
-  ...([12, 13].includes(index) ? { image: pinterestPhotos[index === 12 ? 4 : 3].url } : {}),
+  ...([0, 1, 2].includes(index) ? { image: pinterestScenePhotos[[0, 6, 5][index]].url } : {}),
+  ...(index === 3 ? { images: [0, 1, 2, 3].map((i) => pinterestScenePhotos[i].url) } : {}),
+  ...(index === 4 ? { images: pinterestScenePhotos.map((photo) => photo.url) } : {}),
+  ...(index === 5 ? { images: [pinterestScenePhotos[5].url, pinterestScenePhotos[6].url] } : {}),
+  ...([12, 13].includes(index) ? { image: pinterestScenePhotos[index === 12 ? 4 : 3].url } : {}),
 }));
 export const sections = sectionTypes.flatMap((kind) =>
   (kind === "hero" ? heroVariantLayouts.map((name) => name.replaceAll("-", " ")) : layoutNames).map((layout, variant) => ({
@@ -583,7 +617,7 @@ const originalAssets = colorFamilies
       sourceUrl: null,
     })),
   )
-  .concat(photos, pexelsPhotos, pinterestPhotos);
+  .concat(photos, pexelsPhotos, pinterestPhotos, pinterestScenePhotos, atelierPhotos);
 export const assets = [
   ...commonsArt
     .filter((a) => approvedCutouts.includes(a.id) || existingCutouts.includes(a.id))
@@ -712,6 +746,200 @@ templates.unshift(
     tags: ["Romantic", "Floral", "New collection"],
   })),
 );
+// Curated complete sites. Each entry uses the same renderer, editor and export path
+// as the original templates, with a deliberately paired photograph and composition.
+const curatedDesigns = [
+  // name, style, tagline, couple, photograph, colors, type, hero, artwork
+  ["The Orchard", "Garden", "A day to grow together.", "Clara & Elias", 0, ["#394d3b", "#a7b899", "#e5ebd9", "#fcfbf5"], "Cormorant Garamond", "botanical", "garden-watercolor-wreath"],
+  ["Olive Grove", "Garden", "Under the trees, with you.", "Nina & Luca", 6, ["#384c40", "#b5bda0", "#ecebd9", "#fffdf8"], "Forum", "column", "studio-7-2"],
+  ["Wild Fern", "Garden", "A little wild, always ours.", "Ivy & Rowan", 2, ["#304f43", "#98aa81", "#d9e3cf", "#f8f9f2"], "Cardo", "panorama", "studio-29-7"],
+  ["White Peony", "Garden", "In full bloom, together.", "Ada & Finn", 14, ["#665b4f", "#d3c6ad", "#f2ede1", "#fffcf7"], "Bellefair", "garland", "redoute-bouquet-cutout"],
+  ["The Editorial", "Modern", "Our favorite story starts here.", "Alex & Morgan", 10, ["#252827", "#a3aaa4", "#e4e7e1", "#fafaf6"], "Bodoni Moda", "editorial", null],
+  ["Gallery No. 01", "Modern", "A love in every frame.", "Jamie & Taylor", 12, ["#30302e", "#b6b2aa", "#e8e4dd", "#ffffff"], "Gloock", "gallery-wall", null],
+  ["The Modernist", "Minimalist", "Just us. And everyone we love.", "Mila & Theo", 8, ["#303938", "#9fb4af", "#e2e8e4", "#fdfdf9"], "Italiana", "split", null],
+  ["Quiet Hours", "Minimalist", "Everything that matters, here.", "Ari & Sam", 7, ["#4b4a44", "#bbb8aa", "#eeece5", "#fffefa"], "DM Sans", "minimal", null],
+  ["Ink & Ivory", "Minimalist", "The beginning of forever.", "Emma & Noah", 11, ["#24292c", "#aeb7b8", "#e9edeb", "#ffffff"], "Libre Baskerville", "letter", null],
+  ["Soft Focus", "Romantic", "All roads led to you.", "Sophie & Leo", 17, ["#704d59", "#c3a0a8", "#f2dfe2", "#fff9f7"], "Cormorant Garamond", "arch", "studio-19-5"],
+  ["Rosewater", "Romantic", "A thousand little moments.", "Ella & Henry", 9, ["#815f64", "#d4adb0", "#f5e5e3", "#fffaf8"], "Pinyon Script", "classic", "studio-18-1"],
+  ["Blush & Bloom", "Romantic", "Together is our favorite place.", "Maya & Oliver", 3, ["#88596a", "#d8acbd", "#f5e2e9", "#fff9fa"], "Playfair Display", "ornate", "redoute-bouquet-cutout"],
+  ["Love in Lavender", "Romantic", "Meet us where the light is.", "Lila & Ben", 2, ["#635a7c", "#b6aecb", "#e8e4f1", "#fcfaff"], "Lora", "garland", "studio-24-0"],
+  ["Azure Coast", "Beach", "To the sea, and to you.", "Isla & Kai", 18, ["#24536a", "#8cb6c7", "#dcecf0", "#f9fcfb"], "Jost", "coastal", null],
+  ["Sea Glass", "Beach", "Forever looks like this.", "Marina & Luca", 1, ["#315b58", "#9ec3b8", "#dcebe4", "#fcfcf7"], "Cormorant Garamond", "column", "studio-7-2"],
+  ["The Riviera", "Destination", "One beautiful journey together.", "Cleo & Nico", 6, ["#315773", "#a2c5d5", "#e3eff3", "#fffdf7"], "Marcellus", "panorama", null],
+  ["Sunlit Shore", "Destination", "Come away with us.", "Zoe & Max", 0, ["#6e6247", "#d3b98b", "#f3ead6", "#fffdf6"], "DM Serif Display", "split", "studio-7-2"],
+  ["Terracotta Table", "Rustic", "Good food, good friends, great love.", "June & Miles", 13, ["#834b37", "#c79575", "#efddc8", "#fdf8ee"], "Alegreya", "poster", "studio-19-5"],
+  ["Harvest Moon", "Rustic", "Gather here, stay awhile.", "Hazel & Cole", 9, ["#694b37", "#b89a69", "#e9dfc8", "#fcf8ef"], "Vollkorn", "letter", "studio-7-2"],
+  ["Golden Meadow", "Bohemian", "For the love of a lifetime.", "Sage & River", 6, ["#726040", "#c7a86e", "#eee0bf", "#fffaf0"], "Caveat", "botanical", "studio-29-7"],
+  ["Desert Light", "Desert", "Beneath the wide open sky.", "Aria & Eli", 8, ["#8a4a39", "#d39c77", "#f2ddc9", "#fff8f1"], "Prata", "panorama", null],
+  ["Velvet Evening", "Gothic", "To love, and to the night.", "Raven & Ash", 4, ["#3a2731", "#9c6f7a", "#d8bec1", "#f9f2ef"], "Cinzel", "deco", "studio-24-0"],
+  ["After Dark", "City", "Meet us after the lights come on.", "Charlie & Reese", 10, ["#242c3b", "#8595a4", "#d7dce2", "#f8f7f4"], "Bodoni Moda", "editorial", null],
+  ["The Blue Hour", "City", "One night, all our people.", "Avery & Jordan", 11, ["#243851", "#7e99ae", "#dbe6ea", "#f9faf8"], "Marcellus", "gallery-wall", null],
+  ["Champagne Club", "Art Deco", "A toast to everything ahead.", "Rae & Jules", 16, ["#473b2d", "#bea579", "#efe4cb", "#fffaf0"], "Italiana", "deco", "studio-24-0"],
+  ["Heirloom", "Vintage", "A love for the ages.", "Evelyn & Theo", 8, ["#5c5149", "#b9a58e", "#e7dac8", "#faf6ed"], "Old Standard TT", "letter", "redoute-bouquet-cutout"],
+  ["Pressed Flowers", "Vintage", "A little note from our hearts.", "Rose & Arthur", 3, ["#615c49", "#b7ad80", "#eae6ce", "#fffdf4"], "Sorts Mill Goudy", "classic", "garden-watercolor-wreath"],
+  ["Marigold Morning", "South Asian", "Together, with every blessing.", "Meera & Kabir", 15, ["#78422e", "#e3a742", "#f8e3b9", "#fffbf1"], "Noto Serif Devanagari", "garland", "studio-18-1"],
+  ["Jasmine Night", "Persian", "Under the same moon, always.", "Layla & Reza", 4, ["#344351", "#b4a47f", "#e9dfc9", "#faf8f1"], "Amiri", "ornate", "studio-24-0"],
+  ["Silk Lantern", "East Asian", "A new chapter in spring.", "Yuna & Min", 3, ["#6c3d3d", "#c59489", "#ebd5c7", "#fffaf3"], "Nanum Myeongjo", "column", "studio-7-2"],
+  ["Under the Stars", "Jewish", "For joy, for love, for life.", "Leah & Daniel", 0, ["#334860", "#99afc2", "#e0e7ea", "#fffdf7"], "Noto Serif Hebrew", "royal", "studio-24-0"],
+  ["Golden Gathering", "African", "Our people, our joy, our day.", "Nia & Kofi", 19, ["#60402b", "#c7924b", "#efdab3", "#fff9ed"], "DM Serif Display", "poster", "studio-19-5"],
+  ["Pine & Stone", "Mountain", "With you, anywhere.", "Rowan & Avery", 0, ["#334e49", "#93aaa0", "#dce7de", "#f9fbf6"], "Spectral", "panorama", "studio-29-7"],
+  ["Citrus Garden", "Tropical", "A bright beginning.", "Maya & Kai", 2, ["#48634b", "#b5bc69", "#ebedc8", "#fffdf4"], "Yeseva One", "split", "studio-7-2"],
+  ["Cherry Jubilee", "Retro", "Let the good times begin.", "Daisy & Max", 4, ["#9c3c48", "#e6a19a", "#f7d9ce", "#fffcf4"], "DM Serif Display", "poster", "studio-25-0"],
+  ["Candlelit Chapel", "Traditional", "With all our love and gratitude.", "Grace & Matthew", 8, ["#4b4d3d", "#b8b69e", "#ebe8d9", "#fffdf7"], "Libre Baskerville", "royal", "studio-24-0"],
+  ["The First Dance", "Whimsical", "The best part is you.", "Poppy & Kit", 1, ["#614b6c", "#c5a8c6", "#f1e2eb", "#fffafa"], "Dancing Script", "gallery-wall", "studio-18-1"],
+  ["Moon & Mirth", "Celestial", "In every universe, together.", "Luna & Orion", 11, ["#343652", "#9b96b9", "#e3e1f0", "#fbfaff"], "Cinzel", "deco", "studio-24-0"],
+  ["The Sunday Garden", "Cottagecore", "Come as you are, stay for cake.", "Flora & Theo", 9, ["#53634a", "#b4bf91", "#e9edcf", "#fffdf3"], "Alegreya", "botanical", "garden-watercolor-wreath"],
+  ["Evergreen Promise", "Garden", "Always in our element.", "Fern & Ellis", 0, ["#263f36", "#8da997", "#d9e7d9", "#f8faf4"], "Cardo", "arch", "studio-29-7"],
+];
+const curatedEditions = [
+  ["Original", null], ["Olive", 0], ["Champagne", 5],
+  ["Midnight", 10], ["Rose", 3], ["Blue", 11],
+  ["Burgundy", 7], ["Sand", 16], ["Emerald", 14],
+  ["Lavender", 8], ["Terracotta", 2],
+];
+const curatedFonts = [
+  "Cormorant Garamond", "Italiana", "Gloock", "Lora", "Marcellus",
+  "Prata", "Cardo", "DM Serif Display", "Libre Baskerville", "Jost",
+  "Playfair Display", "Bodoni Moda", "Forum", "Spectral", "Alegreya",
+];
+templates.unshift(...curatedEditions.flatMap(([edition, family], v) => curatedDesigns.map(([name, style, tagline, couple, image, colors, font, layout, artwork], i) => ({
+  ...structuredClone(templates[(i + 8) % templates.length]),
+  id: v ? `curated-${i}-${v}` : `curated-${i}`,
+  name: v ? `${name} · ${edition}` : name,
+  style,
+  tagline,
+  couple,
+  image: [...photos, ...pexelsPhotos][v ? (image + v * 3) % 20 : image].url,
+  palette: { id: `curated-palette-${i}-${v}`, name: `${name} ${edition}`, colors: v ? palettes[family * 10 + i % 10].colors : colors },
+  font: v ? curatedFonts[(i + v * 3) % curatedFonts.length] : font,
+  layout: v ? heroLayouts[(heroLayouts.indexOf(layout) + v * 3) % heroLayouts.length] : layout,
+  variant: v,
+  decorations: artwork ? [{ id: `curated-decor-${i}-${v}`, assetId: artwork, scope: "hero", position: (i + v) % 3 === 0 ? "top-right" : "bottom-left", size: (i + v) % 3 === 0 ? 32 : 25, opacity: .8, rotation: 0, flip: false }] : [],
+  background: null,
+  gallery: i % 5 === 3
+    ? [pinterestPhotos[0].url, photos[(image + 1) % photos.length].url, pexelsPhotos[i % pexelsPhotos.length].url]
+    : undefined,
+  sections: ["hero", "story", "countdown", "schedule", "venue", "gallery", "rsvp", "faq"].map((kind, k) => ({
+    id: `curated-${i}-${v}-${kind}`,
+    kind,
+    variant: [(i + v) % 8, (i + v + 2) % 8, (i + v + 4) % 8, (i + v + 1) % 8, (i + v + 5) % 8, (i + v + 3) % 8, (i + v + 6) % 8, (i + v + 7) % 8][k],
+  })),
+  tags: [style, "Curated collection", edition],
+}))));
+// A small, art-directed collection: each photograph, crop-friendly composition,
+// palette, font, setting and gallery pairing is chosen individually. No editions.
+const atelierDesigns = [
+  { name: "The Contact Sheet", style: "Modern", layout: "folio", couple: "Mara & Jules", tagline: "Every frame led us here.", image: "atelier-unsplash-monochrome", gallery: ["photo-8", "photo-10", "atelier-pexels-35546930"], colors: ["#252525", "#aaa7a1", "#e6e3db", "#faf9f5"], font: "Bodoni Moda", location: "New York, New York", story: "A thousand photographs, and still our favorite moment is the one we share with you." },
+  { name: "Garden Folio", style: "Garden", layout: "folio", couple: "Elise & Theo", tagline: "Our little corner of the world.", image: "atelier-pexels-16866919", gallery: ["photo-2", "atelier-pexels-29768159", "photo-3"], colors: ["#415541", "#9daf91", "#e1e8d5", "#fbfbf4"], font: "Cormorant Garamond", location: "The Garden House, Bath", story: "We met among friends, fell in love on long walks, and found a place to bring everyone together." },
+  { name: "Sunday Edition", style: "Traditional", layout: "folio", couple: "June & Arthur", tagline: "A day for all our people.", image: "photo-3", gallery: ["photo-2", "atelier-pexels-34317963", "photo-10"], colors: ["#58483c", "#c3aa91", "#ece3d5", "#fffdf8"], font: "Libre Baskerville", location: "The Conservatory, London", story: "We cannot imagine this chapter without the people who made our story possible. Please celebrate with us." },
+  { name: "Coastal Journal", style: "Beach", layout: "folio", couple: "Nora & Finn", tagline: "Meet us at the water's edge.", image: "atelier-unsplash-sunset", gallery: ["pexels-1024993", "photo-8", "photo-9"], colors: ["#2c5364", "#8eafbb", "#d9e8e9", "#fbfcf8"], font: "Spectral", location: "Praia da Marinha, Portugal", story: "The sea has always felt like home to us. We are bringing our favorite people there for one unforgettable evening." },
+  { name: "The Rose Index", style: "Romantic", layout: "folio", couple: "Ada & Remy", tagline: "A love, in every detail.", image: "atelier-pexels-29768159", gallery: ["photo-10", "pinterest-unsplash-floral", "photo-11"], colors: ["#714f56", "#c7a2aa", "#f0dfe2", "#fffaf8"], font: "Gloock", location: "Rosewood Garden, Charleston", story: "Some stories begin quietly and grow into a whole beautiful life. We hope you will be part of ours." },
+  { name: "The Marigold Note", style: "South Asian", layout: "folio", couple: "Anika & Dev", tagline: "A celebration of us, and everyone before us.", image: "atelier-pexels-14216341", gallery: ["atelier-unsplash-marigold", "photo-4", "atelier-pexels-30760098"], colors: ["#703d46", "#d6a450", "#f5e4c5", "#fffaf3"], font: "Noto Serif Devanagari", location: "The Grand Palace, Jaipur", story: "With our families beside us, we invite you into a bright new chapter full of music, blessings and joy." },
+
+  { name: "Midnight Cinema", style: "City", layout: "cinema", couple: "Alex & Kit", tagline: "One night. A lifetime of stories.", image: "photo-0", gallery: ["atelier-unsplash-monochrome", "photo-4", "photo-10"], colors: ["#1e252c", "#8595a0", "#d8dee0", "#f8f7f4"], font: "Italiana", location: "The Glasshouse, New York", story: "From late trains to long conversations, the city brought us together. Now it is bringing all of you." },
+  { name: "Golden Tide", style: "Destination", layout: "cinema", couple: "Sienna & Luca", tagline: "The sun sets; our story begins.", image: "atelier-unsplash-sunset", gallery: ["pexels-1024993", "photo-8", "photo-9"], colors: ["#4a3b37", "#d0a27d", "#f0dfc8", "#fff8ef"], font: "Prata", location: "The Algarve, Portugal", story: "We have chased the sun together. This time, we would love you to join us at the shore." },
+  { name: "The Night Garden", style: "Garden", layout: "cinema", couple: "Iris & Adrian", tagline: "After the stars come out.", image: "atelier-pexels-35546930", gallery: ["photo-6", "photo-2", "photo-10"], colors: ["#263b31", "#8fa38d", "#d8e0d3", "#f7f9f2"], font: "Cormorant Garamond", location: "Avery Gardens, Sussex", story: "A garden in the evening, music in the air and everyone we love in one place. We cannot wait." },
+  { name: "Blue Hour Story", style: "Beach", layout: "cinema", couple: "Mila & Sam", tagline: "Where the day meets forever.", image: "pexels-931796", gallery: ["photo-8", "pexels-1024993", "atelier-unsplash-sunset"], colors: ["#263b53", "#91a8b9", "#dce6e8", "#f8faf9"], font: "Marcellus", location: "Skye, Scotland", story: "There is a certain blue light before nightfall. We chose it for the beginning of our next chapter." },
+  { name: "The Last Light", style: "Mountain", layout: "cinema", couple: "Rowan & Ellis", tagline: "The view is better with you.", image: "photo-9", gallery: ["photo-3", "photo-8", "atelier-unsplash-monochrome"], colors: ["#343d3a", "#9baea8", "#e1e8df", "#fafaf6"], font: "Cardo", location: "The Highlands, Scotland", story: "We have taken the long way around together. We hope you will meet us at the top." },
+  { name: "Noir & Roses", style: "Gothic", layout: "cinema", couple: "Raven & Ash", tagline: "Forever, after dark.", image: "photo-0", gallery: ["photo-10", "atelier-unsplash-monochrome", "photo-6"], colors: ["#30232a", "#a77883", "#dec6cb", "#faf3f1"], font: "Cinzel", location: "The Old Hall, Edinburgh", story: "A candlelit room, a table set for our favorite people, and a night we will remember always." },
+
+  { name: "Wisteria Chapel", style: "Garden", layout: "chapel", couple: "Lily & James", tagline: "With all our hearts.", image: "atelier-pexels-16866919", gallery: ["photo-2", "atelier-pexels-29768159", "photo-10"], colors: ["#4d5945", "#afbd9c", "#e9ecd9", "#fffdf7"], font: "Bellefair", location: "Wisteria Hall, Oxfordshire", story: "Beneath the flowering trees, we will make a promise and celebrate the people who brought us here." },
+  { name: "Pearl Promise", style: "Traditional", layout: "chapel", couple: "Clara & Henry", tagline: "A promise, made together.", image: "photo-11", gallery: ["photo-10", "atelier-pexels-34317963", "photo-2"], colors: ["#545349", "#c6bfa9", "#eee9dd", "#fffef9"], font: "Old Standard TT", location: "St. Mary's Garden, York", story: "The most meaningful things in life are shared. We would be honored to share this day with you." },
+  { name: "The Little Pavilion", style: "Cottagecore", layout: "chapel", couple: "Flora & Theo", tagline: "Gather where the flowers grow.", image: "photo-7", gallery: ["photo-3", "photo-2", "pinterest-unsplash-floral"], colors: ["#596245", "#bbc69e", "#e9edcf", "#fffdf3"], font: "Alegreya", location: "The Garden Pavilion, Kent", story: "We have found our place in the garden. Bring your dancing shoes and stay for cake." },
+  { name: "White Silk", style: "Royal", layout: "chapel", couple: "Amelia & William", tagline: "An invitation from our hearts.", image: "atelier-pexels-34317963", gallery: ["photo-10", "photo-2", "atelier-pexels-16866919"], colors: ["#5a4d3d", "#c4ab82", "#f0e7d4", "#fffdf7"], font: "Forum", location: "The Orangery, Hampshire", story: "Please join our families for a ceremony, a feast and a beautiful evening together." },
+  { name: "Blessing in Bloom", style: "South Asian", layout: "chapel", couple: "Meera & Kabir", tagline: "Together, with your blessings.", image: "atelier-pexels-14216341", gallery: ["atelier-unsplash-marigold", "atelier-pexels-30760098", "photo-4"], colors: ["#773e4a", "#d5a85b", "#f4e2c7", "#fffaf2"], font: "Noto Serif Devanagari", location: "The Rose Garden, Jaipur", story: "Our two families are coming together. We would love to celebrate this new beginning with you." },
+  { name: "Olive Ceremony", style: "Minimalist", layout: "chapel", couple: "Olivia & Noah", tagline: "A simple, beautiful yes.", image: "photo-3", gallery: ["photo-2", "photo-11", "atelier-pexels-16866919"], colors: ["#45534b", "#aebaaa", "#e7ebe2", "#fbfcf8"], font: "Libre Baskerville", location: "Olive House, Tuscany", story: "A small ceremony, a long table, and the people who mean the world to us. You are invited." },
+
+  { name: "Summer Ribbon", style: "Whimsical", layout: "ribbon", couple: "Daisy & Max", tagline: "The happiest day, tied with a bow.", image: "atelier-pexels-30760098", gallery: ["photo-4", "photo-10", "pinterest-unsplash-floral"], colors: ["#655349", "#ddab88", "#f6e5d8", "#fffbf6"], font: "Yeseva One", location: "Palm House, Miami", story: "We are gathering for color, good company and one very big celebration. Please come as you are." },
+  { name: "Gathered Bloom", style: "Romantic", layout: "ribbon", couple: "Rose & Matteo", tagline: "All the flowers, all the love.", image: "photo-10", gallery: ["atelier-pexels-29768159", "pinterest-unsplash-floral", "photo-3"], colors: ["#704d58", "#cfadb8", "#f3e0e7", "#fff9fa"], font: "Playfair Display", location: "Villa Fiora, Lake Como", story: "We have loved every little moment on the way here. This is the one we want to share with you." },
+  { name: "The Linen Table", style: "Rustic", layout: "ribbon", couple: "Hazel & Finn", tagline: "A seat saved just for you.", image: "photo-2", gallery: ["photo-4", "photo-3", "atelier-pexels-16866919"], colors: ["#5d5949", "#bdb294", "#e9e3d0", "#fffdf5"], font: "Sorts Mill Goudy", location: "The Farmhouse, Cotswolds", story: "Good food tastes better together. Come for the vows and stay around the table with us." },
+  { name: "Soft Season", style: "Minimalist", layout: "ribbon", couple: "Ari & Jordan", tagline: "A quiet moment, a full heart.", image: "atelier-pexels-29768159", gallery: ["photo-11", "photo-10", "atelier-pexels-16866919"], colors: ["#4e5750", "#b3c0b4", "#e8ebe3", "#fcfcf8"], font: "Italiana", location: "The Glasshouse, Melbourne", story: "We have kept our favorite moments simple. This one will be the best because you are there." },
+  { name: "The Spring Edit", style: "Garden", layout: "ribbon", couple: "Ivy & Cole", tagline: "A new chapter among the trees.", image: "atelier-pexels-35546930", gallery: ["photo-3", "photo-2", "atelier-pexels-16866919"], colors: ["#3e4d41", "#9fb19a", "#e1eadc", "#fafbf6"], font: "Cormorant Garamond", location: "The Secret Garden, Vancouver", story: "We found each other in a season of change. Join us for the beginning of this one." },
+  { name: "Henna & Marigold", style: "Indian", layout: "ribbon", couple: "Aanya & Arjun", tagline: "A day painted with joy.", image: "atelier-unsplash-marigold", gallery: ["atelier-pexels-14216341", "photo-4", "atelier-pexels-30760098"], colors: ["#784730", "#dfad56", "#f5e2b8", "#fffaf0"], font: "Noto Serif Devanagari", location: "The Courtyard, Udaipur", story: "We invite you to share our family's joy, from the first song to the last dance." },
+];
+const atelierPhotoById = new Map([...photos, ...pexelsPhotos, ...pinterestPhotos, ...atelierPhotos].map((image) => [image.id, image]));
+const atelierSections = {
+  folio: ["hero", "story", "gallery", "schedule", "venue", "countdown", "rsvp", "faq"],
+  cinema: ["hero", "countdown", "story", "schedule", "gallery", "venue", "rsvp", "faq"],
+  chapel: ["hero", "story", "schedule", "venue", "gallery", "countdown", "rsvp", "faq"],
+  ribbon: ["hero", "story", "gallery", "venue", "schedule", "countdown", "rsvp", "faq"],
+};
+templates.unshift(...atelierDesigns.map((design, i) => ({
+  id: `atelier-${i}`,
+  name: design.name,
+  style: design.style,
+  tagline: design.tagline,
+  couple: design.couple,
+  image: atelierPhotoById.get(design.image).url,
+  gallery: design.gallery.map((id) => atelierPhotoById.get(id).url),
+  location: design.location,
+  story: design.story,
+  palette: { id: `atelier-palette-${i}`, name: design.name, colors: design.colors },
+  font: design.font,
+  layout: design.layout,
+  variant: 0,
+  decorations: [],
+  sections: atelierSections[design.layout].map((kind, k) => ({ id: `atelier-${i}-${kind}`, kind, variant: [0, 4, 1, 3, 2, 5, 0, 4][k] })),
+  tags: [design.style, "Atelier collection", design.layout],
+})));
+// Each direction has its own typography, image, copy and four-color palette.
+// These ten compositions change the hierarchy and image treatment in the live
+// wedding page as well as its gallery thumbnail, rather than recoloring a card.
+const studioCompositions = [
+  ["Folio", "folio", [0, 4, 1, 3, 2, 5, 0, 4]],
+  ["Cinema", "cinema", [0, 7, 0, 1, 7, 4, 0, 1]],
+  ["Chapel", "chapel", [0, 3, 3, 4, 6, 2, 0, 4]],
+  ["Ribbon", "ribbon", [0, 1, 6, 2, 1, 5, 0, 6]],
+  ["Poster", "poster", [0, 7, 2, 7, 4, 0, 0, 2]],
+  ["Invitation", "letter", [0, 4, 3, 2, 4, 5, 0, 4]],
+  ["Diptych", "column", [0, 1, 1, 3, 1, 6, 0, 3]],
+  ["Panorama", "panorama", [0, 7, 2, 6, 7, 4, 0, 6]],
+  ["Deco", "deco", [0, 3, 7, 7, 3, 2, 0, 7]],
+  ["Gallery", "gallery-wall", [0, 6, 6, 1, 2, 3, 0, 6]],
+];
+const studioPhotoPartners = {
+  Garden: ["photo-2", "atelier-pexels-16866919", "pinterest-unsplash-floral"],
+  Romantic: ["photo-10", "atelier-pexels-29768159", "pinterest-unsplash-floral"],
+  Indian: ["atelier-unsplash-marigold", "atelier-pexels-14216341", "photo-4"],
+  "South Asian": ["atelier-unsplash-marigold", "atelier-pexels-14216341", "photo-4"],
+  Beach: ["atelier-unsplash-sunset", "pexels-931796", "pexels-1024993"],
+  Coastal: ["atelier-unsplash-sunset", "pexels-931796", "pexels-1024993"],
+  Destination: ["atelier-unsplash-sunset", "pexels-1024993", "photo-8"],
+  Gothic: ["atelier-unsplash-monochrome", "photo-0", "photo-4"],
+  Minimalist: ["atelier-unsplash-monochrome", "photo-11", "atelier-pexels-29768159"],
+};
+const studioDefaultPartners = ["atelier-pexels-35546930", "photo-10", "photo-3"];
+templates.splice(atelierDesigns.length, 0, ...studioDirections.flatMap((direction, i) => {
+  const [name, style, hero, font, ...rest] = direction;
+  const colors = rest.slice(0, 4);
+  const [couple, tagline, location] = rest.slice(4);
+  const photosForDirection = [...new Set([hero, ...(studioPhotoPartners[style] || studioDefaultPartners)])];
+  return studioCompositions.map(([composition, layout, variants], j) => {
+    const id = `studio-template-${i}-${j}`;
+    const heroId = photosForDirection[j % photosForDirection.length];
+    const galleryIds = photosForDirection.filter((photoId) => photoId !== heroId).slice(0, 3);
+    if (galleryIds.length < 3) galleryIds.push(heroId);
+    return {
+      id,
+      name: `${name} · ${composition}`,
+      style,
+      tagline,
+      couple,
+      image: atelierPhotoById.get(heroId).url,
+      gallery: galleryIds.map((photoId) => atelierPhotoById.get(photoId).url),
+      location,
+      story: `We are gathering at ${location} to begin a new chapter with the people we love most. Please join us for the ceremony and celebration.`,
+      palette: { id: `${id}-palette`, name, colors },
+      font,
+      layout,
+      variant: 0,
+      decorations: [],
+      sections: ["hero", "story", "gallery", "schedule", "venue", "countdown", "rsvp", "faq"]
+        .map((kind, k) => ({ id: `${id}-${kind}`, kind, variant: variants[k] })),
+      tags: [style, "Studio collection", composition],
+    };
+  });
+}));
 export const catalog = {
   Templates: templates,
   Sections: sections,
@@ -734,9 +962,9 @@ export function createProject(template) {
       ? structuredClone(template.background)
       : null,
     date: "2027-06-21",
-    location: "Villa Balbiano, Lake Como",
+    location: template.location || "Villa Balbiano, Lake Como",
     tagline: template.tagline,
-    story:
+    story: template.story ||
       "It started with a hello, became our favorite adventure, and led us here. We cannot wait to celebrate this next chapter with our favorite people.",
     email: "",
     registry: "",
@@ -756,7 +984,7 @@ export function createProject(template) {
     quote: "All along, there was some invisible string tying you to me.",
     thanks: "Thank you for being part of our forever.",
     image: template.image,
-    gallery: [photos[1].url, photos[2].url, photos[8].url],
+    gallery: template.gallery ? structuredClone(template.gallery) : [photos[1].url, photos[2].url, photos[8].url],
     palette: template.palette.colors,
     font: template.font,
     layout: heroLayouts.slice(0, 16).includes(template.layout) ? template.layout : "botanical",
