@@ -2,6 +2,7 @@ import studioAssets from "./studio-assets.json" with { type: "json" };
 import commonsArt from "./commons-art.json" with { type: "json" };
 import approvedCutouts from "./approved-cutouts.json" with { type: "json" };
 import existingCutouts from "./existing-cutouts.json" with { type: "json" };
+import { studioDirections } from "./studio-collection.js";
 export const assetUrl = (path) => path;
 export const photo = (id, w = 1200) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`;
@@ -59,6 +60,27 @@ export const pinterestPhotos = [{
   pinterestUrl: "https://www.pinterest.com/pin/526147168990916245/",
   kind: "Photography",
 }];
+// Individually reviewed for the Atelier collection. The source pages are kept
+// with each bundled image so the editor can show the original photo credit.
+export const atelierPhotos = [
+  ["pexels-30760098", "A colorful garden portrait", "Pexels", "https://www.pexels.com/photo/outdoor-wedding-portrait-with-vibrant-bouquet-30760098/"],
+  ["pexels-14216341", "A couple in rose and blue", "Pexels", "https://www.pexels.com/photo/bride-and-groom-with-bouquet-in-park-14216341/"],
+  ["pexels-35546930", "A quiet embrace in the garden", "Pexels", "https://www.pexels.com/photo/romantic-outdoor-wedding-portrait-of-a-couple-35546930/"],
+  ["pexels-16866919", "Under the flowering arch", "Pexels", "https://www.pexels.com/photo/portrait-of-newlywed-couple-in-garden-16866919/"],
+  ["pexels-34317963", "A classic garden portrait", "Pexels", "https://www.pexels.com/photo/elegant-outdoor-wedding-portrait-of-bride-and-groom-34317963/"],
+  ["pexels-29768159", "Bride among the trees", "Pexels", "https://www.pexels.com/photo/elegant-outdoor-bridal-portrait-in-garden-setting-29768159/"],
+  ["unsplash-monochrome", "A walk together in black and white", "Unsplash", "https://unsplash.com/photos/a-bride-and-groom-walking-together-in-black-and-white-rf2KU78yvgI", "photo-1780291116341-1eb2bfb8e6ba"],
+  ["unsplash-marigold", "Henna and marigold details", "Unsplash", "https://unsplash.com/photos/couple-holding-hands-with-henna-and-marigold-flowers-N1KLW-J5IsY", "photo-1771992230867-6478af331c26"],
+  ["unsplash-sunset", "A wedding at sunset", "Unsplash", "https://unsplash.com/photos/couple-in-wedding-attire-on-a-beach-at-sunset-ejUtbAi71_s", "photo-1768611259479-0f5ad277fa41"],
+].map(([id, name, source, sourceUrl, unsplashId]) => ({
+  id: `atelier-${id}`,
+  name,
+  source,
+  sourceUrl,
+  originalUrl: unsplashId ? photo(unsplashId) : `https://images.pexels.com/photos/${id.slice(7)}/pexels-photo-${id.slice(7)}.jpeg?auto=compress&cs=tinysrgb&w=1200`,
+  url: assetUrl(`/photos/curated-${id.replace("unsplash-", "")}.jpg`),
+  kind: "Photography",
+}));
 export const fontNames = [
   "Cormorant Garamond",
   "Playfair Display",
@@ -504,7 +526,7 @@ const originalAssets = colorFamilies
       sourceUrl: null,
     })),
   )
-  .concat(photos, pexelsPhotos, pinterestPhotos);
+  .concat(photos, pexelsPhotos, pinterestPhotos, atelierPhotos);
 export const assets = [
   ...commonsArt
     .filter((a) => approvedCutouts.includes(a.id) || existingCutouts.includes(a.id))
@@ -713,6 +735,120 @@ templates.unshift(...curatedEditions.flatMap(([edition, family], v) => curatedDe
   })),
   tags: [style, "Curated collection", edition],
 }))));
+// A small, art-directed collection: each photograph, crop-friendly composition,
+// palette, font, setting and gallery pairing is chosen individually. No editions.
+const atelierDesigns = [
+  { name: "The Contact Sheet", style: "Modern", layout: "folio", couple: "Mara & Jules", tagline: "Every frame led us here.", image: "atelier-unsplash-monochrome", gallery: ["photo-8", "photo-10", "atelier-pexels-35546930"], colors: ["#252525", "#aaa7a1", "#e6e3db", "#faf9f5"], font: "Bodoni Moda", location: "New York, New York", story: "A thousand photographs, and still our favorite moment is the one we share with you." },
+  { name: "Garden Folio", style: "Garden", layout: "folio", couple: "Elise & Theo", tagline: "Our little corner of the world.", image: "atelier-pexels-16866919", gallery: ["photo-2", "atelier-pexels-29768159", "photo-3"], colors: ["#415541", "#9daf91", "#e1e8d5", "#fbfbf4"], font: "Cormorant Garamond", location: "The Garden House, Bath", story: "We met among friends, fell in love on long walks, and found a place to bring everyone together." },
+  { name: "Sunday Edition", style: "Traditional", layout: "folio", couple: "June & Arthur", tagline: "A day for all our people.", image: "photo-3", gallery: ["photo-2", "atelier-pexels-34317963", "photo-10"], colors: ["#58483c", "#c3aa91", "#ece3d5", "#fffdf8"], font: "Libre Baskerville", location: "The Conservatory, London", story: "We cannot imagine this chapter without the people who made our story possible. Please celebrate with us." },
+  { name: "Coastal Journal", style: "Beach", layout: "folio", couple: "Nora & Finn", tagline: "Meet us at the water's edge.", image: "atelier-unsplash-sunset", gallery: ["pexels-1024993", "photo-8", "photo-9"], colors: ["#2c5364", "#8eafbb", "#d9e8e9", "#fbfcf8"], font: "Spectral", location: "Praia da Marinha, Portugal", story: "The sea has always felt like home to us. We are bringing our favorite people there for one unforgettable evening." },
+  { name: "The Rose Index", style: "Romantic", layout: "folio", couple: "Ada & Remy", tagline: "A love, in every detail.", image: "atelier-pexels-29768159", gallery: ["photo-10", "pinterest-unsplash-floral", "photo-11"], colors: ["#714f56", "#c7a2aa", "#f0dfe2", "#fffaf8"], font: "Gloock", location: "Rosewood Garden, Charleston", story: "Some stories begin quietly and grow into a whole beautiful life. We hope you will be part of ours." },
+  { name: "The Marigold Note", style: "South Asian", layout: "folio", couple: "Anika & Dev", tagline: "A celebration of us, and everyone before us.", image: "atelier-pexels-14216341", gallery: ["atelier-unsplash-marigold", "photo-4", "atelier-pexels-30760098"], colors: ["#703d46", "#d6a450", "#f5e4c5", "#fffaf3"], font: "Noto Serif Devanagari", location: "The Grand Palace, Jaipur", story: "With our families beside us, we invite you into a bright new chapter full of music, blessings and joy." },
+
+  { name: "Midnight Cinema", style: "City", layout: "cinema", couple: "Alex & Kit", tagline: "One night. A lifetime of stories.", image: "photo-0", gallery: ["atelier-unsplash-monochrome", "photo-4", "photo-10"], colors: ["#1e252c", "#8595a0", "#d8dee0", "#f8f7f4"], font: "Italiana", location: "The Glasshouse, New York", story: "From late trains to long conversations, the city brought us together. Now it is bringing all of you." },
+  { name: "Golden Tide", style: "Destination", layout: "cinema", couple: "Sienna & Luca", tagline: "The sun sets; our story begins.", image: "atelier-unsplash-sunset", gallery: ["pexels-1024993", "photo-8", "photo-9"], colors: ["#4a3b37", "#d0a27d", "#f0dfc8", "#fff8ef"], font: "Prata", location: "The Algarve, Portugal", story: "We have chased the sun together. This time, we would love you to join us at the shore." },
+  { name: "The Night Garden", style: "Garden", layout: "cinema", couple: "Iris & Adrian", tagline: "After the stars come out.", image: "atelier-pexels-35546930", gallery: ["photo-6", "photo-2", "photo-10"], colors: ["#263b31", "#8fa38d", "#d8e0d3", "#f7f9f2"], font: "Cormorant Garamond", location: "Avery Gardens, Sussex", story: "A garden in the evening, music in the air and everyone we love in one place. We cannot wait." },
+  { name: "Blue Hour Story", style: "Beach", layout: "cinema", couple: "Mila & Sam", tagline: "Where the day meets forever.", image: "pexels-931796", gallery: ["photo-8", "pexels-1024993", "atelier-unsplash-sunset"], colors: ["#263b53", "#91a8b9", "#dce6e8", "#f8faf9"], font: "Marcellus", location: "Skye, Scotland", story: "There is a certain blue light before nightfall. We chose it for the beginning of our next chapter." },
+  { name: "The Last Light", style: "Mountain", layout: "cinema", couple: "Rowan & Ellis", tagline: "The view is better with you.", image: "photo-9", gallery: ["photo-3", "photo-8", "atelier-unsplash-monochrome"], colors: ["#343d3a", "#9baea8", "#e1e8df", "#fafaf6"], font: "Cardo", location: "The Highlands, Scotland", story: "We have taken the long way around together. We hope you will meet us at the top." },
+  { name: "Noir & Roses", style: "Gothic", layout: "cinema", couple: "Raven & Ash", tagline: "Forever, after dark.", image: "photo-0", gallery: ["photo-10", "atelier-unsplash-monochrome", "photo-6"], colors: ["#30232a", "#a77883", "#dec6cb", "#faf3f1"], font: "Cinzel", location: "The Old Hall, Edinburgh", story: "A candlelit room, a table set for our favorite people, and a night we will remember always." },
+
+  { name: "Wisteria Chapel", style: "Garden", layout: "chapel", couple: "Lily & James", tagline: "With all our hearts.", image: "atelier-pexels-16866919", gallery: ["photo-2", "atelier-pexels-29768159", "photo-10"], colors: ["#4d5945", "#afbd9c", "#e9ecd9", "#fffdf7"], font: "Bellefair", location: "Wisteria Hall, Oxfordshire", story: "Beneath the flowering trees, we will make a promise and celebrate the people who brought us here." },
+  { name: "Pearl Promise", style: "Traditional", layout: "chapel", couple: "Clara & Henry", tagline: "A promise, made together.", image: "photo-11", gallery: ["photo-10", "atelier-pexels-34317963", "photo-2"], colors: ["#545349", "#c6bfa9", "#eee9dd", "#fffef9"], font: "Old Standard TT", location: "St. Mary's Garden, York", story: "The most meaningful things in life are shared. We would be honored to share this day with you." },
+  { name: "The Little Pavilion", style: "Cottagecore", layout: "chapel", couple: "Flora & Theo", tagline: "Gather where the flowers grow.", image: "photo-7", gallery: ["photo-3", "photo-2", "pinterest-unsplash-floral"], colors: ["#596245", "#bbc69e", "#e9edcf", "#fffdf3"], font: "Alegreya", location: "The Garden Pavilion, Kent", story: "We have found our place in the garden. Bring your dancing shoes and stay for cake." },
+  { name: "White Silk", style: "Royal", layout: "chapel", couple: "Amelia & William", tagline: "An invitation from our hearts.", image: "atelier-pexels-34317963", gallery: ["photo-10", "photo-2", "atelier-pexels-16866919"], colors: ["#5a4d3d", "#c4ab82", "#f0e7d4", "#fffdf7"], font: "Forum", location: "The Orangery, Hampshire", story: "Please join our families for a ceremony, a feast and a beautiful evening together." },
+  { name: "Blessing in Bloom", style: "South Asian", layout: "chapel", couple: "Meera & Kabir", tagline: "Together, with your blessings.", image: "atelier-pexels-14216341", gallery: ["atelier-unsplash-marigold", "atelier-pexels-30760098", "photo-4"], colors: ["#773e4a", "#d5a85b", "#f4e2c7", "#fffaf2"], font: "Noto Serif Devanagari", location: "The Rose Garden, Jaipur", story: "Our two families are coming together. We would love to celebrate this new beginning with you." },
+  { name: "Olive Ceremony", style: "Minimalist", layout: "chapel", couple: "Olivia & Noah", tagline: "A simple, beautiful yes.", image: "photo-3", gallery: ["photo-2", "photo-11", "atelier-pexels-16866919"], colors: ["#45534b", "#aebaaa", "#e7ebe2", "#fbfcf8"], font: "Libre Baskerville", location: "Olive House, Tuscany", story: "A small ceremony, a long table, and the people who mean the world to us. You are invited." },
+
+  { name: "Summer Ribbon", style: "Whimsical", layout: "ribbon", couple: "Daisy & Max", tagline: "The happiest day, tied with a bow.", image: "atelier-pexels-30760098", gallery: ["photo-4", "photo-10", "pinterest-unsplash-floral"], colors: ["#655349", "#ddab88", "#f6e5d8", "#fffbf6"], font: "Yeseva One", location: "Palm House, Miami", story: "We are gathering for color, good company and one very big celebration. Please come as you are." },
+  { name: "Gathered Bloom", style: "Romantic", layout: "ribbon", couple: "Rose & Matteo", tagline: "All the flowers, all the love.", image: "photo-10", gallery: ["atelier-pexels-29768159", "pinterest-unsplash-floral", "photo-3"], colors: ["#704d58", "#cfadb8", "#f3e0e7", "#fff9fa"], font: "Playfair Display", location: "Villa Fiora, Lake Como", story: "We have loved every little moment on the way here. This is the one we want to share with you." },
+  { name: "The Linen Table", style: "Rustic", layout: "ribbon", couple: "Hazel & Finn", tagline: "A seat saved just for you.", image: "photo-2", gallery: ["photo-4", "photo-3", "atelier-pexels-16866919"], colors: ["#5d5949", "#bdb294", "#e9e3d0", "#fffdf5"], font: "Sorts Mill Goudy", location: "The Farmhouse, Cotswolds", story: "Good food tastes better together. Come for the vows and stay around the table with us." },
+  { name: "Soft Season", style: "Minimalist", layout: "ribbon", couple: "Ari & Jordan", tagline: "A quiet moment, a full heart.", image: "atelier-pexels-29768159", gallery: ["photo-11", "photo-10", "atelier-pexels-16866919"], colors: ["#4e5750", "#b3c0b4", "#e8ebe3", "#fcfcf8"], font: "Italiana", location: "The Glasshouse, Melbourne", story: "We have kept our favorite moments simple. This one will be the best because you are there." },
+  { name: "The Spring Edit", style: "Garden", layout: "ribbon", couple: "Ivy & Cole", tagline: "A new chapter among the trees.", image: "atelier-pexels-35546930", gallery: ["photo-3", "photo-2", "atelier-pexels-16866919"], colors: ["#3e4d41", "#9fb19a", "#e1eadc", "#fafbf6"], font: "Cormorant Garamond", location: "The Secret Garden, Vancouver", story: "We found each other in a season of change. Join us for the beginning of this one." },
+  { name: "Henna & Marigold", style: "Indian", layout: "ribbon", couple: "Aanya & Arjun", tagline: "A day painted with joy.", image: "atelier-unsplash-marigold", gallery: ["atelier-pexels-14216341", "photo-4", "atelier-pexels-30760098"], colors: ["#784730", "#dfad56", "#f5e2b8", "#fffaf0"], font: "Noto Serif Devanagari", location: "The Courtyard, Udaipur", story: "We invite you to share our family's joy, from the first song to the last dance." },
+];
+const atelierPhotoById = new Map([...photos, ...pexelsPhotos, ...pinterestPhotos, ...atelierPhotos].map((image) => [image.id, image]));
+const atelierSections = {
+  folio: ["hero", "story", "gallery", "schedule", "venue", "countdown", "rsvp", "faq"],
+  cinema: ["hero", "countdown", "story", "schedule", "gallery", "venue", "rsvp", "faq"],
+  chapel: ["hero", "story", "schedule", "venue", "gallery", "countdown", "rsvp", "faq"],
+  ribbon: ["hero", "story", "gallery", "venue", "schedule", "countdown", "rsvp", "faq"],
+};
+templates.unshift(...atelierDesigns.map((design, i) => ({
+  id: `atelier-${i}`,
+  name: design.name,
+  style: design.style,
+  tagline: design.tagline,
+  couple: design.couple,
+  image: atelierPhotoById.get(design.image).url,
+  gallery: design.gallery.map((id) => atelierPhotoById.get(id).url),
+  location: design.location,
+  story: design.story,
+  palette: { id: `atelier-palette-${i}`, name: design.name, colors: design.colors },
+  font: design.font,
+  layout: design.layout,
+  variant: 0,
+  decorations: [],
+  sections: atelierSections[design.layout].map((kind, k) => ({ id: `atelier-${i}-${kind}`, kind, variant: [0, 4, 1, 3, 2, 5, 0, 4][k] })),
+  tags: [design.style, "Atelier collection", design.layout],
+})));
+// Each direction has its own typography, image, copy and four-color palette.
+// These ten compositions change the hierarchy and image treatment in the live
+// wedding page as well as its gallery thumbnail, rather than recoloring a card.
+const studioCompositions = [
+  ["Folio", "folio", [0, 4, 1, 3, 2, 5, 0, 4]],
+  ["Cinema", "cinema", [0, 7, 0, 1, 7, 4, 0, 1]],
+  ["Chapel", "chapel", [0, 3, 3, 4, 6, 2, 0, 4]],
+  ["Ribbon", "ribbon", [0, 1, 6, 2, 1, 5, 0, 6]],
+  ["Poster", "poster", [0, 7, 2, 7, 4, 0, 0, 2]],
+  ["Invitation", "letter", [0, 4, 3, 2, 4, 5, 0, 4]],
+  ["Diptych", "column", [0, 1, 1, 3, 1, 6, 0, 3]],
+  ["Panorama", "panorama", [0, 7, 2, 6, 7, 4, 0, 6]],
+  ["Deco", "deco", [0, 3, 7, 7, 3, 2, 0, 7]],
+  ["Gallery", "gallery-wall", [0, 6, 6, 1, 2, 3, 0, 6]],
+];
+const studioPhotoPartners = {
+  Garden: ["photo-2", "atelier-pexels-16866919", "pinterest-unsplash-floral"],
+  Romantic: ["photo-10", "atelier-pexels-29768159", "pinterest-unsplash-floral"],
+  Indian: ["atelier-unsplash-marigold", "atelier-pexels-14216341", "photo-4"],
+  "South Asian": ["atelier-unsplash-marigold", "atelier-pexels-14216341", "photo-4"],
+  Beach: ["atelier-unsplash-sunset", "pexels-931796", "pexels-1024993"],
+  Coastal: ["atelier-unsplash-sunset", "pexels-931796", "pexels-1024993"],
+  Destination: ["atelier-unsplash-sunset", "pexels-1024993", "photo-8"],
+  Gothic: ["atelier-unsplash-monochrome", "photo-0", "photo-4"],
+  Minimalist: ["atelier-unsplash-monochrome", "photo-11", "atelier-pexels-29768159"],
+};
+const studioDefaultPartners = ["atelier-pexels-35546930", "photo-10", "photo-3"];
+templates.splice(atelierDesigns.length, 0, ...studioDirections.flatMap((direction, i) => {
+  const [name, style, hero, font, ...rest] = direction;
+  const colors = rest.slice(0, 4);
+  const [couple, tagline, location] = rest.slice(4);
+  const photosForDirection = [...new Set([hero, ...(studioPhotoPartners[style] || studioDefaultPartners)])];
+  return studioCompositions.map(([composition, layout, variants], j) => {
+    const id = `studio-${i}-${j}`;
+    const heroId = photosForDirection[j % photosForDirection.length];
+    const galleryIds = photosForDirection.filter((photoId) => photoId !== heroId).slice(0, 3);
+    if (galleryIds.length < 3) galleryIds.push(heroId);
+    return {
+      id,
+      name: `${name} · ${composition}`,
+      style,
+      tagline,
+      couple,
+      image: atelierPhotoById.get(heroId).url,
+      gallery: galleryIds.map((photoId) => atelierPhotoById.get(photoId).url),
+      location,
+      story: `We are gathering at ${location} to begin a new chapter with the people we love most. Please join us for the ceremony and celebration.`,
+      palette: { id: `${id}-palette`, name, colors },
+      font,
+      layout,
+      variant: 0,
+      decorations: [],
+      sections: ["hero", "story", "gallery", "schedule", "venue", "countdown", "rsvp", "faq"]
+        .map((kind, k) => ({ id: `${id}-${kind}`, kind, variant: variants[k] })),
+      tags: [style, "Studio collection", composition],
+    };
+  });
+}));
 export const catalog = {
   Templates: templates,
   Sections: sections,
@@ -735,9 +871,9 @@ export function createProject(template) {
       ? structuredClone(template.background)
       : null,
     date: "2027-06-21",
-    location: "Villa Balbiano, Lake Como",
+    location: template.location || "Villa Balbiano, Lake Como",
     tagline: template.tagline,
-    story:
+    story: template.story ||
       "It started with a hello, became our favorite adventure, and led us here. We cannot wait to celebrate this next chapter with our favorite people.",
     email: "",
     registry: "",
