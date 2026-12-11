@@ -1,0 +1,14 @@
+@font-face {
+  font-family: 'Gentium Book Plus';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/6e4e6964ef8dadaa.woff2) format('truetype');
+}
+@font-face {
+  font-family: 'Gentium Book Plus';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(/fonts/359d979bdd58aa12.woff2) format('truetype');
+}

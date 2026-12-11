@@ -1,0 +1,28 @@
+@font-face {
+  font-family: 'Noto Serif Telugu';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/4e18c140ce91135e.woff2) format('truetype');
+}
+@font-face {
+  font-family: 'Noto Serif Telugu';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(/fonts/f370121ed255f3d3.woff2) format('truetype');
+}
+@font-face {
+  font-family: 'Noto Serif Telugu';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(/fonts/ca5dd1a167a74a99.woff2) format('truetype');
+}
+@font-face {
+  font-family: 'Noto Serif Telugu';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(/fonts/9259e7feccbfa7fb.woff2) format('truetype');
+}

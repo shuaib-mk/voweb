@@ -1,0 +1,28 @@
+@font-face {
+  font-family: 'Noto Serif Gujarati';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/1805123eb6dda52a.woff2) format('truetype');
+}
+@font-face {
+  font-family: 'Noto Serif Gujarati';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(/fonts/917094e135edb2b6.woff2) format('truetype');
+}
+@font-face {
+  font-family: 'Noto Serif Gujarati';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(/fonts/655859be9226f7aa.woff2) format('truetype');
+}
+@font-face {
+  font-family: 'Noto Serif Gujarati';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(/fonts/c12ae3a0dc84be93.woff2) format('truetype');
+}

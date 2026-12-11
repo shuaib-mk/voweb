@@ -1,0 +1,14 @@
+@font-face {
+  font-family: 'WindSong';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/ca8cd0b0c724d17d.woff2) format('truetype');
+}
+@font-face {
+  font-family: 'WindSong';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(/fonts/b94cc6ec18e142be.woff2) format('truetype');
+}

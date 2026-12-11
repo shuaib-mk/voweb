@@ -1,0 +1,286 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { chromium } from "@playwright/test";
+import { DatabaseSync } from "node:sqlite";
+import { readFile } from "node:fs/promises";
+import {
+  templates,
+  sections,
+  palettes,
+  fonts,
+  assets,
+  libraryCount,
+  createProject,
+  motifSvg,
+} from "../src/library.js";
+const base = "http://localhost:3000";
+const slugs = [];
+async function request(path, body, token) {
+  return fetch(base + path, {
+    method: body ? "POST" : "GET",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: "Bearer " + token } : {}),
+    },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+}
+test("catalog has complete, unique configurations and safe original art", () => {
+  assert.equal(templates.length, 72);
+  assert.equal(sections.length, 160);
+  assert.equal(palettes.length, 240);
+  assert.equal(fonts.length, 80);
+  assert.equal(assets.length, 1120);
+  assert.equal(libraryCount, 1672);
+  for (const list of [templates, sections, palettes, fonts, assets])
+    assert.equal(new Set(list.map((x) => x.id)).size, list.length);
+  for (const t of templates) {
+    const p = createProject(t);
+    assert.equal(p.sections.length, 8);
+    assert.ok(p.sections.some((s) => s.kind === "rsvp"));
+    assert.ok(fonts.some((f) => f.name === p.font));
+  }
+  assert.ok(!motifSvg(1, '" onload="alert(1)"').includes('onload="'));
+});
+test("publishing protects owner keys and RSVPs while guests can respond", async () => {
+  const slug = "test-api-" + Date.now();
+  slugs.push(slug);
+  const p = createProject(templates[0]);
+  p.token = "must-never-be-public";
+  assert.equal(
+    (
+      await request("/api/sites", {
+        slug: "test-invalid",
+        project: { couple: "Test" },
+      })
+    ).status,
+    400,
+  );
+  let r = await request("/api/sites", { slug, project: p });
+  assert.equal(r.status, 200);
+  const owner = await r.json();
+  assert.ok(owner.token);
+  const site = await (await request("/api/sites/" + slug)).json();
+  assert.equal(site.token, undefined);
+  assert.equal(site.couple, p.couple);
+  r = await request("/api/sites", { slug, project: p });
+  assert.equal(r.status, 409);
+  r = await request(
+    "/api/sites",
+    { slug, project: { ...p, couple: "Updated & Together" } },
+    owner.token,
+  );
+  assert.equal(r.status, 200);
+  assert.equal(
+    (await (await request("/api/sites/" + slug)).json()).couple,
+    "Updated & Together",
+  );
+  r = await request("/api/sites/" + slug + "/rsvp", {
+    name: "Test Guest",
+    email: "guest@example.com",
+    attendance: "yes",
+    guests: 2,
+    dietary: "Vegetarian",
+  });
+  assert.equal(r.status, 201);
+  assert.equal((await request("/api/sites/" + slug + "/rsvps")).status, 401);
+  assert.equal(
+    (await request("/api/sites/" + slug + "/rsvps", null, "wrong")).status,
+    401,
+  );
+  const responses = await (
+    await request("/api/sites/" + slug + "/rsvps", null, owner.token)
+  ).json();
+  assert.equal(responses.length, 1);
+  assert.equal(responses[0].guests, 2);
+  assert.equal(
+    (
+      await request("/api/sites/" + slug + "/rsvp", {
+        name: "Invalid",
+        email: "bad",
+        attendance: "yes",
+        guests: 999,
+        dietary: "",
+      })
+    ).status,
+    400,
+  );
+});
+test(
+  "couple can discover, customize, export, publish, and collect an RSVP",
+  async () => {
+    const browser = await chromium.launch({
+      executablePath: "/usr/bin/chromium",
+      headless: true,
+      args: ["--no-sandbox"],
+    });
+    try {
+      const context = await browser.newContext({
+        viewport: { width: 1440, height: 1000 },
+        reducedMotion: "reduce",
+      });
+      const page = await context.newPage();
+      const errors = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      await page.goto(base);
+      await page
+        .getByRole("heading", { name: "Your love. Your story. Your website." })
+        .waitFor();
+      await page.getByRole("button", { name: "Indian", exact: true }).click();
+      assert.equal(await page.locator(".template-card").count(), 4);
+      await page
+        .getByRole("button", { name: "All styles", exact: true })
+        .click();
+      await page.getByLabel("Search library").fill("Olive &");
+      assert.equal(await page.locator(".template-card").count(), 4);
+      await page.getByLabel("Clear search").click();
+      await page
+        .getByRole("button", { name: "Save Olive & Ivory", exact: true })
+        .click();
+      assert.equal(
+        await page
+          .getByRole("button", { name: "Unsave Olive & Ivory", exact: true })
+          .count(),
+        1,
+      );
+      await page
+        .getByRole("button", { name: "Preview Olive & Ivory", exact: true })
+        .click();
+      await page.getByRole("button", { name: "Make this one yours" }).click();
+      await page.getByLabel("Your names").fill("Jamie & Morgan");
+      await page
+        .getByLabel("Contact email for guests")
+        .fill("couple@example.com");
+      assert.equal(
+        await page.locator(".canvas-document h1").innerText(),
+        "Jamie & Morgan",
+      );
+      await page.reload();
+      await page.getByRole("button", { name: /My websites/ }).click();
+      await page.getByRole("button", { name: "Edit website" }).click();
+      assert.equal(
+        await page.getByLabel("Your names").inputValue(),
+        "Jamie & Morgan",
+      );
+      await page.getByRole("button", { name: "Sections", exact: true }).click();
+      await page.getByRole("button", { name: /Add a section/ }).click();
+      await page.getByLabel("Search resources").fill("registry");
+      await page.locator(".picker-card").first().click();
+      assert.equal(await page.locator(".canvas-document #registry").count(), 1);
+      await page
+        .getByRole("button", { name: "Move registry up", exact: true })
+        .click();
+      const ordering = await page
+        .locator(".canvas-document>.wedding>section")
+        .evaluateAll((x) => x.map((y) => y.id));
+      assert.equal(ordering.at(-2), "registry");
+      await page.getByRole("button", { name: "Design", exact: true }).click();
+      await page.getByRole("button", { name: "Explore 240" }).click();
+      await page.getByLabel("Search resources").fill("Ocean blue");
+      await page.locator(".picker-card").first().click();
+      await page.getByRole("button", { name: "Explore 80" }).click();
+      await page.getByLabel("Search resources").fill("Playfair");
+      await page.locator(".picker-card").click();
+      await page.getByRole("button", { name: "Mobile canvas" }).click();
+      assert.equal(
+        await page
+          .locator(".canvas-document")
+          .evaluate((el) => Math.round(el.getBoundingClientRect().width)),
+        375,
+      );
+      const downloadEvent = page.waitForEvent("download");
+      await page.getByRole("button", { name: "Export", exact: true }).click();
+      const download = await downloadEvent;
+      const html = await readFile(await download.path(), "utf8");
+      assert.ok(html.includes("Jamie &amp; Morgan"));
+      assert.ok(html.includes("data:image/jpeg;base64"));
+      assert.ok(!html.includes('src="/photos/'));
+      await page
+        .getByRole("button", { name: "Publish website", exact: true })
+        .click();
+      const slug = "test-ui-" + Date.now();
+      slugs.push(slug);
+      await page.getByLabel("Website address").fill(slug);
+      await page.getByRole("button", { name: "Publish my website" }).click();
+      await page.getByText("Your website is ready.", { exact: true }).waitFor();
+      await page.getByRole("button", { name: "Close dialog" }).click();
+      const guest = await context.newPage();
+      await guest.goto(base + "/w/" + slug);
+      await guest.getByRole("heading", { name: "Jamie & Morgan" }).waitFor();
+      await guest.getByLabel("Your full name").fill("A Happy Guest");
+      await guest.getByLabel("Email address").fill("happy@example.com");
+      await guest.getByLabel("Number of guests").fill("2");
+      await guest.getByRole("button", { name: "Send my RSVP" }).click();
+      await guest
+        .getByRole("heading", { name: "Thank you for letting us know." })
+        .waitFor();
+      await page.getByRole("button", { name: "RSVPs", exact: true }).click();
+      await page.getByText("A Happy Guest", { exact: false }).waitFor();
+      assert.equal(
+        await page.locator(".rsvp-stats b").first().innerText(),
+        "2",
+      );
+      assert.deepEqual(errors, []);
+      await page.screenshot({
+        path: "/workspace/everafter/editor.png",
+        fullPage: true,
+      });
+      await context.close();
+    } finally {
+      await browser.close();
+    }
+  },
+  { timeout: 120000 },
+);
+test("mobile library and editor fit a narrow screen", async () => {
+  const browser = await chromium.launch({
+    executablePath: "/usr/bin/chromium",
+    headless: true,
+    args: ["--no-sandbox"],
+  });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+    });
+    await page.goto(base);
+    assert.equal(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth > innerWidth,
+      ),
+      false,
+    );
+    await page.getByRole("button", { name: "Open navigation" }).click();
+    await page
+      .locator(".sidebar")
+      .getByRole("button", { name: "Typography" })
+      .click();
+    await page.getByLabel("Search library").fill("Amiri");
+    assert.equal(await page.locator(".catalog-card").count(), 1);
+    await page
+      .getByRole("button", { name: "Preview Amiri", exact: true })
+      .click();
+    await page.getByRole("button", { name: "Use in my website" }).click();
+    await page.getByLabel("Your names").fill("Mobile & Love");
+    assert.equal(
+      await page.locator(".canvas-document h1").innerText(),
+      "Mobile & Love",
+    );
+    assert.equal(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth > innerWidth,
+      ),
+      false,
+    );
+  } finally {
+    await browser.close();
+  }
+});
+test.after(() => {
+  const db = new DatabaseSync("data/everafter.sqlite");
+  for (const slug of slugs) {
+    db.prepare("DELETE FROM rsvps WHERE slug=?").run(slug);
+    db.prepare("DELETE FROM sites WHERE slug=?").run(slug);
+  }
+  db.close();
+});

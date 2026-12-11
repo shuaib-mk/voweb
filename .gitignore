@@ -1,0 +1,21 @@
+node_modules/
+dist/
+data/
+test-results/
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-*
+*.db
+*.log
+*.png
+/assets-desktop.png
+/assets-mobile.png
+/decor-editor.png
+/desktop.png
+/mobile.png
+/editor.png
+
+# Bundled artwork used by the site is source content.
+!/public/artwork/*.png
