@@ -824,7 +824,7 @@ templates.splice(atelierDesigns.length, 0, ...studioDirections.flatMap((directio
   const [couple, tagline, location] = rest.slice(4);
   const photosForDirection = [...new Set([hero, ...(studioPhotoPartners[style] || studioDefaultPartners)])];
   return studioCompositions.map(([composition, layout, variants], j) => {
-    const id = `studio-${i}-${j}`;
+    const id = `studio-template-${i}-${j}`;
     const heroId = photosForDirection[j % photosForDirection.length];
     const galleryIds = photosForDirection.filter((photoId) => photoId !== heroId).slice(0, 3);
     if (galleryIds.length < 3) galleryIds.push(heroId);
