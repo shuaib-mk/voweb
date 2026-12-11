@@ -11,6 +11,7 @@ app.use(express.json({ limit: "12mb" }));
 const needed = [
   "SUPABASE_URL",
   "SUPABASE_SERVICE_ROLE_KEY",
+  "SUPABASE_ANON_KEY",
   "B2_ENDPOINT",
   "B2_REGION",
   "B2_BUCKET",
@@ -34,7 +35,7 @@ const sb = (table, query = "", options = {}) =>
     {
       ...options,
       headers: {
-        apikey: process.env.SUPABASE_SERVICE_ROLE_KEY,
+        apikey: process.env.SUPABASE_ANON_KEY,
         Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`,
         "Content-Type": "application/json",
         ...options.headers,
