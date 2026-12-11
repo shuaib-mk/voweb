@@ -130,7 +130,7 @@ function TemplateThumb({ item, large = false }) {
         </span>
         <span>OUR STORY　 THE DAY　 RSVP</span>
       </div>
-      {["botanical", "royal", "minimal", "classic", "arch"].includes(
+      {["botanical", "royal", "minimal", "classic", "arch", "chapel"].includes(
         item.layout,
       ) ? (
         <>
@@ -968,6 +968,7 @@ function App() {
                         )}
                         {type === "Templates" &&
                           index < 2 &&
+                          item.id.startsWith("curated-") &&
                           category === "All styles" &&
                           !query && (
                             <span
@@ -979,8 +980,8 @@ function App() {
                                 <Heart size={11} />
                               )}{" "}
                               {index === 0
-                                ? "COMMUNITY FAVORITE"
-                                : "MADE FOR BIG CELEBRATIONS"}
+                                ? "NEW COLLECTION"
+                                : "CURATED DESIGN"}
                             </span>
                           )}
                         <button
@@ -1208,7 +1209,7 @@ function App() {
               <p>
                 Our {libraryCount.toLocaleString()} library items include{" "}
                 {templates.length}
-                template configurations across 32 wedding styles and 16 hero layouts,
+                template configurations across 32 wedding styles and 20 hero layouts,
                 160 sections across 20 content types and eight layouts, 240 palettes,
                 80 Google Fonts, and {assets.length} photos and artworks including{" "}
                 {studioCount} studio and sourced decorative pieces.
@@ -2021,6 +2022,7 @@ function Editor({ project: p, update, onClose, notify }) {
                       "arch",
                       "split",
                       "poster", "ornate", "garland", "letter", "column", "panorama", "deco", "gallery-wall",
+                      "folio", "cinema", "chapel", "ribbon",
                     ].map((l) => (
                       <option key={l}>{l}</option>
                     ))}
