@@ -12,7 +12,6 @@ import atelierAssets from "./atelier-assets.json" with { type: "json" };
 import galleryAtelierPhotos from "./atelier-photos.json" with { type: "json" };
 import keepsakeAssets from "./keepsake-assets.json" with { type: "json" };
 import weddingPhotography from "./assets-photography.json" with { type: "json" };
-import galleryPinterestPhotos from "./pinterest-photos.json" with { type: "json" };
 import { studioDirections } from "./studio-collection.js";
 import { newDesigns, newDesignPalettes } from "./next-designs.js";
 export const assetUrl = (path) => path;
@@ -676,7 +675,18 @@ const originalAssets = colorFamilies
 const venueAliases = new Map(weddingPhotography
   .filter((item) => item.legacyId)
   .map((item) => [item.legacyId, item]));
-export const assets = [
+const atelierColors = [
+  "#975d73", "#527564", "#46526f", "#906435", "#6b5c85", "#3e777c",
+  "#955b4e", "#8d577a", "#64724b", "#424a50", "#a66862", "#68475f",
+];
+
+export function designKey({ id }) {
+  return id.replace(/^studio-(\d+)-\d+$/, "studio-$1")
+    .replace(/^asset-\d+-(\d+)$/, "motif-$1")
+    .replace(/^atelier-collection-\d+-/, "atelier-design-");
+}
+
+export const assetOptions = [
   ...commonsArt
     .filter((a) => approvedCutouts.includes(a.id) || existingCutouts.includes(a.id))
     .map((a) => ({
@@ -692,15 +702,27 @@ export const assets = [
   ...studioAssets
     .filter((a) => a.kind !== "Vintage botanicals")
     .map((a) => ({ ...a, url: assetUrl(a.url) })),
-  ...atelierAssets,
+  ...atelierAssets.map((asset) => {
+    const palette = /^atelier-collection-(\d+)-/.exec(asset.id);
+    return palette ? { ...asset, color: atelierColors[Number(palette[1])] } : asset;
+  }),
   ...galleryAtelierPhotos,
   ...weddingPhotography,
-  ...galleryPinterestPhotos.filter((item) => !venueAliases.has(item.id)),
   ...extraPhotos,
   ...herbarium,
   ...originalAssets,
   ...keepsakeAssets.filter((item) => item.source !== "Pinterest"),
 ];
+const designs = new Map();
+for (const option of assetOptions) {
+  const key = designKey(option);
+  if (!designs.has(key)) designs.set(key, []);
+  designs.get(key).push(option);
+}
+export const assets = Array.from(designs.values(), (options) =>
+  options.length === 1 ? options[0] : { ...options[0], variants: options },
+);
+
 // Existing websites may reference an archive image removed from the picker.
 // Keep those references resolvable without offering the scan as a new decoration.
 export const assetById = new Map([
@@ -708,7 +730,7 @@ export const assetById = new Map([
   ...studioAssets.map((a) => [a.id, { ...a, url: assetUrl(a.url) }]),
   ...keepsakeAssets.map((item) => [item.id, item]),
   ...venueAliases,
-  ...assets.map((a) => [a.id, a]),
+  ...assetOptions.map((a) => [a.id, a]),
 ]);
 // Template defaults rely on the original pinterestPhotos order and length.
 export const creditedPhotos = [

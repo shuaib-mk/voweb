@@ -34,3 +34,12 @@ test("wedding photos are distinct, local, credited and selectable", () => {
   assert.equal(hashes.size, photos.length);
   assert.equal(originals.size, photos.length);
 });
+
+test("legacy venue URLs still resolve for every existing template", () => {
+  for (let n = 1; n <= 91; n++) {
+    const id = "pinterest-venue-" + String(n).padStart(3, "0");
+    const photo = assetById.get(id);
+    assert.equal(photo.legacyId, id);
+    assert.equal(photo.url, `/photos/${id}.jpg`);
+  }
+});
