@@ -31,9 +31,9 @@ async function request(path, body, token) {
 }
 test("catalog has complete, unique configurations and safe original art", () => {
   assert.ok(templates.length >= 572);
-  assert.equal(sections.length, 1568);
+  assert.equal(sections.length, 1570);
   assert.equal(palettes.length, 240);
-  assert.equal(fonts.length, 80);
+  assert.equal(fonts.length, 90);
   assert.ok(assets.length >= 1408);
   assert.equal(libraryCount, templates.length + sections.length + palettes.length + fonts.length + assets.length);
   for (const list of [templates, sections, palettes, fonts, assets])

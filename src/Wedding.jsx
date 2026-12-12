@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { assetById, motifSvg, pinterestScenePhotos, heroVariantLayouts, effectiveSectionVariant } from "./library";
+import { assetById, motifSvg, pinterestPhotos, heroVariantLayouts, effectiveSectionVariant } from "./library";
 import layoutCSS from "./layouts.css?raw";
 import curatedCSS from "./curated-layouts.css?raw";
 import { additionalLayoutCSS } from "./layout-recipes.js";
@@ -175,7 +175,7 @@ export function Wedding({ project: p, slug, preview = false }) {
     .map((id) => assetById.get(id))
     .filter((asset) => asset?.license?.startsWith("CC BY"));
   const usedPhotos = new Set([p.image, ...(p.gallery || []), ...p.sections.flatMap((s) => [s.image, ...(s.images || [])])]);
-  const pinterestCredits = pinterestScenePhotos.filter((photo) => usedPhotos.has(photo.url));
+  const pinterestCredits = pinterestPhotos.filter((photo) => usedPhotos.has(photo.url));
   return (
     <div
       className="wedding"
@@ -212,7 +212,7 @@ export function Wedding({ project: p, slug, preview = false }) {
         if (s.kind === "hero")
           return (
             <section
-              className={`w-hero ${heroLayout} ${designsHero ? "designs-hero" : ""}`}
+              className={`w-hero ${heroLayout} ${designsHero ? "designs-hero" : ""}`.trim()}
               key={s.id + "-" + i}
               id="hero"
             >
@@ -441,7 +441,7 @@ export function Wedding({ project: p, slug, preview = false }) {
         <small>
           Photography: Unsplash & Pexels · Original artwork: Voweb
         </small>
-        {pinterestCredits.length > 0 && <details className="w-credits"><summary>Pinterest photo credits</summary>{pinterestCredits.map((photo) => <p key={photo.id}><a href={photo.sourceUrl} target="_blank" rel="noreferrer">{photo.name} · View Pin on Pinterest</a></p>)}</details>}
+        {pinterestCredits.length > 0 && <details className="w-credits"><summary>Photo credits</summary>{pinterestCredits.map((photo) => <p key={photo.id}><a href={photo.sourceUrl} target="_blank" rel="noreferrer">{photo.name} · {photo.source}</a>{photo.pinterestUrl && <> · <a href={photo.pinterestUrl} target="_blank" rel="noreferrer">Found on Pinterest</a></>}</p>)}</details>}
         {artCredits.length > 0 && <details className="w-credits"><summary>Artwork credits</summary>{artCredits.map((asset) => <p key={asset.id}><a href={asset.sourceUrl} target="_blank" rel="noreferrer">{asset.name}</a> by {asset.author} · <a href={asset.licenseUrl} target="_blank" rel="noreferrer">{asset.license}</a></p>)}</details>}
       </footer>
     </div>

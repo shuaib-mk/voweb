@@ -54,7 +54,7 @@ import {
   createProject,
   motifSvg,
   photos,
-  pinterestScenePhotos,
+  pinterestPhotos,
   assetUrl,
   storedSectionChoice,
   effectiveSectionVariant,
@@ -1872,7 +1872,7 @@ function Editor({ project: p, update, onClose, notify }) {
                         <label className="field">Section photograph
                           <select value={s.image} onChange={(e) => changeSection(i, "image", e.target.value)}>
                             <option value="">Use cover photo</option>
-                            {pinterestScenePhotos.map((photo) => <option key={photo.id} value={photo.url}>{photo.name} · Pinterest</option>)}
+                            {pinterestPhotos.map((photo) => <option key={photo.id} value={photo.url}>{photo.name} · {photo.source}</option>)}
                             {photos.map((photo) => <option key={photo.id} value={photo.url}>{photo.name} · Unsplash</option>)}
                           </select>
                         </label>
@@ -1973,7 +1973,7 @@ function Editor({ project: p, update, onClose, notify }) {
                     onChange={(e) =>
                       update({
                         ...p,
-                        layout: heroLayouts.slice(0, 16).includes(e.target.value) ? e.target.value : "botanical",
+                        layout: [...heroLayouts.slice(0, 16), "folio", "cinema", "chapel", "ribbon"].includes(e.target.value) ? e.target.value : "botanical",
                         sections: p.sections.map((s) =>
                           s.kind === "hero"
                             ? { ...s, ...storedSectionChoice(sections.find((item) => item.kind === "hero" && item.heroLayout === e.target.value)), id: s.id }

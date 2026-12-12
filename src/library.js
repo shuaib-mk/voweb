@@ -3,6 +3,9 @@ import commonsArt from "./commons-art.json" with { type: "json" };
 import approvedCutouts from "./approved-cutouts.json" with { type: "json" };
 import existingCutouts from "./existing-cutouts.json" with { type: "json" };
 import { additionalLayouts } from "./layout-recipes.js";
+import atelierAssets from "./atelier-assets.json" with { type: "json" };
+import galleryAtelierPhotos from "./atelier-photos.json" with { type: "json" };
+import galleryPinterestPhotos from "./pinterest-photos.json" with { type: "json" };
 import { studioDirections } from "./studio-collection.js";
 export const assetUrl = (path) => path;
 export const photo = (id, w = 1200) =>
@@ -51,7 +54,7 @@ export const pexelsPhotos = [
 }));
 // Full photographs selected from Pinterest for layouts and the photo picker.
 // Keep a link to the specific Pin with each image used on a wedding page.
-export const pinterestScenePhotos = [
+export const pinterestPhotos = [
   ["pinterest-couple", "A quiet wedding portrait", "048b36de929782f4a218687ea3f0edaf", "830210512565349833", "1200x"],
   ["pinterest-lilies", "White lilies on silk", "5f4c1535665a49cb5fcadd28d211e663", "51861833204443204", "736x"],
   ["pinterest-bouquet", "Bridal bouquet in hand", "a3f516a4a66fc845a94907378efa87d1", "717268678202909436", "736x"],
@@ -66,10 +69,7 @@ export const pinterestScenePhotos = [
   source: "Pinterest",
   sourceUrl: `https://www.pinterest.com/pin/${pinId}/`,
   kind: "Photography",
-}));
-// Discovered on Unsplash's Pinterest board; downloaded from the original
-// Unsplash page under its free photo license, not from Pinterest's CDN.
-export const pinterestPhotos = [{
+})).concat([{
   id: "pinterest-unsplash-floral",
   name: "Soft pastel flowers — Planet Volumes",
   url: assetUrl("/photos/pinterest-unsplash-floral.jpg"),
@@ -78,7 +78,7 @@ export const pinterestPhotos = [{
   sourceUrl: "https://unsplash.com/photos/abstract-blurred-flowers-in-soft-pastel-colors-vT4PzlxQsPg",
   pinterestUrl: "https://www.pinterest.com/pin/526147168990916245/",
   kind: "Photography",
-}];
+}]);
 // Individually reviewed for the Atelier collection. The source pages are kept
 // with each bundled image so the editor can show the original photo credit.
 export const atelierPhotos = [
@@ -181,11 +181,21 @@ export const fontNames = [
   "Noto Nastaliq Urdu",
   "Noto Serif Hebrew",
   "Amiri",
+  "Barlow Condensed",
+  "Bebas Neue",
+  "DM Mono",
+  "Eczar",
+  "Fraunces",
+  "IBM Plex Sans",
+  "Lato",
+  "Oswald",
+  "Roboto",
+  "Space Grotesk",
 ];
 export const fonts = fontNames.map((name, i) => ({
   id: `font-${i}`,
   name,
-  kind: i < 53 ? "Serif & sans" : i < 70 ? "Script" : "World languages",
+  kind: i < 53 ? "Serif & sans" : i < 70 ? "Script" : i < 80 ? "World languages" : "Modern & display",
 }));
 export const colorFamilies = [
   ["Olive & ivory", 78, 20],
@@ -392,6 +402,7 @@ styleDefinitions.push(
 const editionNames = ["Original", "Daylight", "Evening", "Keepsake", "Dawn", "Midnight", "Bloom", "Velvet", "Pearl", "Rose", "Golden", "Storybook", "Meadow", "Moonlight", "Summer", "Winter", "Heirloom", "Celebration"];
 export const heroLayouts = ["botanical", "royal", "minimal", "coastal", "editorial", "classic", "arch", "split", "poster", "ornate", "garland", "letter", "column", "panorama", "deco", "gallery-wall", "filmstrip", "vignette", "album", "ribbon", "chapel", "sunset", "polaroid", "modernist", "folio", "cinema"];
 export const heroVariantLayouts = ["botanical", "split", "editorial", "royal", "minimal", "classic", "arch", "coastal", ...heroLayouts.filter((name) => !["botanical", "split", "editorial", "royal", "minimal", "classic", "arch", "coastal"].includes(name))];
+const directlyValidHeroLayouts = new Set([...heroLayouts.slice(0, 16), "folio", "cinema", "chapel", "ribbon"]);
 export const templates = Array.from({ length: editionNames.length }, (_, v) =>
   styleDefinitions.map(
     ([style, name, tagline, couple, img, pal, layout], i) => ({
@@ -484,13 +495,13 @@ export const curatedLayouts = [
   ["countdown", "Save the date"], ["countdown", "Timepiece"], ["countdown", "Date window"],
   ["footer", "Colophon"], ["footer", "Final note"], ["footer", "Closing ribbon"],
 ].map(([kind, name], index) => ({
-  id: `curated-section-${index}`, name: `${kind.replaceAll("-", " ").replace(/\b\w/g, (c) => c.toUpperCase())} · ${name}`,
+  id: `section-curated-${index}`, name: `${kind.replaceAll("-", " ").replace(/\b\w/g, (c) => c.toUpperCase())} · ${name}`,
   kind, layout: name, variant: 80 + index, curated: true,
-  ...([0, 1, 2].includes(index) ? { image: pinterestScenePhotos[[0, 6, 5][index]].url } : {}),
-  ...(index === 3 ? { images: [0, 1, 2, 3].map((i) => pinterestScenePhotos[i].url) } : {}),
-  ...(index === 4 ? { images: pinterestScenePhotos.map((photo) => photo.url) } : {}),
-  ...(index === 5 ? { images: [pinterestScenePhotos[5].url, pinterestScenePhotos[6].url] } : {}),
-  ...([12, 13].includes(index) ? { image: pinterestScenePhotos[index === 12 ? 4 : 3].url } : {}),
+  ...([0, 1, 2].includes(index) ? { image: pinterestPhotos[[0, 6, 5][index]].url } : {}),
+  ...(index === 3 ? { images: [0, 1, 2, 3].map((i) => pinterestPhotos[i].url) } : {}),
+  ...(index === 4 ? { images: pinterestPhotos.map((photo) => photo.url) } : {}),
+  ...(index === 5 ? { images: [pinterestPhotos[5].url, pinterestPhotos[6].url] } : {}),
+  ...([12, 13].includes(index) ? { image: pinterestPhotos[index === 12 ? 4 : 3].url } : {}),
 }));
 export const sections = sectionTypes.flatMap((kind) =>
   (kind === "hero" ? heroVariantLayouts.map((name) => name.replaceAll("-", " ")) : layoutNames).map((layout, variant) => ({
@@ -509,30 +520,36 @@ export function storedSectionChoice(item) {
     kind,
     variant: variant <= 7 ? variant : 0,
     ...(variant > 7 ? { layoutId: id } : {}),
-    ...(kind === "hero" ? { heroLayout: heroVariantLayouts[variant] && variant < 8 ? heroVariantLayouts[variant] : "botanical" } : {}),
+    ...(kind === "hero" ? { heroLayout: directlyValidHeroLayouts.has(heroVariantLayouts[variant]) ? heroVariantLayouts[variant] : "botanical" } : {}),
     ...(item.image ? { image: item.image } : {}),
     ...(item.images ? { images: item.images } : {}),
   };
 }
 export function effectiveSectionVariant(section) {
-  const choice = section.layoutId && sections.find((x) => x.id === section.layoutId && x.kind === section.kind);
+  const layoutId = section.layoutId?.replace(/^(?:curated|curated-section)-(\d+)$/, "section-curated-$1");
+  const choice = layoutId && sections.find((x) => x.id === layoutId && x.kind === section.kind);
   return choice ? choice.variant : section.variant;
 }
 export function normalizeLayoutProject(project) {
   const savedHero = project.layout;
   return {
     ...project,
-    layout: heroLayouts.slice(0, 16).includes(project.layout) ? project.layout : "botanical",
+    layout: directlyValidHeroLayouts.has(project.layout) ? project.layout : "botanical",
     sections: (project.sections || []).map((section) => {
       const next = { ...section };
-      if (next.kind === "hero" && !next.layoutId && !next.heroLayout && heroVariantLayouts.indexOf(savedHero) >= 16) {
+      if (/^(?:curated|curated-section)-\d+$/.test(next.layoutId || "")) {
+        next.layoutId = next.layoutId.replace(/^(?:curated-section|curated)-(\d+)$/, "section-curated-$1");
+      }
+      if (next.kind === "hero" && !next.layoutId && !next.heroLayout && !directlyValidHeroLayouts.has(savedHero) && heroVariantLayouts.indexOf(savedHero) >= 16) {
         next.layoutId = `hero-${heroVariantLayouts.indexOf(savedHero)}`;
       }
       if (next.variant > 7) {
-        next.layoutId ||= `${next.kind}-${next.variant}`;
+        next.layoutId ||= next.variant >= 80
+          ? sections.find((item) => item.kind === next.kind && item.variant === next.variant)?.id
+          : `${next.kind}-${next.variant}`;
         next.variant = 0;
       }
-      if (next.kind === "hero" && next.heroLayout && !heroLayouts.slice(0, 16).includes(next.heroLayout)) {
+      if (next.kind === "hero" && next.heroLayout && !directlyValidHeroLayouts.has(next.heroLayout)) {
         next.layoutId ||= `hero-${heroVariantLayouts.indexOf(next.heroLayout)}`;
         next.heroLayout = "botanical";
       }
@@ -617,7 +634,7 @@ const originalAssets = colorFamilies
       sourceUrl: null,
     })),
   )
-  .concat(photos, pexelsPhotos, pinterestPhotos, pinterestScenePhotos, atelierPhotos);
+  .concat(photos, pexelsPhotos, pinterestPhotos, atelierPhotos);
 export const assets = [
   ...commonsArt
     .filter((a) => approvedCutouts.includes(a.id) || existingCutouts.includes(a.id))
@@ -634,6 +651,9 @@ export const assets = [
   ...studioAssets
     .filter((a) => a.kind !== "Vintage botanicals")
     .map((a) => ({ ...a, url: assetUrl(a.url) })),
+  ...atelierAssets,
+  ...galleryAtelierPhotos,
+  ...galleryPinterestPhotos,
   ...originalAssets,
 ];
 // Existing websites may reference an archive image removed from the picker.
@@ -987,8 +1007,8 @@ export function createProject(template) {
     gallery: template.gallery ? structuredClone(template.gallery) : [photos[1].url, photos[2].url, photos[8].url],
     palette: template.palette.colors,
     font: template.font,
-    layout: heroLayouts.slice(0, 16).includes(template.layout) ? template.layout : "botanical",
-    sections: structuredClone(template.sections).map((section) => section.kind === "hero" && !heroLayouts.slice(0, 16).includes(template.layout)
+    layout: directlyValidHeroLayouts.has(template.layout) ? template.layout : "botanical",
+    sections: structuredClone(template.sections).map((section) => section.kind === "hero" && !directlyValidHeroLayouts.has(template.layout)
       ? { ...section, layoutId: `hero-${heroVariantLayouts.indexOf(template.layout)}` }
       : section),
     updatedAt: Date.now(),
