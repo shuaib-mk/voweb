@@ -220,7 +220,7 @@ test(
       await page.locator(".picker-card").first().click();
       await page.getByRole("button", { name: `Explore ${fonts.length}` }).click();
       await page.getByLabel("Search resources").fill("Playfair");
-      await page.locator(".picker-card").click();
+      await page.locator(".picker-card").filter({ has: page.getByText("Playfair Display", { exact: true }) }).click();
       await page.getByRole("button", { name: `Explore ${fonts.length}` }).click();
       await page.getByLabel("Search resources").fill("MonteCarlo");
       await page.locator(".picker-card").click();

@@ -1,0 +1,8 @@
+/* @fontsource/gochi-hand · OFL-1.1 */
+@font-face {
+  font-family: 'Gochi Hand';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/gochi-hand.woff2') format('woff2');
+}

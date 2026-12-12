@@ -1,0 +1,8 @@
+/* Norican: SIL Open Font License 1.1; /fonts/licenses/extra-norican.txt */
+@font-face {
+  font-family: 'Norican';
+  src: url('/fonts/extra/norican.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}

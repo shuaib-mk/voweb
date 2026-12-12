@@ -1,0 +1,8 @@
+/* Niconne: SIL Open Font License 1.1; /fonts/licenses/extra-niconne.txt */
+@font-face {
+  font-family: 'Niconne';
+  src: url('/fonts/extra/niconne.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}

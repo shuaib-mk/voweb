@@ -1,3 +1,6 @@
+import { herbarium } from "./herbarium.js";
+import extraPhotos from "./extra-photos.json" with { type: "json" };
+import gardenFonts from "./garden-fonts.json" with { type: "json" };
 import directions from "./directions.json" with { type: "json" };
 import { pairings } from "./typography.js";
 import studioAssets from "./studio-assets.json" with { type: "json" };
@@ -195,12 +198,20 @@ const originalFonts = [
   "Roboto",
   "Space Grotesk",
 ];
-export const fontNames = [...originalFonts, ...pairings.map(({ name }) => name)];
+export const fontNames = [...originalFonts, ...pairings.map(({ name }) => name), ...gardenFonts.map(([name]) => name)];
 export const fonts = originalFonts.map((name, i) => ({
   id: `font-${i}`,
   name,
   kind: i < 53 ? "Serif & sans" : i < 70 ? "Script" : i < 80 ? "World languages" : "Modern & display",
-})).concat(pairings);
+})).concat(pairings, gardenFonts.map(([name, kind, slug]) => ({
+  id: `garden-font-${slug}`,
+  name,
+  kind,
+  source: "Google Fonts",
+  sourceUrl: `https://github.com/google/fonts/tree/main/ofl/${slug}`,
+  license: "SIL Open Font License 1.1",
+  licenseUrl: `/fonts/licenses/extra-${slug}.txt`,
+})));
 export const colorFamilies = [
   ["Olive & ivory", 78, 20],
   ["Sage garden", 105, 18],
@@ -678,6 +689,8 @@ export const assets = [
   ...atelierAssets,
   ...galleryAtelierPhotos,
   ...galleryPinterestPhotos,
+  ...extraPhotos,
+  ...herbarium,
   ...originalAssets,
 ];
 // Existing websites may reference an archive image removed from the picker.
