@@ -1,7 +1,7 @@
 import { byHeading, slug as fontSlug } from "./typography.js";
 import React, { useState, useEffect } from "react";
 import detailCSS from "./details.css?raw";
-import { finishByTemplate, assetById, motifSvg, pinterestPhotos, heroVariantLayouts, effectiveSectionVariant } from "./library";
+import { finishByTemplate, assetById, motifSvg, creditedPhotos, heroVariantLayouts, effectiveSectionVariant } from "./library";
 import layoutCSS from "./layouts.css?raw";
 import curatedCSS from "./curated-layouts.css?raw";
 import weddingMotionCSS from "./wedding-motion.css?raw";
@@ -216,7 +216,7 @@ export function Wedding({ project: p, slug, preview = false, miniature = false }
     .map((id) => assetById.get(id))
     .filter((asset) => asset?.license?.startsWith("CC BY"));
   const usedPhotos = new Set([p.image, ...(p.gallery || []), ...p.sections.flatMap((s) => [s.image, ...(s.images || [])])]);
-  const pinterestCredits = pinterestPhotos.filter(photo => usedPhotos.has(photo.url));
+  const pinterestCredits = creditedPhotos.filter(photo => usedPhotos.has(photo.url));
   for (const url of usedPhotos) {
     if (typeof url !== "string" || !url.startsWith("/photos/pinterest-venue-")) continue;
     const venue = assetById.get(url.slice("/photos/".length, -4));
