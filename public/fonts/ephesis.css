@@ -1,8 +1,1 @@
-/* Ephesis: SIL Open Font License 1.1; /fonts/licenses/extra-ephesis.txt */
-@font-face {
-  font-family: 'Ephesis';
-  src: url('/fonts/extra/ephesis.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
+@font-face { font-family: 'Ephesis'; font-weight: 400; font-display: swap; src: url('/fonts/ephesis.woff2') format('woff2'); }

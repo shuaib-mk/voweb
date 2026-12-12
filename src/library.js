@@ -1,3 +1,7 @@
+import { herbarium } from "./herbarium.js";
+import extraPhotos from "./extra-photos.json" with { type: "json" };
+import gardenFonts from "./garden-fonts.json" with { type: "json" };
+import { pairings } from "./typography.js";
 import studioAssets from "./studio-assets.json" with { type: "json" };
 import commonsArt from "./commons-art.json" with { type: "json" };
 import approvedCutouts from "./approved-cutouts.json" with { type: "json" };
@@ -6,8 +10,8 @@ import { additionalLayouts } from "./layout-recipes.js";
 import atelierAssets from "./atelier-assets.json" with { type: "json" };
 import galleryAtelierPhotos from "./atelier-photos.json" with { type: "json" };
 import galleryPinterestPhotos from "./pinterest-photos.json" with { type: "json" };
-import extraPhotos from "./extra-photos.json" with { type: "json" };
 import { studioDirections } from "./studio-collection.js";
+import { newDesigns, newDesignPalettes } from "./next-designs.js";
 export const assetUrl = (path) => path;
 export const photo = (id, w = 1200) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`;
@@ -101,30 +105,7 @@ export const atelierPhotos = [
   url: assetUrl(`/photos/curated-${id.replace("unsplash-", "")}.jpg`),
   kind: "Photography",
 }));
-export const addedFontStyles = [
-  ["Cormorant Infant", "Serif & sans", "cormorantinfant"],
-  ["Playfair Display SC", "Serif & sans", "playfairdisplaysc"],
-  ["Rosarivo", "Serif & sans", "rosarivo"],
-  ["Unna", "Serif & sans", "unna"],
-  ["Arapey", "Serif & sans", "arapey"],
-  ["Poiret One", "Modern & display", "poiretone"],
-  ["Tenor Sans", "Modern & display", "tenorsans"],
-  ["Italianno", "Script", "italianno"],
-  ["Qwigley", "Script", "qwigley"],
-  ["Meow Script", "Script", "meowscript"],
-  ["Lovers Quarrel", "Script", "loversquarrel"],
-  ["Gwendolyn", "Script", "gwendolyn"],
-  ["Petemoss", "Script", "petemoss"],
-  ["Ephesis", "Script", "ephesis"],
-  ["Luxurious Script", "Script", "luxuriousscript"],
-  ["Waterfall", "Script", "waterfall"],
-  ["Niconne", "Script", "niconne"],
-  ["Meddon", "Script", "meddon"],
-  ["Norican", "Script", "norican"],
-  ["Ballet", "Modern & display", "ballet"],
-];
-const addedFontByName = new Map(addedFontStyles.map(([name, kind, slug]) => [name, { kind, slug }]));
-export const fontNames = [
+const originalFonts = [
   "Cormorant Garamond",
   "Playfair Display",
   "Lora",
@@ -215,19 +196,21 @@ export const fontNames = [
   "Oswald",
   "Roboto",
   "Space Grotesk",
-  ...addedFontStyles.map(([name]) => name),
 ];
-export const fonts = fontNames.map((name, i) => ({
+export const fontNames = [...originalFonts, ...pairings.map(({ name }) => name), ...gardenFonts.map(([name]) => name)];
+export const fonts = originalFonts.map((name, i) => ({
   id: `font-${i}`,
   name,
-  kind: addedFontByName.get(name)?.kind ?? (i < 53 ? "Serif & sans" : i < 70 ? "Script" : i < 80 ? "World languages" : "Modern & display"),
-  ...(addedFontByName.has(name) ? {
-    source: "Google Fonts",
-    sourceUrl: `https://github.com/google/fonts/tree/main/ofl/${addedFontByName.get(name).slug}`,
-    license: "SIL Open Font License 1.1",
-    licenseUrl: `/fonts/licenses/extra-${addedFontByName.get(name).slug}.txt`,
-  } : {}),
-}));
+  kind: i < 53 ? "Serif & sans" : i < 70 ? "Script" : i < 80 ? "World languages" : "Modern & display",
+})).concat(pairings, gardenFonts.map(([name, kind, slug]) => ({
+  id: `garden-font-${slug}`,
+  name,
+  kind,
+  source: "Google Fonts",
+  sourceUrl: `https://github.com/google/fonts/tree/main/ofl/${slug}`,
+  license: "SIL Open Font License 1.1",
+  licenseUrl: `/fonts/licenses/extra-${slug}.txt`,
+})));
 export const colorFamilies = [
   ["Olive & ivory", 78, 20],
   ["Sage garden", 105, 18],
@@ -431,9 +414,9 @@ styleDefinitions.push(
   ["Retro", "Cherry on Top", "A love that feels like sunshine.", "Daisy & Max", 2, 170, "poster"],
 );
 const editionNames = ["Original", "Daylight", "Evening", "Keepsake", "Dawn", "Midnight", "Bloom", "Velvet", "Pearl", "Rose", "Golden", "Storybook", "Meadow", "Moonlight", "Summer", "Winter", "Heirloom", "Celebration"];
-export const heroLayouts = ["botanical", "royal", "minimal", "coastal", "editorial", "classic", "arch", "split", "poster", "ornate", "garland", "letter", "column", "panorama", "deco", "gallery-wall", "filmstrip", "vignette", "album", "ribbon", "chapel", "sunset", "polaroid", "modernist", "folio", "cinema"];
+export const heroLayouts = ["botanical", "royal", "minimal", "coastal", "editorial", "classic", "arch", "split", "poster", "ornate", "garland", "letter", "column", "panorama", "deco", "gallery-wall", "filmstrip", "vignette", "album", "ribbon", "chapel", "sunset", "polaroid", "modernist", "folio", "cinema", "coverline", "diptych-cover", "terrace", "silver-screen", "notebook", "archive"];
 export const heroVariantLayouts = ["botanical", "split", "editorial", "royal", "minimal", "classic", "arch", "coastal", ...heroLayouts.filter((name) => !["botanical", "split", "editorial", "royal", "minimal", "classic", "arch", "coastal"].includes(name))];
-const directlyValidHeroLayouts = new Set([...heroLayouts.slice(0, 16), "folio", "cinema", "chapel", "ribbon"]);
+const directlyValidHeroLayouts = new Set([...heroLayouts.slice(0, 16), "folio", "cinema", "chapel", "ribbon", "coverline", "diptych-cover", "terrace", "silver-screen", "notebook", "archive"]);
 export const templates = Array.from({ length: editionNames.length }, (_, v) =>
   styleDefinitions.map(
     ([style, name, tagline, couple, img, pal, layout], i) => ({
@@ -444,7 +427,7 @@ export const templates = Array.from({ length: editionNames.length }, (_, v) =>
       couple,
       image: photos[(img + v) % photos.length].url,
       palette: palettes[(pal + v * 2) % palettes.length],
-      font: fontNames[([0, 10, 6, 8, 4, 3, 1, 2, 12, 13, 5, 11, 7, 9, 22, 34][i % 16] + v * 2) % fontNames.length],
+      font: fontNames[([0, 10, 6, 8, 4, 3, 1, 2, 12, 13, 5, 11, 7, 9, 22, 34][i % 16] + v * 2) % originalFonts.length],
       layout: v === 0 ? layout : heroLayouts[(i + v * 3) % heroLayouts.length],
       variant: v,
       decorations: [{id:`template-decor-${i}-${v}`,assetId:`studio-${[0,18,24,28,50,51,52,62,64,67,68,69][(i+v)%12]}-${v%12}`,scope:"hero",position:v%2?"bottom-left":"top-right",size:25+(v%4)*6,opacity:.82,rotation:0,flip:false}],
@@ -686,6 +669,7 @@ export const assets = [
   ...galleryAtelierPhotos,
   ...galleryPinterestPhotos,
   ...extraPhotos,
+  ...herbarium,
   ...originalAssets,
 ];
 // Existing websites may reference an archive image removed from the picker.
@@ -992,11 +976,38 @@ templates.splice(atelierDesigns.length, 0, ...studioDirections.flatMap((directio
     };
   });
 }));
+const editorialSectionOrder = {
+  "coverline": ["hero", "story", "gallery", "schedule", "venue", "countdown", "rsvp", "faq"],
+  "diptych-cover": ["hero", "gallery", "story", "schedule", "venue", "countdown", "rsvp", "faq"],
+  "terrace": ["hero", "story", "venue", "schedule", "gallery", "countdown", "rsvp", "faq"],
+  "silver-screen": ["hero", "countdown", "story", "schedule", "gallery", "venue", "rsvp", "faq"],
+  "notebook": ["hero", "story", "gallery", "venue", "schedule", "countdown", "rsvp", "faq"],
+  "archive": ["hero", "gallery", "story", "schedule", "venue", "countdown", "rsvp", "faq"],
+};
+templates.unshift(...newDesigns.map(([name, style, layout, couple, tagline, imageId, galleryIds, paletteId, font, location, story], i) => {
+  const id = `editorial-design-${i}`;
+  const resolvePhoto = (photoId) => {
+    const asset = assetById.get(photoId);
+    if (!asset?.url) throw new Error(`Missing photograph ${photoId} in ${name}`);
+    return asset.url;
+  };
+  return {
+    id, name, style, layout, couple, tagline, location, story,
+    image: resolvePhoto(imageId),
+    gallery: galleryIds.map(resolvePhoto),
+    palette: { id: `${id}-palette`, name, colors: newDesignPalettes[paletteId] },
+    font, variant: 0, decorations: [],
+    sections: editorialSectionOrder[layout].map((kind, k) => ({
+      id: `${id}-${kind}`, kind, variant: [0, 1, 6, 3, 2, 5, 0, 4][k],
+    })),
+    tags: [style, "Editorial collection", layout],
+  };
+}));
 export const catalog = {
   Templates: templates,
   Sections: sections,
   "Color palettes": palettes,
-  Typography: fonts,
+  Typography: [...pairings, ...fonts.filter((font) => !font.body)],
   "Photos & assets": assets,
 };
 export const libraryCount = Object.values(catalog).reduce(
