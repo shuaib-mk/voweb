@@ -42,6 +42,9 @@ import {
 import {
   templates,
   sections,
+  layoutNames,
+  heroLayouts,
+  heroVariantLayouts,
   palettes,
   fonts,
   assets,
@@ -51,9 +54,14 @@ import {
   createProject,
   motifSvg,
   photos,
+  pinterestPhotos,
   assetUrl,
+  storedSectionChoice,
+  effectiveSectionVariant,
+  normalizeLayoutProject,
 } from "./library";
 import { Wedding, useFont, safeUrl, dateLabel } from "./Wedding";
+import { additionalLayouts, compositions, treatments } from "./layout-recipes.js";
 import "./styles.css";
 import {
   AssetVisual,
@@ -184,8 +192,12 @@ function TemplateThumb({ item, large = false }) {
   );
 }
 function SectionThumb({ item }) {
+  const recipe = item.variant >= 20 && item.kind !== "hero"
+    ? additionalLayouts[item.variant - 20]
+    : null;
+  const sampleImages = item.images || (item.image ? [item.image] : photos.slice(0, 3).map((photo) => photo.url));
   return (
-    <div className={`section-thumb s-${item.variant}`}>
+    <div className={`section-thumb s-${item.variant} ${item.heroLayout ? "hero-" + item.heroLayout : ""} ${recipe ? "recipe-" + compositions.indexOf(recipe.composition) + " tone-" + treatments.indexOf(recipe.treatment) : ""}`}>
       <span className="eyebrow">{item.layout}</span>
       <h3>
         {item.kind === "hero"
@@ -196,8 +208,8 @@ function SectionThumb({ item }) {
       </h3>
       {["gallery", "venue", "story", "hero"].includes(item.kind) ? (
         <div className="section-images">
-          {[0, 1, 2].slice(0, item.variant % 2 ? 1 : 3).map((i) => (
-            <img key={i} src={photos[i].url} alt="" />
+          {sampleImages.slice(0, item.variant % 2 ? 1 : 3).map((url, i) => (
+            <img key={i} src={url} alt="" />
           ))}
         </div>
       ) : item.kind === "countdown" ? (
@@ -223,7 +235,7 @@ function App() {
     [sort, setSort] = useState("Featured"),
     [limit, setLimit] = useState(12),
     [favorites, setFavorites] = useState(() => read("voweb-favorites", read("everafter-favorites", []))),
-    [projects, setProjects] = useState(() => read("voweb-projects", read("everafter-projects", [])).map(normalizeProjectPhotos)),
+    [projects, setProjects] = useState(() => read("voweb-projects", read("everafter-projects", [])).map((p) => normalizeLayoutProject(normalizeProjectPhotos(p)))),
     [editing, setEditing] = useState(null),
     [modal, setModal] = useState(null),
     [toast, setToast] = useState(""),
@@ -279,7 +291,8 @@ function App() {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const p = JSON.parse(await file.text());
+      let p = JSON.parse(await file.text());
+      p = normalizeLayoutProject(p);
       if (!validProject(p) || !templates.some((t) => t.id === p.templateId))
         throw Error("Please choose a Voweb project backup.");
       const restored = normalizeProjectPhotos({
@@ -318,24 +331,7 @@ function App() {
     }
     p = structuredClone(p);
     if (type === "Sections")
-      p.sections.push({
-        ...item,
-        ...(item.kind === "hero"
-          ? {
-              heroLayout: [
-                "botanical",
-                "split",
-                "editorial",
-                "royal",
-                "minimal",
-                "classic",
-                "arch",
-                "coastal",
-              ][item.variant],
-            }
-          : {}),
-        id: crypto.randomUUID(),
-      });
+      p.sections.push({ ...storedSectionChoice(item), id: crypto.randomUUID() });
     if (type === "Color palettes") p.palette = item.colors;
     if (type === "Typography") p.font = item.name;
     if (type === "Photos & assets") {
@@ -645,7 +641,7 @@ function App() {
               </span>
               <span>
                 <Layers size={15} />
-                <b>160</b> flexible sections
+                <b>{sections.length}</b> flexible sections
               </span>
               <span>
                 <Palette size={15} />
@@ -1209,8 +1205,8 @@ function App() {
               <p>
                 Our {libraryCount.toLocaleString()} library items include{" "}
                 {templates.length}
-                template configurations across 32 wedding styles and 20 hero layouts,
-                160 sections across 20 content types and eight layouts, 240 palettes,
+                template configurations across 32 wedding styles and {heroLayouts.length} hero layouts,
+                {sections.length} sections across 20 content types and {layoutNames.length} section layouts, 240 palettes,
                 80 Google Fonts, and {assets.length} photos and artworks including{" "}
                 {studioCount} studio and sourced decorative pieces.
               </p>
@@ -1220,14 +1216,14 @@ function App() {
                 New collections can be added without rebuilding the editor.
               </p>
               <p>
-                Photography is served by Unsplash and Pexels. Each photo in the
+                Photography is served by Unsplash, Pexels, and Pinterest. Each photo in the
                 library includes a source link. Fonts are served by Google
                 Fonts. Original Voweb artwork is free to use in your wedding
                 website.
               </p>
               <p>
-                Pinterest is an inspiration source; no Pinterest imagery is
-                redistributed in this collection.
+                Pinterest photographs can be selected as cover images and link
+                back to their original image source.
               </p>
             </div>
           )}
@@ -1382,7 +1378,9 @@ function ResourcePreview({ resource: { item, type }, onUse }) {
             ? "Beautiful typography, freely available through Google Fonts."
             : type === "Color palettes"
               ? "A harmonious set of colors for your text, accents, and background."
-              : `Source: ${item.source}. Free to use in your wedding website.`}
+              : item.source === "Pinterest"
+                ? "Pinterest photograph. Its Pin is linked in the site's image credits."
+                : `Source: ${item.source}. Free to use in your wedding website.`}
       </p>
       {item.author && (
         <p className="asset-credit">
@@ -1441,24 +1439,9 @@ function Editor({ project: p, update, onClose, notify }) {
       "sections",
       p.sections.map((s, n) =>
         n === i
-          ? {
-              ...s,
-              [key]: value,
-              ...(key === "variant" && s.kind === "hero"
-                ? {
-                    heroLayout: [
-                      "botanical",
-                      "split",
-                      "editorial",
-                      "royal",
-                      "minimal",
-                      "classic",
-                      "arch",
-                      "coastal",
-                    ][value],
-                  }
-                : {}),
-            }
+          ? key === "variant"
+            ? { ...s, image: undefined, images: undefined, ...storedSectionChoice(sections.find((item) => item.kind === s.kind && item.variant === value)), id: s.id, layoutId: value > 7 ? sections.find((item) => item.kind === s.kind && item.variant === value).id : undefined }
+            : { ...s, [key]: value }
           : s,
       ),
     );
@@ -1471,24 +1454,7 @@ function Editor({ project: p, update, onClose, notify }) {
     if (picker === "Sections")
       change("sections", [
         ...p.sections,
-        {
-          ...item,
-          ...(item.kind === "hero"
-            ? {
-                heroLayout: [
-                  "botanical",
-                  "split",
-                  "editorial",
-                  "royal",
-                  "minimal",
-                  "classic",
-                  "arch",
-                  "coastal",
-                ][item.variant],
-              }
-            : {}),
-          id: crypto.randomUUID(),
-        },
+        { ...storedSectionChoice(item), id: crypto.randomUUID() },
       ]);
     if (picker === "Color palettes") change("palette", item.colors);
     if (picker === "Typography") change("font", item.name);
@@ -1885,27 +1851,32 @@ function Editor({ project: p, update, onClose, notify }) {
                       <label className="field">
                         Layout
                         <select
-                          value={s.variant}
+                          value={effectiveSectionVariant(s)}
                           onChange={(e) =>
                             changeSection(i, "variant", Number(e.target.value))
                           }
                         >
-                          {[
-                            "Centered",
-                            "Split",
-                            "Editorial",
-                            "Framed",
-                            "Minimal",
-                            "Cards",
-                            "Soft arch",
-                            "Full bleed",
-                          ].map((x, i) => (
-                            <option value={i} key={x}>
-                              {x}
+                          {sections.filter((item) => item.kind === s.kind).map((item) => (
+                            <option value={item.variant} key={item.id}>
+                              {item.layout}
                             </option>
                           ))}
                         </select>
                       </label>
+                      {s.kind === "gallery" && [83, 84, 85].includes(effectiveSectionVariant(s)) && (
+                        <label className="field">Gallery image URLs (one per line)
+                          <textarea value={(s.images || []).join("\n")} onChange={(e) => changeSection(i, "images", e.target.value.split("\n").filter(Boolean).slice(0, 12))} placeholder="Paste photo URLs or leave blank to use your gallery" />
+                        </label>
+                      )}
+                      {([80, 81, 82, 92, 93].includes(effectiveSectionVariant(s))) && (
+                        <label className="field">Section photograph
+                          <select value={s.image} onChange={(e) => changeSection(i, "image", e.target.value)}>
+                            <option value="">Use cover photo</option>
+                            {pinterestPhotos.map((photo) => <option key={photo.id} value={photo.url}>{photo.name} · {photo.source}</option>)}
+                            {photos.map((photo) => <option key={photo.id} value={photo.url}>{photo.name} · Unsplash</option>)}
+                          </select>
+                        </label>
+                      )}
                     </div>
                   </details>
                 ))}
@@ -1917,7 +1888,7 @@ function Editor({ project: p, update, onClose, notify }) {
                   }}
                 >
                   <Plus size={16} /> Add a section{" "}
-                  <span className="button-count">160</span>
+                  <span className="button-count">{sections.length}</span>
                 </button>
               </>
             ) : tab === "Decor" ? (
@@ -1998,32 +1969,21 @@ function Editor({ project: p, update, onClose, notify }) {
                 <label className="field">
                   Hero layout
                   <select
-                    value={p.layout}
+                    value={p.sections.find((s) => s.kind === "hero")?.layoutId ? heroVariantLayouts[effectiveSectionVariant(p.sections.find((s) => s.kind === "hero"))] : p.layout}
                     onChange={(e) =>
                       update({
                         ...p,
-                        layout: e.target.value,
+                        layout: [...heroLayouts.slice(0, 16), "folio", "cinema", "chapel", "ribbon"].includes(e.target.value) ? e.target.value : "botanical",
                         sections: p.sections.map((s) =>
                           s.kind === "hero"
-                            ? { ...s, heroLayout: e.target.value }
+                            ? { ...s, ...storedSectionChoice(sections.find((item) => item.kind === "hero" && item.heroLayout === e.target.value)), id: s.id }
                             : s,
                         ),
                         updatedAt: Date.now(),
                       })
                     }
                   >
-                    {[
-                      "botanical",
-                      "royal",
-                      "minimal",
-                      "coastal",
-                      "editorial",
-                      "classic",
-                      "arch",
-                      "split",
-                      "poster", "ornate", "garland", "letter", "column", "panorama", "deco", "gallery-wall",
-                      "folio", "cinema", "chapel", "ribbon",
-                    ].map((l) => (
+                    {heroLayouts.map((l) => (
                       <option key={l}>{l}</option>
                     ))}
                   </select>
