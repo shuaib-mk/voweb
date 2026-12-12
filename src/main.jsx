@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  PanelLeft,
   ArrowUpRight,
   ArrowRight,
   ArrowLeft,
@@ -60,13 +61,14 @@ import {
   effectiveSectionVariant,
   normalizeLayoutProject,
 } from "./library";
-import { Wedding, useFont, safeUrl, dateLabel } from "./Wedding";
-import { additionalLayouts, compositions, treatments } from "./layout-recipes.js";
+import { Wedding, WeddingStyles, useFont, safeUrl, dateLabel } from "./Wedding";
+
 import "./styles.css";
 import "./motion.css";
 import { useMotionReveals } from "./motion.js";
 import "./studio.css";
 import "./stationery.css";
+import "./workroom.css";
 import { Chapter, Cover, FontPreview } from "./Studio.jsx";
 import { byHeading, moods } from "./typography.js";
 import {
@@ -122,118 +124,56 @@ function Art({ index = 1, color = "#7a8466", className = "" }) {
     />
   );
 }
-function TemplateThumb({ item, large = false }) {
-  useFont(item.font);
-  const style = {
-    "--card-ink": item.palette.colors[0],
-    "--card-bg": item.palette.colors[3],
-    fontFamily: `"${item.font}",Georgia,serif`,
-  };
+// Render the selected design at page scale. Resize only the miniature, so
+// long headings and taller RSVP forms still fit in the gallery card.
+function Miniature({ project, section = false }) {
+  useFont(project.font);
+  const frame = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const box = frame.current;
+    const page = box.firstElementChild;
+    const fit = () => {
+      const scale = Math.min(box.clientWidth / page.offsetWidth, box.clientHeight / page.offsetHeight);
+      page.style.transform = `translate(-50%, -50%) scale(${scale})`;
+    };
+    const observer = new ResizeObserver(fit);
+    observer.observe(box);
+    observer.observe(page);
+    fit();
+    return () => observer.disconnect();
+  }, []);
   return (
-    <div
-      className={`template-thumb thumb-${item.layout} ${large ? "large" : ""}`}
-      style={style}
-    >
-      <div className="thumb-nav">
-        <span>
-          {item.couple
-            .split(" ")
-            .filter((x) => x !== "&")
-            .map((x) => x[0])
-            .join(" & ")}
-        </span>
-        <span>OUR STORY　 THE DAY　 RSVP</span>
-      </div>
-      {["botanical", "royal", "minimal", "classic", "arch", "chapel"].includes(
-        item.layout,
-      ) ? (
-        <>
-          <Art
-            index={item.layout === "royal" ? 15 : 1}
-            className="thumb-art"
-            color={item.palette.colors[0]}
-          />
-          <div className="thumb-content">
-            <span className="thumb-kicker">WE’RE GETTING MARRIED</span>
-            <h3>
-              {item.couple.split(" & ")[0]} <i>&</i>{" "}
-              {item.couple.split(" & ")[1]}
-            </h3>
-            <p>{item.tagline}</p>
-            {item.layout !== "minimal" && (
-              <img src={item.image} alt="" loading="lazy" />
-            )}
-            <span className="thumb-date">
-              JUNE 21, 2027 ·{" "}
-              {item.style === "Indian" ? "UDAIPUR, INDIA" : "TOGETHER, ALWAYS"}
-            </span>
-          </div>
-          <Art
-            index={item.layout === "royal" ? 15 : 1}
-            className="thumb-art right"
-            color={item.palette.colors[0]}
-          />
-        </>
-      ) : (
-        <>
-          <img className="thumb-photo" src={item.image} alt="" loading="lazy" />
-          {["diptych-cover", "archive"].includes(item.layout) && item.gallery?.[0] && (
-            <img className="thumb-photo thumb-photo-secondary" src={item.gallery[0]} alt="" loading="lazy" />
-          )}
-          <div className="thumb-content">
-            <span className="thumb-kicker">THE BEGINNING OF FOREVER</span>
-            <h3>{item.couple}</h3>
-            <p>{item.tagline}</p>
-            <span className="thumb-date">21 . 06 . 2027</span>
-          </div>
-        </>
-      )}
-      {item.decorations?.map((d) => (
-        <img
-          key={d.id}
-          className="thumb-decoration"
-          src={assetById.get(d.assetId)?.url}
-          alt=""
-        />
-      ))}
-      <div className="thumb-bottom">A love like no other.</div>
+    <div className={section ? "section-proof" : "cover-proof"} ref={frame}
+      inert aria-hidden="true" style={{ background: project.palette[3] }}>
+      <Wedding project={project} preview miniature />
     </div>
   );
 }
-function SectionThumb({ item }) {
-  const recipe = item.variant >= 20 && item.kind !== "hero"
-    ? additionalLayouts[item.variant - 20]
-    : null;
-  const sampleImages = item.images || (item.image ? [item.image] : photos.slice(0, 3).map((photo) => photo.url));
-  return (
-    <div className={`section-thumb s-${item.variant} ${item.heroLayout ? "hero-" + item.heroLayout : ""} ${recipe ? "recipe-" + compositions.indexOf(recipe.composition) + " tone-" + treatments.indexOf(recipe.treatment) : ""}`}>
-      <span className="eyebrow">{item.layout}</span>
-      <h3>
-        {item.kind === "hero"
-          ? "The beginning of forever"
-          : item.kind === "rsvp"
-            ? "Will you join us?"
-            : item.kind.replaceAll("-", " ")}
-      </h3>
-      {["gallery", "venue", "story", "hero"].includes(item.kind) ? (
-        <div className="section-images">
-          {sampleImages.slice(0, item.variant % 2 ? 1 : 3).map((url, i) => (
-            <img key={i} src={url} alt="" />
-          ))}
-        </div>
-      ) : item.kind === "countdown" ? (
-        <div className="demo-count">
-          124 <span>days to forever</span>
-        </div>
-      ) : (
-        <>
-          <div className="s-line" />
-          <div className="s-line short" />
-          <div className="s-button" />
-        </>
-      )}
-    </div>
-  );
+
+function TemplateThumb({ item, project }) {
+  const cover = useMemo(() => {
+    const p = project || createProject(item);
+    return { ...p, sections: p.sections.filter(s => s.kind === "hero").slice(0, 1) };
+  }, [item, project]);
+  return <Miniature project={cover} />;
+}
+
+const sectionSamples = new Map();
+for (const t of templates) {
+  for (const s of t.sections) {
+    const id = s.kind === "hero" ? "hero-" + heroVariantLayouts.indexOf(t.layout)
+      : s.layoutId || s.kind + "-" + s.variant;
+    if (!sectionSamples.has(id)) sectionSamples.set(id, t);
+  }
+}
+
+function SectionThumb({ item, project }) {
+  const sample = useMemo(() => {
+    const template = sectionSamples.get(item.id) || templates[0];
+    const p = project || createProject(template);
+    return { ...p, sections: [storedSectionChoice(item)] };
+  }, [item, project]);
+  return <Miniature project={sample} section />;
 }
 function App() {
   useFont("Instrument Serif");
@@ -377,6 +317,26 @@ function App() {
         x.kind === category,
     )
     .filter((x) => layoutFilter === "All layouts" || x.layout === layoutFilter);
+  if (page === "Templates" && sort === "Featured") {
+    // Show a cross-section of the collection before repeating a cover layout.
+    const stacks = new Map();
+    for (const item of items) {
+      if (!stacks.has(item.layout)) stacks.set(item.layout, []);
+      stacks.get(item.layout).push(item);
+    }
+    items = [];
+    for (let row = 0; stacks.size; row++) {
+      for (const [layout, stack] of stacks) {
+        // Keep consecutive cards from repeating the same photograph or couple.
+        const recent = items.slice(-10);
+        const next = stack.findIndex((candidate, i) => i >= row &&
+          recent.every(t => t.image !== candidate.image && t.couple !== candidate.couple));
+        if (next > row) [stack[row], stack[next]] = [stack[next], stack[row]];
+        items.push(stack[row]);
+        if (row + 1 === stack.length) stacks.delete(layout);
+      }
+    }
+  }
   if (sort === "A–Z")
     items = [...items].sort((a, b) => a.name.localeCompare(b.name));
   if (sort === "Newest first") items = [...items].reverse();
@@ -538,6 +498,7 @@ function App() {
           </div>
         </header>
         <main className="main-content" key={page}>
+          <WeddingStyles />
           {page === "Templates" ? (
             <Cover onPreview={(template) => setModal({ type: "preview", template })} />
           ) : (
@@ -764,16 +725,7 @@ function App() {
                 </button>
                 {projects.map((p) => (
                   <article className="project-card motion-reveal" key={p.id}>
-                    <TemplateThumb
-                      item={{
-                        ...templates.find((t) => t.id === p.templateId),
-                        image: p.image,
-                        couple: p.couple,
-                        palette: { colors: p.palette },
-                        font: p.font,
-                        layout: p.layout,
-                      }}
-                    />
+                    <TemplateThumb project={p} />
                     <div className="project-info">
                       <div>
                         <h3>{p.couple}</h3>
@@ -1281,7 +1233,27 @@ function ResourcePreview({ resource: { item, type }, onUse }) {
     </div>
   );
 }
+const editorTools = [
+  ["Details", BookOpen, 67862910],
+  ["Sections", Layers, 19584948],
+  ["Design", Palette, 25169612],
+  ["Decor", Leaf, 19584942],
+  ["RSVPs", Mail, 48780983],
+];
+
 function Editor({ project: p, update, onClose, notify }) {
+  const [focused, setFocused] = useState(false);
+  const canvas = React.useRef(null);
+  function jumpToSection(event) {
+    const index = Number(event.target.value);
+    const target = canvas.current.querySelectorAll(".wedding > section")[index];
+    if (!target) return;
+    target.scrollIntoView({
+      block: "start",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+    event.target.value = "";
+  }
   const [tab, setTab] = useState("Details"),
     [pickerLimit, setPickerLimit] = useState(36),
     [mobile, setMobile] = useState(false),
@@ -1493,6 +1465,11 @@ function Editor({ project: p, update, onClose, notify }) {
     );
     portable.image = await embed(portable.image);
     portable.gallery = await Promise.all(portable.gallery.map(embed));
+    // Section-specific images must travel with the standalone HTML download.
+    await Promise.all(portable.sections.map(async section => {
+      if (section.image) section.image = await embed(section.image);
+      if (section.images) section.images = await Promise.all(section.images.map(embed));
+    }));
     const html = renderToStaticMarkup(<Wedding project={portable} preview />);
     const script = `document.querySelector('[data-rsvp-form]')?.addEventListener('submit',function(e){e.preventDefault();const f=new FormData(e.target);const email=${JSON.stringify(p.email).replaceAll("<", "\\u003c")};if(!email){alert('Please contact the couple directly to RSVP.');return;}const body=Array.from(f.entries()).map(([k,v])=>k+': '+v).join('\\n');location.href='mailto:'+encodeURIComponent(email)+'?subject=Wedding%20RSVP&body='+encodeURIComponent(body);});`;
     download(
@@ -1511,24 +1488,24 @@ function Editor({ project: p, update, onClose, notify }) {
       )
     : [];
   return (
-    <div className="editor">
+    <div className="editor workroom">
       <header className="editor-header">
-        <button className="back-button" onClick={onClose}>
+        <button className="back-button" aria-label="Back to my websites" onClick={onClose}>
           <ArrowLeft size={17} />
           <Logo />
         </button>
         <span className="editor-project-name">
-          {p.couple}
+          <strong>{p.couple}</strong>
           <small>
-            <CheckCheck size={12} /> Autosaves on this browser
+            <CheckCheck size={12} /> Autosaves in this browser
           </small>
         </span>
         <div className="editor-header-actions">
-          <button className="secondary small" onClick={() => setPreview(true)}>
+          <button className="secondary small" aria-label="Preview" onClick={() => setPreview(true)}>
             <Eye size={15} />
             <span>Preview</span>
           </button>
-          <button className="secondary small" onClick={exportHtml}>
+          <button className="secondary small" aria-label="Export" onClick={exportHtml}>
             <Download size={15} />
             <span>Export</span>
           </button>
@@ -1542,27 +1519,29 @@ function Editor({ project: p, update, onClose, notify }) {
         </div>
       </header>
       <div className="editor-body">
-        <aside className="editor-panel">
-          <div className="editor-tabs">
-            {Object.entries({ Details: BookOpen, Sections: Layers, Design: Palette, Decor: Leaf, RSVPs: Mail }).map(([t, Icon]) => (
+        <aside className="editor-panel" id="editing-tools" hidden={focused}>
+          <nav className="editor-tabs" aria-label="Editing tools">
+            {editorTools.map(([t, Icon]) => (
               <button
                 key={t}
                 className={tab === t ? "selected" : ""}
                 aria-pressed={tab === t}
                 onClick={() => setTab(t)}
               >
-                <Icon size={16} strokeWidth={1.6} aria-hidden="true" />
+                <Icon size={20} strokeWidth={1.5} aria-hidden="true" />
                 {t}
               </button>
             ))}
-          </div>
-          <div className="editor-fields" key={tab}>
+          </nav>
+          <div className="editor-fields" key={tab}
+            style={{ "--sprig": `url("/cutouts/commons-${editorTools.find(([name]) => name === tab)[2]}.png")` }}
+          >
             {tab === "Details" ? (
               <>
                 <div className="editor-section-title">
-                  <span className="eyebrow">LET’S TELL YOUR STORY</span>
-                  <h2>The two of you.</h2>
-                  <p>Your changes save automatically on this device.</p>
+                  <span className="eyebrow">01　 /　 DETAILS</span>
+                  <h2>The two of you</h2>
+                  <p>Start with your names, date and venue.</p>
                 </div>
                 {[
                   ["couple", "Your names", "text"],
@@ -1641,9 +1620,9 @@ function Editor({ project: p, update, onClose, notify }) {
             ) : tab === "Sections" ? (
               <>
                 <div className="editor-section-title">
-                  <span className="eyebrow">PIECE IT TOGETHER</span>
-                  <h2>Your story, in sections.</h2>
-                  <p>Arrange the little moments that matter.</p>
+                  <span className="eyebrow">02　 /　 SECTIONS</span>
+                  <h2>Page sections</h2>
+                  <p>Open a section to edit it or use the arrows to reorder it.</p>
                 </div>
                 {p.sections.map((s, i) => (
                   <details className="section-row" key={s.id + "-" + i}>
@@ -1774,8 +1753,8 @@ function Editor({ project: p, update, onClose, notify }) {
             ) : tab === "Design" ? (
               <>
                 <div className="editor-section-title">
-                  <span className="eyebrow">MAKE IT FEEL LIKE YOU</span>
-                  <h2>A little creative freedom.</h2>
+                  <span className="eyebrow">03　 /　 DESIGN</span>
+                  <h2>Colors & type</h2>
                 </div>
                 <h4 className="field-heading">
                   Color palette{" "}
@@ -1847,7 +1826,7 @@ function Editor({ project: p, update, onClose, notify }) {
                         layout: [...heroLayouts.slice(0, 16), "folio", "cinema", "chapel", "ribbon", "coverline", "diptych-cover", "terrace", "silver-screen", "notebook", "archive"].includes(e.target.value) ? e.target.value : "botanical",
                         sections: p.sections.map((s) =>
                           s.kind === "hero"
-                            ? { ...s, ...storedSectionChoice(sections.find((item) => item.kind === "hero" && item.heroLayout === e.target.value)), id: s.id }
+                            ? { ...s, layoutId: undefined, ...storedSectionChoice(sections.find((item) => item.kind === "hero" && item.heroLayout === e.target.value)), id: s.id }
                             : s,
                         ),
                         updatedAt: Date.now(),
@@ -1926,8 +1905,8 @@ function Editor({ project: p, update, onClose, notify }) {
             ) : (
               <>
                 <div className="editor-section-title">
-                  <span className="eyebrow">YOUR FAVORITE PEOPLE</span>
-                  <h2>Who’s celebrating?</h2>
+                  <span className="eyebrow">05　 /　 RSVPs</span>
+                  <h2>Guest replies</h2>
                   <p>Guest responses from your published website.</p>
                 </div>
                 {!p.slug ? (
@@ -2033,32 +2012,43 @@ function Editor({ project: p, update, onClose, notify }) {
               </>
             )}
           </div>
-          <div className="editor-panel-footer">
-            <Heart size={13} /> Every detail is free. Always.
-          </div>
+
         </aside>
-        <div className="editor-canvas">
+        <div className="editor-canvas" ref={canvas}>
           <div className="canvas-toolbar">
-            <span>
-              <span className="live-dot" /> LIVE PREVIEW
-            </span>
+            <button className="focus-switch" aria-controls="editing-tools"
+              aria-expanded={!focused} aria-label={focused ? "Show editing tools" : "Hide editing tools"}
+              onClick={() => setFocused(!focused)}>
+              <PanelLeft size={17} />
+              <span>{focused ? "Show tools" : "Hide tools"}</span>
+            </button>
             <div className="device-toggle">
               <button
                 className={!mobile ? "selected" : ""}
                 onClick={() => setMobile(false)}
-                aria-label="Desktop canvas"
+                aria-label="Desktop canvas" aria-pressed={!mobile}
               >
                 <Monitor size={17} />
               </button>
               <button
                 className={mobile ? "selected" : ""}
                 onClick={() => setMobile(true)}
-                aria-label="Mobile canvas"
+                aria-label="Mobile canvas" aria-pressed={mobile}
               >
                 <Smartphone size={17} />
               </button>
             </div>
-            <span>{mobile ? "375px" : "Responsive"}</span>
+            <label className="section-jump">
+              <select aria-label="Jump to section" defaultValue="" onChange={jumpToSection}>
+                <option value="" disabled>Jump to</option>
+                {p.sections.map((section, i) => (
+                  <option value={i} key={section.id + i}>
+                    {i + 1}. {section.kind.replaceAll("-", " ")}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={14} />
+            </label>
           </div>
           <div className={`canvas-document ${mobile ? "mobile" : ""}`}>
             <Wedding project={p} preview />
@@ -2105,7 +2095,7 @@ function Editor({ project: p, update, onClose, notify }) {
                 ) : picker === "Typography" ? (
                   <FontPreview item={item} couple={p.couple} />
                 ) : picker === "Sections" ? (
-                  <SectionThumb item={item} />
+                  <SectionThumb item={item} project={p} />
                 ) : item.url ? (
                   <AssetVisual item={item} />
                 ) : (
