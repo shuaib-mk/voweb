@@ -10,6 +10,7 @@ import existingCutouts from "./existing-cutouts.json" with { type: "json" };
 import { additionalLayouts } from "./layout-recipes.js";
 import atelierAssets from "./atelier-assets.json" with { type: "json" };
 import galleryAtelierPhotos from "./atelier-photos.json" with { type: "json" };
+import { decorAssets, decorCategories, decorCredits } from "./assets-decor.js";
 import keepsakeAssets from "./keepsake-assets.json" with { type: "json" };
 import galleryPinterestPhotos from "./pinterest-photos.json" with { type: "json" };
 import { studioDirections } from "./studio-collection.js";
@@ -708,6 +709,7 @@ export const assetOptions = [
   ...herbarium,
   ...originalAssets,
   ...keepsakeAssets,
+  ...decorAssets,
 ];
 const designs = new Map();
 for (const option of assetOptions) {
@@ -730,6 +732,7 @@ export const assetById = new Map([
 export const creditedPhotos = [
   ...pinterestPhotos,
   ...keepsakeAssets.filter((item) => item.source === "Pinterest"),
+  ...decorCredits,
 ];
 export const studioCount = assets.filter((a) => a.usage === "decoration").length;
 export const assetCategories = [
@@ -744,6 +747,7 @@ export const assetCategories = [
   "Vintage botanicals",
   "Photography",
   "Illustrations",
+  ...decorCategories,
 ];
 const romanceNames = [
   "Petal Poetry",
