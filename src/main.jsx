@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  PanelLeft,
   ArrowUpRight,
   ArrowRight,
   ArrowLeft,
@@ -67,6 +68,7 @@ import "./motion.css";
 import { useMotionReveals } from "./motion.js";
 import "./studio.css";
 import "./stationery.css";
+import "./workroom.css";
 import { Chapter, Cover, FontPreview } from "./Studio.jsx";
 import { byHeading, moods } from "./typography.js";
 import {
@@ -1281,7 +1283,27 @@ function ResourcePreview({ resource: { item, type }, onUse }) {
     </div>
   );
 }
+const editorTools = [
+  ["Details", BookOpen, 67862910],
+  ["Sections", Layers, 19584948],
+  ["Design", Palette, 25169612],
+  ["Decor", Leaf, 19584942],
+  ["RSVPs", Mail, 48780983],
+];
+
 function Editor({ project: p, update, onClose, notify }) {
+  const [focused, setFocused] = useState(false);
+  const canvas = React.useRef(null);
+  function jumpToSection(event) {
+    const index = Number(event.target.value);
+    const target = canvas.current.querySelectorAll(".wedding > section")[index];
+    if (!target) return;
+    target.scrollIntoView({
+      block: "start",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+    event.target.value = "";
+  }
   const [tab, setTab] = useState("Details"),
     [pickerLimit, setPickerLimit] = useState(36),
     [mobile, setMobile] = useState(false),
@@ -1511,24 +1533,24 @@ function Editor({ project: p, update, onClose, notify }) {
       )
     : [];
   return (
-    <div className="editor">
+    <div className="editor workroom">
       <header className="editor-header">
-        <button className="back-button" onClick={onClose}>
+        <button className="back-button" aria-label="Back to my websites" onClick={onClose}>
           <ArrowLeft size={17} />
           <Logo />
         </button>
         <span className="editor-project-name">
-          {p.couple}
+          <strong>{p.couple}</strong>
           <small>
-            <CheckCheck size={12} /> Autosaves on this browser
+            <CheckCheck size={12} /> Autosaves in this browser
           </small>
         </span>
         <div className="editor-header-actions">
-          <button className="secondary small" onClick={() => setPreview(true)}>
+          <button className="secondary small" aria-label="Preview" onClick={() => setPreview(true)}>
             <Eye size={15} />
             <span>Preview</span>
           </button>
-          <button className="secondary small" onClick={exportHtml}>
+          <button className="secondary small" aria-label="Export" onClick={exportHtml}>
             <Download size={15} />
             <span>Export</span>
           </button>
@@ -1542,27 +1564,29 @@ function Editor({ project: p, update, onClose, notify }) {
         </div>
       </header>
       <div className="editor-body">
-        <aside className="editor-panel">
-          <div className="editor-tabs">
-            {Object.entries({ Details: BookOpen, Sections: Layers, Design: Palette, Decor: Leaf, RSVPs: Mail }).map(([t, Icon]) => (
+        <aside className="editor-panel" id="editing-tools" hidden={focused}>
+          <nav className="editor-tabs" aria-label="Editing tools">
+            {editorTools.map(([t, Icon]) => (
               <button
                 key={t}
                 className={tab === t ? "selected" : ""}
                 aria-pressed={tab === t}
                 onClick={() => setTab(t)}
               >
-                <Icon size={16} strokeWidth={1.6} aria-hidden="true" />
+                <Icon size={20} strokeWidth={1.5} aria-hidden="true" />
                 {t}
               </button>
             ))}
-          </div>
-          <div className="editor-fields" key={tab}>
+          </nav>
+          <div className="editor-fields" key={tab}
+            style={{ "--sprig": `url("/cutouts/commons-${editorTools.find(([name]) => name === tab)[2]}.png")` }}
+          >
             {tab === "Details" ? (
               <>
                 <div className="editor-section-title">
-                  <span className="eyebrow">LET’S TELL YOUR STORY</span>
-                  <h2>The two of you.</h2>
-                  <p>Your changes save automatically on this device.</p>
+                  <span className="eyebrow">01　 /　 DETAILS</span>
+                  <h2>The two of you</h2>
+                  <p>Start with your names, date and venue.</p>
                 </div>
                 {[
                   ["couple", "Your names", "text"],
@@ -1641,9 +1665,9 @@ function Editor({ project: p, update, onClose, notify }) {
             ) : tab === "Sections" ? (
               <>
                 <div className="editor-section-title">
-                  <span className="eyebrow">PIECE IT TOGETHER</span>
-                  <h2>Your story, in sections.</h2>
-                  <p>Arrange the little moments that matter.</p>
+                  <span className="eyebrow">02　 /　 SECTIONS</span>
+                  <h2>Page sections</h2>
+                  <p>Open a section to edit it or use the arrows to reorder it.</p>
                 </div>
                 {p.sections.map((s, i) => (
                   <details className="section-row" key={s.id + "-" + i}>
@@ -1774,8 +1798,8 @@ function Editor({ project: p, update, onClose, notify }) {
             ) : tab === "Design" ? (
               <>
                 <div className="editor-section-title">
-                  <span className="eyebrow">MAKE IT FEEL LIKE YOU</span>
-                  <h2>A little creative freedom.</h2>
+                  <span className="eyebrow">03　 /　 DESIGN</span>
+                  <h2>Colors & type</h2>
                 </div>
                 <h4 className="field-heading">
                   Color palette{" "}
@@ -1926,8 +1950,8 @@ function Editor({ project: p, update, onClose, notify }) {
             ) : (
               <>
                 <div className="editor-section-title">
-                  <span className="eyebrow">YOUR FAVORITE PEOPLE</span>
-                  <h2>Who’s celebrating?</h2>
+                  <span className="eyebrow">05　 /　 RSVPs</span>
+                  <h2>Guest replies</h2>
                   <p>Guest responses from your published website.</p>
                 </div>
                 {!p.slug ? (
@@ -2033,32 +2057,43 @@ function Editor({ project: p, update, onClose, notify }) {
               </>
             )}
           </div>
-          <div className="editor-panel-footer">
-            <Heart size={13} /> Every detail is free. Always.
-          </div>
+
         </aside>
-        <div className="editor-canvas">
+        <div className="editor-canvas" ref={canvas}>
           <div className="canvas-toolbar">
-            <span>
-              <span className="live-dot" /> LIVE PREVIEW
-            </span>
+            <button className="focus-switch" aria-controls="editing-tools"
+              aria-expanded={!focused} aria-label={focused ? "Show editing tools" : "Hide editing tools"}
+              onClick={() => setFocused(!focused)}>
+              <PanelLeft size={17} />
+              <span>{focused ? "Show tools" : "Hide tools"}</span>
+            </button>
             <div className="device-toggle">
               <button
                 className={!mobile ? "selected" : ""}
                 onClick={() => setMobile(false)}
-                aria-label="Desktop canvas"
+                aria-label="Desktop canvas" aria-pressed={!mobile}
               >
                 <Monitor size={17} />
               </button>
               <button
                 className={mobile ? "selected" : ""}
                 onClick={() => setMobile(true)}
-                aria-label="Mobile canvas"
+                aria-label="Mobile canvas" aria-pressed={mobile}
               >
                 <Smartphone size={17} />
               </button>
             </div>
-            <span>{mobile ? "375px" : "Responsive"}</span>
+            <label className="section-jump">
+              <select aria-label="Jump to section" defaultValue="" onChange={jumpToSection}>
+                <option value="" disabled>Jump to</option>
+                {p.sections.map((section, i) => (
+                  <option value={i} key={section.id + i}>
+                    {i + 1}. {section.kind.replaceAll("-", " ")}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={14} />
+            </label>
           </div>
           <div className={`canvas-document ${mobile ? "mobile" : ""}`}>
             <Wedding project={p} preview />

@@ -191,6 +191,17 @@ test(
         await page.getByLabel("Your names").inputValue(),
         "Jamie & Morgan",
       );
+      await page.getByLabel("Hide editing tools").click();
+      assert.ok(await page.locator(".editor-panel").isHidden());
+      await page.getByLabel("Jump to section").selectOption("2");
+      await page.waitForFunction(() => {
+        const section = document.querySelectorAll(".canvas-document .wedding > section")[2];
+        const toolbar = document.querySelector(".canvas-toolbar");
+        return Math.abs(section.getBoundingClientRect().top - toolbar.getBoundingClientRect().bottom) < 4;
+      }, null, { timeout: 5000 });
+      await page.getByLabel("Show editing tools").click();
+      assert.equal(await page.getByLabel("Your names").inputValue(), "Jamie & Morgan");
+      assert.equal(await page.locator(".editor-fields").evaluate(el => getComputedStyle(el).animationName), "none");
       await page.getByRole("button", { name: "Sections", exact: true }).click();
       await page.getByRole("button", { name: /Add a section/ }).click();
       await page.getByLabel("Search resources").fill("registry");
