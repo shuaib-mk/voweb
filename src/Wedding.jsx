@@ -1,3 +1,5 @@
+import signatureDetails from "./collections/details.css?raw";
+import { signatures } from "./collections/index.js";
 import { byHeading, slug as fontSlug } from "./typography.js";
 import React, { useState, useEffect } from "react";
 import { assetById, motifSvg, pinterestPhotos, heroVariantLayouts, effectiveSectionVariant } from "./library";
@@ -183,9 +185,34 @@ function DecorLayer({ project: p, kind }) {
     </div>
   );
 }
+export function SignatureContent({ project, date, sample = false }) {
+  const Heading = sample ? "h3" : "h1";
+  return (
+    <>
+      <div className="hero-content">
+        <span className="eyebrow">Wedding invitation</span>
+        <Heading>{project.couple}</Heading>
+        <p>{project.tagline}</p>
+        <span className="eyebrow">{date} · {project.location}</span>
+        {!sample && project.sections.some(s => s.kind === "rsvp") && (
+          <><br /><a className="w-button" href="#rsvp">RSVP</a></>
+        )}
+      </div>
+      <img className="hero-img" src={safeUrl(project.image)} loading={sample ? "lazy" : "eager"} alt="" />
+      <img className="hero-secondary" src={safeUrl(project.gallery?.[0] || project.image)} loading="lazy" alt="" />
+    </>
+  );
+}
+
+export function heroFor(project, section = project.sections.find(s => s.kind === "hero")) {
+  if (!section) return project.layout;
+  return (section.layoutId && heroVariantLayouts[effectiveSectionVariant(section)]) || section.heroLayout || project.layout;
+}
+
 export function Wedding({ project: p, slug, preview = false }) {
   useMotionReveals(!preview);
   const pair = byHeading.get(p.font);
+  const signature = signatures.get(heroFor(p));
   const date = dateLabel(p.date),
     days = Math.max(
       0,
@@ -199,6 +226,8 @@ export function Wedding({ project: p, slug, preview = false }) {
   return (
     <div
       className="wedding"
+      data-suite={signature?.suite}
+      data-edition={signature?.edition}
       data-paired={pair && (pair.script ? "script" : "standard")}
       style={{
         ...(pair && {
@@ -209,6 +238,7 @@ export function Wedding({ project: p, slug, preview = false }) {
           "--tracking": pair.tracking,
           "--scale": pair.scale,
         }),
+        containerType: signature ? "inline-size" : undefined,
         "--ink": p.palette[0],
         "--soft": p.palette[1],
         "--blush": p.palette[2],
@@ -217,7 +247,7 @@ export function Wedding({ project: p, slug, preview = false }) {
         "--hero": `url("${safeUrl(p.image)}")`,
       }}
     >
-      <style>{weddingCSS + decorationCSS + layoutCSS + additionalLayoutCSS + curatedCSS + weddingMotionCSS}</style>
+      <style>{weddingCSS + decorationCSS + layoutCSS + additionalLayoutCSS + curatedCSS + weddingMotionCSS + (signature ? signature.css + signatureDetails : "")}</style>
       <nav className="w-nav">
         <a href="#hero">{p.couple}</a>
         <div>
@@ -236,7 +266,22 @@ export function Wedding({ project: p, slug, preview = false }) {
       </nav>
       {p.sections.map((s, i) => {
         const chosen = effectiveSectionVariant(s);
-        const heroLayout = s.kind === "hero" && s.layoutId ? heroVariantLayouts[chosen] || s.heroLayout || p.layout : s.heroLayout || p.layout;
+        const heroLayout = heroFor(p, s);
+        const design = s.kind === "hero" && signatures.get(heroLayout);
+        if (design) {
+          const cover = (
+            <section className="w-hero suite-hero" key={s.id + "-" + i} id="hero">
+              <DecorLayer project={p} kind="hero" />
+              <SignatureContent project={p} date={date} />
+            </section>
+          );
+          if (design === signature) return cover;
+          return (
+            <div key={s.id + "-" + i} data-suite={design.suite} data-edition={design.edition} style={{containerType:"inline-size"}}>
+              <style>{design.css}</style>{cover}
+            </div>
+          );
+        }
         const designsHero = /^(atelier-|studio-template-)/.test(p.templateId);
         if (s.kind === "hero")
           return (
@@ -370,7 +415,7 @@ export function Wedding({ project: p, slug, preview = false }) {
                   {s.kind === "venue" && (
                     <>
                       <img
-                        src={safeUrl(s.image || p.image)}
+                        src={safeUrl(s.image || (signature && p.gallery?.[1]) || p.image)}
                         className="w-venue-photo"
                         alt="Wedding celebration setting"
                         loading="lazy"
@@ -462,7 +507,7 @@ export function Wedding({ project: p, slug, preview = false }) {
               )}
               {s.kind === "story" && chosen >= 20 && safeUrl(s.image || p.image) && (
                 <figure className="w-story-photo">
-                  <img src={safeUrl(s.image || p.image)} alt={`${p.couple} together`} loading="lazy" />
+                  <img src={safeUrl(s.image || (signature && p.gallery?.[2]) || p.image)} alt={`${p.couple} together`} loading="lazy" />
                 </figure>
               )}
             </div>

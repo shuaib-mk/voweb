@@ -1,3 +1,4 @@
+import { signatures, buildSignatures } from "./collections/index.js";
 import { pairings } from "./typography.js";
 import studioAssets from "./studio-assets.json" with { type: "json" };
 import commonsArt from "./commons-art.json" with { type: "json" };
@@ -403,7 +404,8 @@ styleDefinitions.push(
   ["Retro", "Cherry on Top", "A love that feels like sunshine.", "Daisy & Max", 2, 170, "poster"],
 );
 const editionNames = ["Original", "Daylight", "Evening", "Keepsake", "Dawn", "Midnight", "Bloom", "Velvet", "Pearl", "Rose", "Golden", "Storybook", "Meadow", "Moonlight", "Summer", "Winter", "Heirloom", "Celebration"];
-export const heroLayouts = ["botanical", "royal", "minimal", "coastal", "editorial", "classic", "arch", "split", "poster", "ornate", "garland", "letter", "column", "panorama", "deco", "gallery-wall", "filmstrip", "vignette", "album", "ribbon", "chapel", "sunset", "polaroid", "modernist", "folio", "cinema", "coverline", "diptych-cover", "terrace", "silver-screen", "notebook", "archive"];
+const originalHeroLayouts = ["botanical", "royal", "minimal", "coastal", "editorial", "classic", "arch", "split", "poster", "ornate", "garland", "letter", "column", "panorama", "deco", "gallery-wall", "filmstrip", "vignette", "album", "ribbon", "chapel", "sunset", "polaroid", "modernist", "folio", "cinema", "coverline", "diptych-cover", "terrace", "silver-screen", "notebook", "archive"];
+export const heroLayouts = [...originalHeroLayouts, ...signatures.keys()];
 export const heroVariantLayouts = ["botanical", "split", "editorial", "royal", "minimal", "classic", "arch", "coastal", ...heroLayouts.filter((name) => !["botanical", "split", "editorial", "royal", "minimal", "classic", "arch", "coastal"].includes(name))];
 const directlyValidHeroLayouts = new Set([...heroLayouts.slice(0, 16), "folio", "cinema", "chapel", "ribbon", "coverline", "diptych-cover", "terrace", "silver-screen", "notebook", "archive"]);
 export const templates = Array.from({ length: editionNames.length }, (_, v) =>
@@ -417,7 +419,7 @@ export const templates = Array.from({ length: editionNames.length }, (_, v) =>
       image: photos[(img + v) % photos.length].url,
       palette: palettes[(pal + v * 2) % palettes.length],
       font: fontNames[([0, 10, 6, 8, 4, 3, 1, 2, 12, 13, 5, 11, 7, 9, 22, 34][i % 16] + v * 2) % originalFonts.length],
-      layout: v === 0 ? layout : heroLayouts[(i + v * 3) % heroLayouts.length],
+      layout: v === 0 ? layout : heroLayouts[(i + v * 3) % originalHeroLayouts.length],
       variant: v,
       decorations: [{id:`template-decor-${i}-${v}`,assetId:`studio-${[0,18,24,28,50,51,52,62,64,67,68,69][(i+v)%12]}-${v%12}`,scope:"hero",position:v%2?"bottom-left":"top-right",size:25+(v%4)*6,opacity:.82,rotation:0,flip:false}],
       sections: [
@@ -835,7 +837,7 @@ templates.unshift(...curatedEditions.flatMap(([edition, family], v) => curatedDe
   image: [...photos, ...pexelsPhotos][v ? (image + v * 3) % 20 : image].url,
   palette: { id: `curated-palette-${i}-${v}`, name: `${name} ${edition}`, colors: v ? palettes[family * 10 + i % 10].colors : colors },
   font: v ? curatedFonts[(i + v * 3) % curatedFonts.length] : font,
-  layout: v ? heroLayouts[(heroLayouts.indexOf(layout) + v * 3) % heroLayouts.length] : layout,
+  layout: v ? heroLayouts[(heroLayouts.indexOf(layout) + v * 3) % originalHeroLayouts.length] : layout,
   variant: v,
   decorations: artwork ? [{ id: `curated-decor-${i}-${v}`, assetId: artwork, scope: "hero", position: (i + v) % 3 === 0 ? "top-right" : "bottom-left", size: (i + v) % 3 === 0 ? 32 : 25, opacity: .8, rotation: 0, flip: false }] : [],
   background: null,
@@ -990,8 +992,12 @@ templates.unshift(...newDesigns.map(([name, style, layout, couple, tagline, imag
     tags: [style, "Editorial collection", layout],
   };
 }));
+const signatureTemplates = buildSignatures(assetById, sections);
+// Keep the default blank project and existing template indexes stable.
+const featuredTemplates = [...signatureTemplates, ...templates];
+templates.push(...signatureTemplates);
 export const catalog = {
-  Templates: templates,
+  Templates: featuredTemplates,
   Sections: sections,
   "Color palettes": palettes,
   Typography: [...pairings, ...fonts.filter((font) => !font.body)],
@@ -1018,16 +1024,16 @@ export function createProject(template) {
       "It started with a hello, became our favorite adventure, and led us here. We cannot wait to celebrate this next chapter with our favorite people.",
     email: "",
     registry: "",
-    schedule:
+    schedule: template.schedule ||
       "3:00 PM | The ceremony\n4:30 PM | Cocktails & conversation\n6:00 PM | Dinner under the stars\n8:00 PM | Dance the night away",
-    faq: "What should I wear? | Garden party formal. Wear something you feel wonderful in.\nCan I bring a plus one? | Please refer to the names on your invitation.\nWhen should I RSVP? | Please let us know one month before the wedding.",
-    travel:
+    faq: "What should I wear? | " + (template.dressCode || "Garden party formal. Wear something you feel wonderful in.") + "\nCan I bring a plus one? | Please refer to the names on your invitation.\nWhen should I RSVP? | Please let us know one month before the wedding.",
+    travel: template.suite ? `Please plan your journey to ${template.location}. Contact us for local transport advice.` :
       "The nearest airport is Milan Malpensa. We recommend booking your transport in advance.",
     accommodation:
       "Stay close to the celebration. Contact us for our favorite nearby hotels and guest houses.",
     menu: "A seasonal feast, thoughtfully prepared. Please share dietary requirements with your RSVP.",
     ceremony: "Join us as we exchange vows, surrounded by the people we love.",
-    dressCode: "Garden party formal",
+    dressCode: template.dressCode || "Garden party formal",
     party: "Our favorite people, standing by our side.",
     welcome:
       "We are so happy you are here. This is where you will find all the little details for our big day.",

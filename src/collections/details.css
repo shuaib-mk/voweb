@@ -1,0 +1,138 @@
+/* Use the preview width so phone mode matches the guest page. */
+.wedding[data-suite] :is(.w-nav, .w-nav div) {
+  flex-wrap: wrap;
+  align-items: center;
+}
+.wedding[data-suite] .w-nav > a {
+  font:
+    400 clamp(20px, 2.2cqi, 34px)/1.3 var(--font),
+    serif;
+  letter-spacing: normal;
+}
+.wedding[data-suite]
+  :is(.hero-content, .w-nav a, .w-panel, .w-form label, .w-event > *) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wedding[data-suite] .w-story-photo {
+  max-width: 100%;
+  margin: 2.5em auto 0;
+}
+.wedding[data-suite] .w-story-photo img {
+  display: block;
+  width: 100%;
+  max-height: 520px;
+  object-fit: cover;
+}
+.wedding[data-suite] [data-curated="81"] .w-story-photo {
+  grid-column: 2;
+}
+.wedding[data-suite] [data-curated="82"] .w-story-photo {
+  margin: 0;
+}
+.wedding[data-suite="noir"] :is(.w-venue-photo, .w-story-photo img) {
+  filter: grayscale(1);
+}
+.wedding[data-suite]
+  .w-section[data-curated="83"]
+  .w-gallery:has(> img:nth-child(3):last-child) {
+  grid-template-columns: 1.4fr 1fr;
+}
+.wedding[data-suite] .w-section[data-curated="85"] .w-gallery {
+  gap: 20px;
+}
+.wedding[data-suite] .w-section[data-curated="98"] .w-count {
+  font-size: clamp(90px, 18cqi, 220px);
+}
+.wedding[data-suite] .w-section[data-curated="100"] .w-count {
+  font-size: clamp(78px, 13cqi, 170px);
+}
+.wedding[data-suite] .w-section .w-form :is(input, textarea, select) {
+  min-width: 0;
+  font-size: 16px;
+}
+.wedding[data-suite] .w-form .w-button {
+  min-height: 46px;
+}
+.wedding[data-suite] .w-section .w-event span {
+  font-variant-numeric: tabular-nums;
+}
+@container (max-width:700px) {
+  .wedding[data-suite] .w-nav {
+    justify-content: center;
+    gap: 14px;
+    padding: 20px 4%;
+    text-align: center;
+  }
+  .wedding[data-suite] .w-nav div {
+    justify-content: center;
+    gap: 14px;
+    font-size: 10px;
+  }
+  .wedding[data-suite] .w-section {
+    padding: 54px 7%;
+  }
+  .wedding[data-suite] .w-section :is(.w-faq, .w-form),
+  .wedding[data-suite]
+    .w-section:is(
+      [data-curated="81"],
+      [data-curated="82"],
+      [data-curated="94"],
+      [data-curated="100"]
+    )
+    .w-panel {
+    display: block;
+  }
+  .wedding[data-suite] .w-section[data-curated="81"] .eyebrow {
+    writing-mode: initial;
+    transform: none;
+  }
+  .wedding[data-suite] .w-section[data-curated="82"] .w-story-photo {
+    margin-top: 24px;
+  }
+  .wedding[data-suite] .w-section .w-story-photo img,
+  .wedding[data-suite] .w-section .w-venue-photo {
+    height: 72cqi;
+  }
+  .wedding[data-suite] .w-section .w-event {
+    grid-template-columns: 32% 1fr;
+    gap: 12px;
+    padding: 18px 0;
+  }
+  .wedding[data-suite] .w-section[data-curated="88"] .w-event {
+    grid-template-columns: 30px 28% 1fr;
+    gap: 8px;
+  }
+  .wedding[data-suite] .w-section[data-curated="86"] .w-event span {
+    font-size: 20px;
+  }
+  .wedding[data-suite] .w-section[data-curated="100"] .w-count {
+    border-left: 0;
+    border-top: 1px solid;
+    padding: 20px 0 0;
+  }
+  .wedding[data-suite] .w-section[data-curated="93"] .w-panel {
+    padding: 20px;
+    box-shadow: 7px 8px var(--soft);
+  }
+  .wedding[data-suite]
+    .w-section[data-curated]
+    .w-gallery:has(> img:nth-child(3):last-child) {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .wedding[data-suite]
+    .w-section[data-curated]
+    .w-gallery:has(> img:nth-child(3):last-child)
+    img {
+    grid-area: auto;
+    height: 47cqi;
+  }
+  .wedding[data-suite]
+    .w-section[data-curated]
+    .w-gallery:has(> img:nth-child(3):last-child)
+    img:first-child {
+    grid-column: 1/-1;
+    height: 60cqi;
+  }
+}

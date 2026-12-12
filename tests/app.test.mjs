@@ -356,3 +356,39 @@ test.after(() => {
   }
   db.close();
 });
+
+test("Signature collection supports editing, switching covers and guest pages", async () => {
+  const browser = await chromium.launch({
+    executablePath: "/usr/bin/chromium",
+    headless: true,
+    args: ["--no-sandbox"],
+  });
+  try {
+    const page = await browser.newPage({ reducedMotion: "reduce" });
+    page.setDefaultTimeout(8000);
+    await page.goto(base);
+    await page.getByRole("button", { name: "Signature", exact: true }).click();
+    await page.getByText("A little more inspiration").click();
+    assert.equal(await page.locator(".suite-sample").count(), 20);
+    await page.getByLabel("Preview Pichola in Bloom").click();
+    await page.getByRole("button", { name: "Make this one yours" }).click();
+    await page.getByLabel("Your names").fill("Asha & Jay");
+    await page.getByRole("button", { name: "Design", exact: true }).click();
+    const layout = page.getByLabel("Hero layout", { exact: true });
+    await layout.selectOption("split");
+    await page.locator(".w-hero.split").waitFor();
+    await layout.selectOption({ label: "Blue Majolica" });
+    await page.locator('.wedding[data-suite="riviera"]').waitFor();
+    assert.equal(await page.locator(".wedding h1").innerText(), "Asha & Jay");
+    const project = await page.evaluate(() => JSON.parse(localStorage.getItem("voweb-projects"))[0]);
+    const slug = "test-signature-" + Date.now();
+    slugs.push(slug);
+    assert.equal((await request("/api/sites", { slug, project })).status, 200);
+    await page.goto(base + "/w/" + slug);
+    await page.locator('.wedding[data-suite="riviera"] .suite-hero').waitFor();
+    assert.equal(await page.locator(".wedding h1").innerText(), "Asha & Jay");
+    assert.equal(await page.locator(".wedding #rsvp").count(), 1);
+  } finally {
+    await browser.close();
+  }
+});

@@ -1,3 +1,4 @@
+import { sampleCSS, signatures } from "./collections/index.js";
 import React, { useState, useEffect, useMemo } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -45,7 +46,6 @@ import {
   sections,
   layoutNames,
   heroLayouts,
-  heroVariantLayouts,
   palettes,
   fonts,
   assets,
@@ -61,7 +61,7 @@ import {
   effectiveSectionVariant,
   normalizeLayoutProject,
 } from "./library";
-import { Wedding, useFont, safeUrl, dateLabel } from "./Wedding";
+import { Wedding, SignatureContent, heroFor, useFont, safeUrl, dateLabel } from "./Wedding";
 import { additionalLayouts, compositions, treatments } from "./layout-recipes.js";
 import "./styles.css";
 import "./motion.css";
@@ -126,6 +126,18 @@ function Art({ index = 1, color = "#7a8466", className = "" }) {
 }
 function TemplateThumb({ item, large = false }) {
   useFont(item.font);
+  const design = signatures.get(item.layout);
+  if (design) {
+    const [ink,soft,blush,paper] = item.palette.colors;
+    return (
+      <div className="template-thumb suite-sample" data-suite={design.suite} data-edition={design.edition}
+        style={{containerType:"inline-size",padding:0, "--ink":ink,"--soft":soft,"--blush":blush,"--paper":paper,"--font":`"${item.font}"`,background:paper,color:ink}}>
+        <div className="suite-hero">
+          <SignatureContent project={item} date={dateLabel(item.date || "2027-06-21")} sample />
+        </div>
+      </div>
+    );
+  }
   const style = {
     "--card-ink": item.palette.colors[0],
     "--card-bg": item.palette.colors[3],
@@ -203,6 +215,9 @@ function TemplateThumb({ item, large = false }) {
   );
 }
 function SectionThumb({ item }) {
+  if (signatures.has(item.heroLayout)) {
+    return <TemplateThumb item={templates.find(t => t.layout === item.heroLayout)} />;
+  }
   const recipe = item.variant >= 20 && item.kind !== "hero"
     ? additionalLayouts[item.variant - 20]
     : null;
@@ -239,6 +254,12 @@ function SectionThumb({ item }) {
 }
 function App() {
   useFont("Instrument Serif");
+  useEffect(() => {
+    const sheet = document.createElement("style");
+    sheet.textContent = sampleCSS;
+    document.head.appendChild(sheet);
+    return () => sheet.remove();
+  }, []);
   useMotionReveals();
   const [page, setPage] = useState(
       location.hash === "#assets" ? "Photos & assets" : "Templates",
@@ -375,6 +396,7 @@ function App() {
     .filter(
       (x) =>
         category === "All styles" ||
+        (category === "Signature" && x.suite) ||
         x.style === category ||
         x.kind === category,
     )
@@ -608,6 +630,7 @@ function App() {
                   {(page === "Templates"
                     ? [
                         "All styles",
+                        "Signature",
                         "Indian",
                         "Minimalist",
                         "Garden",
@@ -647,6 +670,7 @@ function App() {
                       value={
                         [
                           "All styles",
+                          "Signature",
                           "Indian",
                           "Minimalist",
                           "Garden",
@@ -705,7 +729,7 @@ function App() {
                   )}
                   {layoutFilter !== "All layouts" && (
                     <button onClick={() => setLayoutFilter("All layouts")} aria-label={`Remove ${layoutFilter} layout`}>
-                      {layoutFilter} <X size={14}/>
+                      {signatures.get(layoutFilter)?.name || layoutFilter} <X size={14}/>
                     </button>
                   )}
                 </div>
@@ -726,7 +750,7 @@ function App() {
                           .filter(Boolean),
                       ),
                     ].map((x) => (
-                      <option key={x}>{x}</option>
+                      <option key={x} value={x}>{signatures.get(x)?.name || x}</option>
                     ))}
                   </select>
                   <button
@@ -773,7 +797,11 @@ function App() {
                         couple: p.couple,
                         palette: { colors: p.palette },
                         font: p.font,
-                        layout: p.layout,
+                        layout: heroFor(p),
+                        gallery: p.gallery,
+                        date: p.date,
+                        location: p.location,
+                        tagline: p.tagline,
                       }}
                     />
                     <div className="project-info">
@@ -927,7 +955,7 @@ function App() {
                           </h3>
                           <p>
                             {type === "Templates"
-                              ? `${item.style} · ${item.layout[0].toUpperCase() + item.layout.slice(1)} · 8 sections`
+                              ? item.suite ? `Signature · ${item.location}` : `${item.style} · ${item.layout[0].toUpperCase() + item.layout.slice(1)} · 8 sections`
                               : type === "Sections"
                                 ? `${item.layout} layout · Fully customizable`
                                 : type === "Typography"
@@ -1190,7 +1218,7 @@ function Preview({ template, onUse }) {
     <>
       <div className="preview-toolbar">
         <div>
-          <span className="eyebrow">A BEAUTIFUL STARTING POINT</span>
+          <span className="eyebrow">{template.suite ? "SIGNATURE　 /　 " + template.suite.toUpperCase() : "A BEAUTIFUL STARTING POINT"}</span>
           <h2>{template.name}</h2>
           <p>{template.style} · 8 customizable sections · Completely free</p>
         </div>
@@ -1864,14 +1892,15 @@ function Editor({ project: p, update, onClose, notify }) {
                 <label className="field">
                   Hero layout
                   <select
-                    value={p.sections.find((s) => s.kind === "hero")?.layoutId ? heroVariantLayouts[effectiveSectionVariant(p.sections.find((s) => s.kind === "hero"))] : p.layout}
+                    aria-label="Hero layout"
+                    value={heroFor(p)}
                     onChange={(e) =>
                       update({
                         ...p,
                         layout: [...heroLayouts.slice(0, 16), "folio", "cinema", "chapel", "ribbon", "coverline", "diptych-cover", "terrace", "silver-screen", "notebook", "archive"].includes(e.target.value) ? e.target.value : "botanical",
                         sections: p.sections.map((s) =>
                           s.kind === "hero"
-                            ? { ...s, ...storedSectionChoice(sections.find((item) => item.kind === "hero" && item.heroLayout === e.target.value)), id: s.id }
+                            ? { ...s, layoutId: undefined, ...storedSectionChoice(sections.find((item) => item.kind === "hero" && item.heroLayout === e.target.value)), id: s.id }
                             : s,
                         ),
                         updatedAt: Date.now(),
@@ -1879,7 +1908,7 @@ function Editor({ project: p, update, onClose, notify }) {
                     }
                   >
                     {heroLayouts.map((l) => (
-                      <option key={l}>{l}</option>
+                      <option key={l} value={l}>{signatures.get(l)?.name || l}</option>
                     ))}
                   </select>
                 </label>
