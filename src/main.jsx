@@ -171,6 +171,9 @@ function TemplateThumb({ item, large = false }) {
       ) : (
         <>
           <img className="thumb-photo" src={item.image} alt="" loading="lazy" />
+          {["diptych-cover", "archive"].includes(item.layout) && item.gallery?.[0] && (
+            <img className="thumb-photo thumb-photo-secondary" src={item.gallery[0]} alt="" loading="lazy" />
+          )}
           <div className="thumb-content">
             <span className="thumb-kicker">THE BEGINNING OF FOREVER</span>
             <h3>{item.couple}</h3>
@@ -1973,7 +1976,7 @@ function Editor({ project: p, update, onClose, notify }) {
                     onChange={(e) =>
                       update({
                         ...p,
-                        layout: [...heroLayouts.slice(0, 16), "folio", "cinema", "chapel", "ribbon"].includes(e.target.value) ? e.target.value : "botanical",
+                        layout: [...heroLayouts.slice(0, 16), "folio", "cinema", "chapel", "ribbon", "coverline", "diptych-cover", "terrace", "silver-screen", "notebook", "archive"].includes(e.target.value) ? e.target.value : "botanical",
                         sections: p.sections.map((s) =>
                           s.kind === "hero"
                             ? { ...s, ...storedSectionChoice(sections.find((item) => item.kind === "hero" && item.heroLayout === e.target.value)), id: s.id }
