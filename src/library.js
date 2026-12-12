@@ -5,6 +5,7 @@ import existingCutouts from "./existing-cutouts.json" with { type: "json" };
 import atelierAssets from "./atelier-assets.json" with { type: "json" };
 import galleryAtelierPhotos from "./atelier-photos.json" with { type: "json" };
 import galleryPinterestPhotos from "./pinterest-photos.json" with { type: "json" };
+import extraPhotos from "./extra-photos.json" with { type: "json" };
 import { studioDirections } from "./studio-collection.js";
 export const assetUrl = (path) => path;
 export const photo = (id, w = 1200) =>
@@ -84,6 +85,29 @@ export const atelierPhotos = [
   url: assetUrl(`/photos/curated-${id.replace("unsplash-", "")}.jpg`),
   kind: "Photography",
 }));
+export const addedFontStyles = [
+  ["Cormorant Infant", "Serif & sans", "cormorantinfant"],
+  ["Playfair Display SC", "Serif & sans", "playfairdisplaysc"],
+  ["Rosarivo", "Serif & sans", "rosarivo"],
+  ["Unna", "Serif & sans", "unna"],
+  ["Arapey", "Serif & sans", "arapey"],
+  ["Poiret One", "Modern & display", "poiretone"],
+  ["Tenor Sans", "Modern & display", "tenorsans"],
+  ["Italianno", "Script", "italianno"],
+  ["Qwigley", "Script", "qwigley"],
+  ["Meow Script", "Script", "meowscript"],
+  ["Lovers Quarrel", "Script", "loversquarrel"],
+  ["Gwendolyn", "Script", "gwendolyn"],
+  ["Petemoss", "Script", "petemoss"],
+  ["Ephesis", "Script", "ephesis"],
+  ["Luxurious Script", "Script", "luxuriousscript"],
+  ["Waterfall", "Script", "waterfall"],
+  ["Niconne", "Script", "niconne"],
+  ["Meddon", "Script", "meddon"],
+  ["Norican", "Script", "norican"],
+  ["Ballet", "Modern & display", "ballet"],
+];
+const addedFontByName = new Map(addedFontStyles.map(([name, kind, slug]) => [name, { kind, slug }]));
 export const fontNames = [
   "Cormorant Garamond",
   "Playfair Display",
@@ -175,11 +199,18 @@ export const fontNames = [
   "Oswald",
   "Roboto",
   "Space Grotesk",
+  ...addedFontStyles.map(([name]) => name),
 ];
 export const fonts = fontNames.map((name, i) => ({
   id: `font-${i}`,
   name,
-  kind: i < 53 ? "Serif & sans" : i < 70 ? "Script" : i < 80 ? "World languages" : "Modern & display",
+  kind: addedFontByName.get(name)?.kind ?? (i < 53 ? "Serif & sans" : i < 70 ? "Script" : i < 80 ? "World languages" : "Modern & display"),
+  ...(addedFontByName.has(name) ? {
+    source: "Google Fonts",
+    sourceUrl: `https://github.com/google/fonts/tree/main/ofl/${addedFontByName.get(name).slug}`,
+    license: "SIL Open Font License 1.1",
+    licenseUrl: `/fonts/licenses/extra-${addedFontByName.get(name).slug}.txt`,
+  } : {}),
 }));
 export const colorFamilies = [
   ["Olive & ivory", 78, 20],
@@ -559,6 +590,7 @@ export const assets = [
   ...atelierAssets,
   ...galleryAtelierPhotos,
   ...galleryPinterestPhotos,
+  ...extraPhotos,
   ...originalAssets,
 ];
 // Existing websites may reference an archive image removed from the picker.

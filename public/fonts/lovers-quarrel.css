@@ -1,0 +1,8 @@
+/* Lovers Quarrel: SIL Open Font License 1.1; /fonts/licenses/extra-loversquarrel.txt */
+@font-face {
+  font-family: 'Lovers Quarrel';
+  src: url('/fonts/extra/loversquarrel.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}

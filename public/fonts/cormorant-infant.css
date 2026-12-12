@@ -1,0 +1,8 @@
+/* Cormorant Infant: SIL Open Font License 1.1; /fonts/licenses/extra-cormorantinfant.txt */
+@font-face {
+  font-family: 'Cormorant Infant';
+  src: url('/fonts/extra/cormorantinfant.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}

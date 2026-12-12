@@ -1,0 +1,8 @@
+/* Arapey: SIL Open Font License 1.1; /fonts/licenses/extra-arapey.txt */
+@font-face {
+  font-family: 'Arapey';
+  src: url('/fonts/extra/arapey.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
