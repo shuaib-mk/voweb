@@ -3,9 +3,13 @@ import assert from "node:assert/strict";
 import { chromium } from "@playwright/test";
 import { DatabaseSync } from "node:sqlite";
 import { readFile } from "node:fs/promises";
+import { additionalLayouts, additionalLayoutCSS } from "../src/layout-recipes.js";
 import {
   templates,
   sections,
+  layoutNames,
+  heroLayouts,
+  heroVariantLayouts,
   palettes,
   fonts,
   assets,
@@ -27,7 +31,7 @@ async function request(path, body, token) {
 }
 test("catalog has complete, unique configurations and safe original art", () => {
   assert.ok(templates.length >= 572);
-  assert.equal(sections.length, 160);
+  assert.equal(sections.length, 1570);
   assert.equal(palettes.length, 240);
   assert.ok(fonts.length >= 151);
   assert.ok(assets.length >= 1408);
@@ -41,6 +45,24 @@ test("catalog has complete, unique configurations and safe original art", () => 
     assert.ok(fonts.some((f) => f.name === p.font));
   }
   assert.ok(!motifSvg(1, '" onload="alert(1)"').includes('onload="'));
+});
+test("all layout choices resolve to a working section and preserve old hero choices", () => {
+  assert.equal(additionalLayouts.length, 60);
+  assert.equal(new Set(additionalLayouts.map((layout) => layout.name)).size, 60);
+  for (let variant = 20; variant < 80; variant++)
+    assert.ok(additionalLayoutCSS.includes(`.wedding .w-section.v-${variant} .w-panel`));
+  assert.deepEqual(heroVariantLayouts.slice(0, 8), [
+    "botanical", "split", "editorial", "royal",
+    "minimal", "classic", "arch", "coastal",
+  ]);
+  assert.equal(new Set(heroLayouts).size, heroLayouts.length);
+  for (const kind of new Set(sections.map((s) => s.kind))) {
+    const choices = sections.filter((s) => s.kind === kind);
+    assert.equal(choices.length, kind === "hero" ? heroLayouts.length : layoutNames.length + (choices.some((s) => s.curated) ? 3 : 0));
+    assert.deepEqual(choices.filter((s) => !s.curated).map((s) => s.variant), choices.filter((s) => !s.curated).map((_, i) => i));
+    if (kind === "hero")
+      for (const choice of choices) assert.equal(choice.heroLayout, heroVariantLayouts[choice.variant]);
+  }
 });
 test("publishing protects owner keys and RSVPs while guests can respond", async () => {
   const slug = "test-api-" + Date.now();
