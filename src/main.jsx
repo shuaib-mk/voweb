@@ -49,6 +49,8 @@ import {
   palettes,
   fonts,
   assets,
+  assetOptions,
+  designKey,
   catalog,
   libraryCount,
   styleDefinitions,
@@ -296,14 +298,14 @@ function App() {
     setToast("Added to your website. Make it yours.");
   }
   const allEntries = Object.entries(catalog).flatMap(([type, list]) =>
-    list.map((item) => ({ ...item, _type: type })),
+    (list === assets ? assetOptions : list).map((item) => ({ ...item, _type: type })),
   );
   let items =
     page === "Favorites"
       ? allEntries.filter((x) => favorites.includes(x.id))
       : page === "My websites"
         ? projects
-        : (catalog[page] || []).map((x) => ({ ...x, _type: page }));
+        : (catalog[page] === assets ? assetOptions : catalog[page] || []).map((x) => ({ ...x, _type: page }));
   items = items
     .filter((x) =>
       `${x.name} ${x.style || ""} ${x.kind || ""} ${x.couple || ""} ${x.tags?.join(" ") || ""}`
@@ -343,9 +345,7 @@ function App() {
   if (page === "Photos & assets") {
     const groups = new Map();
     for (const asset of items) {
-      const studio = /^studio-(\d+)-\d+$/.exec(asset.id);
-      const motif = /^asset-\d+-(\d+)$/.exec(asset.id);
-      const key = studio ? `studio-${studio[1]}` : motif ? `motif-${motif[1]}` : asset.id;
+      const key = designKey(asset);
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(asset);
     }
@@ -1482,9 +1482,12 @@ function Editor({ project: p, update, onClose, notify }) {
   useEffect(() => {
     setPickerLimit(36);
   }, [picker, search]);
+  const [pickerColors, setPickerColors] = useState({});
   const pickerItems = picker
     ? (catalog[picker] || []).filter((x) =>
-        [x.name, x.kind, x.style, x.body].join(" ").toLowerCase().includes(search.toLowerCase()),
+        (x.variants || [x]).some((option) =>
+          [option.name, option.kind, option.style, option.body].join(" ").toLowerCase().includes(search.toLowerCase()),
+        ),
       )
     : [];
   return (
@@ -2080,7 +2083,9 @@ function Editor({ project: p, update, onClose, notify }) {
             </div>
           )}
           <div className="picker-grid">
-            {pickerItems.slice(0, pickerLimit).map((item) => (
+            {pickerItems.slice(0, pickerLimit).map((design) => {
+              const item = pickerColors[design.id] || design;
+              const card = (
               <button
                 key={item.id}
                 className="picker-card"
@@ -2106,7 +2111,24 @@ function Editor({ project: p, update, onClose, notify }) {
                   <Plus size={14} />
                 </strong>
               </button>
-            ))}
+              );
+              return design.variants ? (
+                <div key={design.id}>
+                  {card}
+                  <select
+                    style={{ width: "100%" }}
+                    aria-label={`Color for ${design.name}`}
+                    value={item.id}
+                    onChange={(event) => {
+                      const option = design.variants.find((v) => v.id === event.target.value);
+                      setPickerColors({ ...pickerColors, [design.id]: option });
+                    }}
+                  >
+                    {design.variants.map((v) => <option key={v.id} value={v.id}>{v.name} {v.color}</option>)}
+                  </select>
+                </div>
+              ) : card;
+            })}
           </div>
           {pickerItems.length > pickerLimit && (
             <div className="picker-note">
