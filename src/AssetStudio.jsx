@@ -118,11 +118,10 @@ export function DecorEditor({ project: p, update, onBrowse }) {
   return (
     <div className="decor-editor">
       <div className="editor-section-title">
-        <span className="eyebrow">THE LITTLE THINGS ARE THE BIG THINGS</span>
-        <h2>A little extra lovely.</h2>
+        <span className="eyebrow">04　 /　 DECOR</span>
+        <h2>Finishing touches</h2>
         <p>
-          Layer flowers, ribbons, and details wherever your story needs a little
-          magic.
+          Add flowers, ribbons and artwork to your page.
         </p>
       </div>
       <button
