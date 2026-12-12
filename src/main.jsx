@@ -65,6 +65,10 @@ import { additionalLayouts, compositions, treatments } from "./layout-recipes.js
 import "./styles.css";
 import "./motion.css";
 import { useMotionReveals } from "./motion.js";
+import "./studio.css";
+import "./stationery.css";
+import { Chapter, Cover, FontPreview } from "./Studio.jsx";
+import { byHeading, moods } from "./typography.js";
 import {
   AssetVisual,
   StudioBanner,
@@ -232,6 +236,7 @@ function SectionThumb({ item }) {
   );
 }
 function App() {
+  useFont("Instrument Serif");
   useMotionReveals();
   const [page, setPage] = useState(
       location.hash === "#assets" ? "Photos & assets" : "Templates",
@@ -283,6 +288,7 @@ function App() {
   function navigate(name) {
     window.scrollTo({ top: 0, behavior: "instant" });
     setPage(name);
+    setFilterOpen(false);
     setQuery("");
     setCategory("All styles");
     setMobileNav(false);
@@ -418,7 +424,7 @@ function App() {
       </>
     );
   return (
-    <div className="app">
+    <div className="app stationery">
       <aside className={`sidebar ${mobileNav ? "open" : ""}`}>
         <button
           className="brand-button"
@@ -427,9 +433,9 @@ function App() {
         >
           <Logo />
         </button>
-        <div className="sidebar-intro">YOUR FOREVER STARTS HERE</div>
+        <div className="sidebar-intro">WEDDING STUDIO</div>
         <nav>
-          <span className="nav-label">CREATE & EXPLORE</span>
+          <span className="nav-label">DESIGN LIBRARY</span>
           {tabs.map((name) => {
             const Icon = icons[name];
             return (
@@ -447,7 +453,7 @@ function App() {
             );
           })}
           <div className="nav-divider" />
-          <span className="nav-label">YOUR LITTLE CORNER</span>
+          <span className="nav-label">WORKSPACE</span>
           {["My websites", "Favorites"].map((name) => {
             const Icon = icons[name];
             return (
@@ -469,33 +475,23 @@ function App() {
           })}
         </nav>
         <div className="sidebar-bottom">
-          <div className="free-card">
-            <span className="free-heart">
-              <Heart size={18} />
-            </span>
-            <h4>
-              Love is for everyone.
-              <br />
-              So is everything here.
-            </h4>
-            <p>
-              No upgrades. No fine print.
-              <br />
-              Just your happily ever after.
-            </p>
-            <span>
-              100% FREE, ALWAYS <Sparkles size={11} />
-            </span>
-          </div>
+          {projects[0] ? (
+            <button className="resume" onClick={() => {setMobileNav(false); setEditing(projects[0]);}}>
+              <span>OPEN PROJECT <ArrowUpRight size={15}/></span>
+              <strong>{projects[0].couple}</strong>
+            </button>
+          ) : (
+            <button className="resume" onClick={() => navigate("Photos & assets")}>
+              <span>THE ART COLLECTION <ArrowUpRight size={15}/></span>
+              <strong>Florals &amp; details</strong>
+            </button>
+          )}
           <button
             className="help-link"
             onClick={() => setModal({ type: "help" })}
           >
-            <HelpCircle size={17} /> A little help <ArrowUpRight size={14} />
+            <HelpCircle size={17} /> Help center <ArrowUpRight size={14} />
           </button>
-          <p className="sidebar-foot">
-            Made for love, not profit. <Heart size={10} />
-          </p>
         </div>
       </aside>
       {mobileNav && (
@@ -515,149 +511,37 @@ function App() {
             >
               <Menu size={20} />
             </button>
-            <span>Design library</span>
-            <ChevronRight size={13} />
-            <strong>{page}</strong>
+            <button className="wordmark" onClick={() => navigate("Templates")} aria-label="Voweb home">
+              <Logo />
+            </button>
           </div>
+          <nav className="mast-links" aria-label="Design library">
+            {tabs.map(name => (
+              <button key={name} aria-current={page === name ? "page" : undefined} onClick={() => navigate(name)}>
+                {name}
+              </button>
+            ))}
+          </nav>
           <div className="top-actions">
-            <span className="free-badge">
-              <span /> Everything is free
-            </span>
+            <button className="mast-help" aria-label="Help center" onClick={() => setModal({ type: "help" })}><HelpCircle size={18}/></button>
+            <button className="saved-link" onClick={() => navigate("Favorites")} aria-label="View saved designs" title="Favorites">
+              <Heart size={19} fill={favorites.length ? "currentColor" : "none"}/>
+              {favorites.length > 0 && <sup>{favorites.length}</sup>}
+            </button>
+            <button className="projects-link" onClick={() => navigate("My websites")}>My websites</button>
             <button
               className="primary small"
               onClick={() => setModal({ type: "create" })}
             >
-              Create your website <Plus size={15} />
-            </button>
-            <button
-              className="avatar"
-              onClick={() => navigate("My websites")}
-              aria-label="Your websites"
-            >
-              Y
+              <Plus size={16} /> Create website
             </button>
           </div>
         </header>
-        <main className="main-content">
-          <div className="page-heading">
-            <div>
-              <div className="eyebrow">A LITTLE PLACE FOR YOUR FOREVER</div>
-              <h1>
-                {page === "Templates"
-                  ? "Your love. Your story. Your website."
-                  : page === "My websites"
-                    ? "Your happily ever after, in progress."
-                    : page === "Favorites"
-                      ? "A collection close to your heart."
-                      : page === "Sections"
-                        ? "Little details. Endless possibilities."
-                        : page === "Color palettes"
-                          ? "Find your kind of color."
-                          : page === "Typography"
-                            ? "Words, beautifully dressed."
-                            : "The finishing touches, all here."}
-              </h1>
-              <p>
-                {page === "Templates"
-                  ? "Start with something beautiful. Make it unmistakably you."
-                  : page === "My websites"
-                    ? "Pick up where you left off. Every little detail is saved on this browser."
-                    : page === "Favorites"
-                      ? "All the things you love, saved in one beautiful place."
-                      : "Mix, match, and make it yours. Every design is yours to use, for free."}
-              </p>
-            </div>
-            <Art index={2} color="#bcc6a8" className="tiny-flower" />
-          </div>
-          {page === "Templates" && (
-            <section className="hero-banner">
-              <div className="hero-copy">
-                <span className="hero-label">
-                  <span /> MADE FOR YOUR KIND OF LOVE
-                </span>
-                <h2>
-                  A beautiful beginning.
-                  <br />
-                  <em>Without a price tag.</em>
-                </h2>
-                <p>
-                  Thoughtfully designed wedding websites.
-                  <br />
-                  Every template. Every feature. Forever free.
-                </p>
-                <button
-                  className="primary"
-                  onClick={() =>
-                    document
-                      .getElementById("collection")
-                      .scrollIntoView({ behavior: "smooth", block: "start" })
-                  }
-                >
-                  Find your perfect template <ArrowRight size={16} />
-                </button>
-                <div className="hero-proof">
-                  <span className="mini-avatars">
-                    <img src={photos[1].url} alt="" />
-                    <img src={photos[7].url} alt="" />
-                    <img src={photos[10].url} alt="" />
-                  </span>
-                  <span>For every couple. For every kind of forever.</span>
-                </div>
-              </div>
-              <div className="hero-visual">
-                <img
-                  className="hero-bg"
-                  src={photos[2].url}
-                  alt="A romantic garden wedding table with flowers"
-                />
-                <div className="hero-shade" />
-                <div className="hero-website">
-                  <div className="hero-mini-nav">
-                    O & J <span>OUR STORY　 THE DAY　 RSVP</span>
-                  </div>
-                  <Art index={1} className="hero-branch" />
-                  <span className="eyebrow">THE BEGINNING OF FOREVER</span>
-                  <h3>
-                    Olivia <i>&</i> James
-                  </h3>
-                  <p>Some things are meant to be.</p>
-                  <img
-                    src={photos[1].url}
-                    alt="A couple celebrating their wedding"
-                  />
-                  <span className="hero-mini-date">
-                    JUNE 21, 2027 · LAKE COMO, ITALY
-                  </span>
-                  <span className="hero-mini-button">WE SAVED YOU A SEAT</span>
-                </div>
-                <div className="floating-note">
-                  <span>♡</span> A website as lovely as your story.
-                </div>
-                <span className="hero-caption">
-                  THE OLIVE & IVORY COLLECTION
-                </span>
-              </div>
-            </section>
-          )}
-          {page === "Templates" && (
-            <div className="library-stats motion-reveal">
-              <span>
-                <LayoutGrid size={15} />
-                <b>{templates.length}</b> complete templates
-              </span>
-              <span>
-                <Layers size={15} />
-                <b>{sections.length}</b> flexible sections
-              </span>
-              <span>
-                <Palette size={15} />
-                <b>{libraryCount.toLocaleString()}</b> creative possibilities
-              </span>
-              <span>
-                <Heart size={15} />
-                <b>Zero</b> paywalls. Ever.
-              </span>
-            </div>
+        <main className="main-content" key={page}>
+          {page === "Templates" ? (
+            <Cover onPreview={(template) => setModal({ type: "preview", template })} />
+          ) : (
+            <Chapter page={page} />
           )}
           {page === "Photos & assets" && (
             <>
@@ -671,45 +555,17 @@ function App() {
               <AssetCollections selected={category} onSelect={setCategory} />
             </>
           )}
-          {page === "Templates" && (
-            <button
-              className="studio-announcement"
-              onClick={() => navigate("Photos & assets")}
-            >
-              ✿ New: {studioCount} floral artworks, bows & romantic backgrounds{" "}
-              <ArrowRight size={15} />
-            </button>
-          )}
           {isLibrary && (
             <>
-              <div className="library-tabs motion-reveal" id="collection" key={page}>
-                {tabs.map((name) => {
-                  const Icon = icons[name];
-                  return (
-                    <button
-                      className={page === name ? "selected" : ""}
-                      key={name}
-                      onClick={() => navigate(name)}
-                    >
-                      <Icon size={16} />
-                      {name}
-                      <span>{catalog[name].length}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <div id="collection" />
               <div className="collection-heading motion-reveal" key={page}>
                 <h2>
                   {page === "Templates"
-                    ? "Find the one."
+                    ? "The template collection"
                     : page === "Favorites"
                       ? "Your saved favorites"
                       : `Explore ${page.toLowerCase()}`}{" "}
-                  <span>
-                    {page === "Templates"
-                      ? "A template for every kind of “I do”."
-                      : `${items.length} beautiful ways to make it yours.`}
-                  </span>
+                  <span aria-live="polite">{items.length.toLocaleString()}</span>
                 </h2>
                 <div className="collection-tools">
                   <label className="search">
@@ -733,13 +589,16 @@ function App() {
                       </button>
                     )}
                   </label>
-                  <button
-                    className={`filter-button ${filterOpen ? "on" : ""}`}
-                    onClick={() => setFilterOpen(!filterOpen)}
-                    aria-label="Filter layouts"
-                  >
-                    <SlidersHorizontal size={17} />
-                  </button>
+                  {["Templates","Sections"].includes(page) && (
+                    <button
+                      className={`filter-button ${filterOpen || layoutFilter !== "All layouts" ? "on" : ""}`}
+                      onClick={() => setFilterOpen(!filterOpen)}
+                      aria-label="Filter layouts"
+                      aria-expanded={filterOpen}
+                    >
+                      <SlidersHorizontal size={17} />
+                    </button>
+                  )}
                 </div>
               </div>
               <div className="filter-row">
@@ -767,11 +626,12 @@ function App() {
                         ]
                       : page === "Photos & assets"
                         ? ["All styles", ...assetCategories]
-                        : ["All styles"]
+                        : page === "Typography" ? ["All styles", ...moods] : ["All styles"]
                   ).map((name) => (
                     <button
                       key={name}
                       className={category === name ? "selected" : ""}
+                      aria-pressed={category === name}
                       onClick={() => setCategory(name)}
                     >
                       {name === "All styles" && <Sparkles size={12} />}{" "}
@@ -834,6 +694,20 @@ function App() {
                   </select>
                 </label>
               </div>
+              {(category !== "All styles" || layoutFilter !== "All layouts") && (
+                <div className="active-filters">
+                  {category !== "All styles" && (
+                    <button onClick={() => setCategory("All styles")} aria-label={`Remove ${category} filter`}>
+                      {category} <X size={14}/>
+                    </button>
+                  )}
+                  {layoutFilter !== "All layouts" && (
+                    <button onClick={() => setLayoutFilter("All layouts")} aria-label={`Remove ${layoutFilter} layout`}>
+                      {layoutFilter} <X size={14}/>
+                    </button>
+                  )}
+                </div>
+              )}
               {filterOpen && (
                 <div className="filter-panel">
                   <span>Layout</span>
@@ -1215,7 +1089,7 @@ function App() {
                 {templates.length}
                 template configurations across 32 wedding styles and {heroLayouts.length} hero layouts,
                 {sections.length} sections across 20 content types and {layoutNames.length} section layouts, 240 palettes,
-                80 Google Fonts, and {assets.length} photos and artworks including{" "}
+                {fonts.length} Google Fonts, and {assets.length} photos and artworks including{" "}
                 {studioCount} studio and sourced decorative pieces.
               </p>
               <p>
@@ -1225,8 +1099,7 @@ function App() {
               </p>
               <p>
                 Photography is served by Unsplash, Pexels, and Pinterest. Each photo in the
-                library includes a source link. Fonts are served by Google
-                Fonts. Original Voweb artwork is free to use in your wedding
+                library includes a source link. We host the fonts locally. Original Voweb artwork is free to use in your wedding
                 website.
               </p>
               <p>
@@ -1251,18 +1124,6 @@ function App() {
           {toast}
         </div>
       )}
-    </div>
-  );
-}
-function FontPreview({ item }) {
-  useFont(item.name);
-  return (
-    <div
-      className="font-preview"
-      style={{ fontFamily: `"${item.name}",serif` }}
-    >
-      <span>Aa</span>
-      <p>The beginning of forever.</p>
     </div>
   );
 }
@@ -1646,7 +1507,7 @@ function Editor({ project: p, update, onClose, notify }) {
   }, [picker, search]);
   const pickerItems = picker
     ? (catalog[picker] || []).filter((x) =>
-        (x.name + " " + x.kind).toLowerCase().includes(search.toLowerCase()),
+        [x.name, x.kind, x.style, x.body].join(" ").toLowerCase().includes(search.toLowerCase()),
       )
     : [];
   return (
@@ -1683,12 +1544,14 @@ function Editor({ project: p, update, onClose, notify }) {
       <div className="editor-body">
         <aside className="editor-panel">
           <div className="editor-tabs">
-            {["Details", "Sections", "Design", "Decor", "RSVPs"].map((t) => (
+            {Object.entries({ Details: BookOpen, Sections: Layers, Design: Palette, Decor: Leaf, RSVPs: Mail }).map(([t, Icon]) => (
               <button
                 key={t}
                 className={tab === t ? "selected" : ""}
+                aria-pressed={tab === t}
                 onClick={() => setTab(t)}
               >
+                <Icon size={16} strokeWidth={1.6} aria-hidden="true" />
                 {t}
               </button>
             ))}
@@ -1699,7 +1562,7 @@ function Editor({ project: p, update, onClose, notify }) {
                 <div className="editor-section-title">
                   <span className="eyebrow">LET’S TELL YOUR STORY</span>
                   <h2>The two of you.</h2>
-                  <p>Every change appears right beside you.</p>
+                  <p>Your changes save automatically on this device.</p>
                 </div>
                 {[
                   ["couple", "Your names", "text"],
@@ -1960,7 +1823,7 @@ function Editor({ project: p, update, onClose, notify }) {
                       setSearch("");
                     }}
                   >
-                    Explore 80 <ArrowRight size={13} />
+                    Explore {fonts.length} <ArrowRight size={13} />
                   </button>
                 </h4>
                 <button
@@ -1971,7 +1834,7 @@ function Editor({ project: p, update, onClose, notify }) {
                   }}
                   style={{ fontFamily: `"${p.font}",serif` }}
                 >
-                  Aa <span>{p.font}</span>
+                  Aa <span>{p.font}{byHeading.has(p.font) && ` + ${byHeading.get(p.font).body}`}</span>
                   <ChevronDown size={16} />
                 </button>
                 <label className="field">
@@ -2217,6 +2080,15 @@ function Editor({ project: p, update, onClose, notify }) {
               />
             </label>
           </div>
+          {picker === "Typography" && (
+            <div className="type-moods">
+              {["", ...moods].map(mood => (
+                <button key={mood} aria-pressed={search === mood} onClick={() => setSearch(mood)}>
+                  {mood || "All fonts"}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="picker-grid">
             {pickerItems.slice(0, pickerLimit).map((item) => (
               <button
@@ -2231,7 +2103,7 @@ function Editor({ project: p, update, onClose, notify }) {
                     ))}
                   </div>
                 ) : picker === "Typography" ? (
-                  <span className="picker-font">{item.name}</span>
+                  <FontPreview item={item} couple={p.couple} />
                 ) : picker === "Sections" ? (
                   <SectionThumb item={item} />
                 ) : item.url ? (

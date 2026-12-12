@@ -1,3 +1,4 @@
+import { pairings } from "./typography.js";
 import studioAssets from "./studio-assets.json" with { type: "json" };
 import commonsArt from "./commons-art.json" with { type: "json" };
 import approvedCutouts from "./approved-cutouts.json" with { type: "json" };
@@ -101,7 +102,7 @@ export const atelierPhotos = [
   url: assetUrl(`/photos/curated-${id.replace("unsplash-", "")}.jpg`),
   kind: "Photography",
 }));
-export const fontNames = [
+const originalFonts = [
   "Cormorant Garamond",
   "Playfair Display",
   "Lora",
@@ -193,11 +194,12 @@ export const fontNames = [
   "Roboto",
   "Space Grotesk",
 ];
-export const fonts = fontNames.map((name, i) => ({
+export const fontNames = [...originalFonts, ...pairings.map(({ name }) => name)];
+export const fonts = originalFonts.map((name, i) => ({
   id: `font-${i}`,
   name,
   kind: i < 53 ? "Serif & sans" : i < 70 ? "Script" : i < 80 ? "World languages" : "Modern & display",
-}));
+})).concat(pairings);
 export const colorFamilies = [
   ["Olive & ivory", 78, 20],
   ["Sage garden", 105, 18],
@@ -414,7 +416,7 @@ export const templates = Array.from({ length: editionNames.length }, (_, v) =>
       couple,
       image: photos[(img + v) % photos.length].url,
       palette: palettes[(pal + v * 2) % palettes.length],
-      font: fontNames[([0, 10, 6, 8, 4, 3, 1, 2, 12, 13, 5, 11, 7, 9, 22, 34][i % 16] + v * 2) % fontNames.length],
+      font: fontNames[([0, 10, 6, 8, 4, 3, 1, 2, 12, 13, 5, 11, 7, 9, 22, 34][i % 16] + v * 2) % originalFonts.length],
       layout: v === 0 ? layout : heroLayouts[(i + v * 3) % heroLayouts.length],
       variant: v,
       decorations: [{id:`template-decor-${i}-${v}`,assetId:`studio-${[0,18,24,28,50,51,52,62,64,67,68,69][(i+v)%12]}-${v%12}`,scope:"hero",position:v%2?"bottom-left":"top-right",size:25+(v%4)*6,opacity:.82,rotation:0,flip:false}],
@@ -992,7 +994,7 @@ export const catalog = {
   Templates: templates,
   Sections: sections,
   "Color palettes": palettes,
-  Typography: fonts,
+  Typography: [...pairings, ...fonts.filter((font) => !font.body)],
   "Photos & assets": assets,
 };
 export const libraryCount = Object.values(catalog).reduce(
