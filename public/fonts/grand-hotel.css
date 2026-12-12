@@ -1,0 +1,8 @@
+/* @fontsource/grand-hotel · OFL-1.1 */
+@font-face {
+  font-family: 'Grand Hotel';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/grand-hotel.woff2') format('woff2');
+}

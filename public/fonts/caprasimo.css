@@ -1,0 +1,8 @@
+/* @fontsource/caprasimo · OFL-1.1 */
+@font-face {
+  font-family: 'Caprasimo';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/caprasimo.woff2') format('woff2');
+}

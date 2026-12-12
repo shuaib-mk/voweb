@@ -1,0 +1,8 @@
+/* @fontsource/baumans · OFL-1.1 */
+@font-face {
+  font-family: 'Baumans';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/baumans.woff2') format('woff2');
+}
