@@ -2,6 +2,9 @@ import studioAssets from "./studio-assets.json" with { type: "json" };
 import commonsArt from "./commons-art.json" with { type: "json" };
 import approvedCutouts from "./approved-cutouts.json" with { type: "json" };
 import existingCutouts from "./existing-cutouts.json" with { type: "json" };
+import atelierAssets from "./atelier-assets.json" with { type: "json" };
+import galleryAtelierPhotos from "./atelier-photos.json" with { type: "json" };
+import galleryPinterestPhotos from "./pinterest-photos.json" with { type: "json" };
 import { studioDirections } from "./studio-collection.js";
 export const assetUrl = (path) => path;
 export const photo = (id, w = 1200) =>
@@ -162,11 +165,21 @@ export const fontNames = [
   "Noto Nastaliq Urdu",
   "Noto Serif Hebrew",
   "Amiri",
+  "Barlow Condensed",
+  "Bebas Neue",
+  "DM Mono",
+  "Eczar",
+  "Fraunces",
+  "IBM Plex Sans",
+  "Lato",
+  "Oswald",
+  "Roboto",
+  "Space Grotesk",
 ];
 export const fonts = fontNames.map((name, i) => ({
   id: `font-${i}`,
   name,
-  kind: i < 53 ? "Serif & sans" : i < 70 ? "Script" : "World languages",
+  kind: i < 53 ? "Serif & sans" : i < 70 ? "Script" : i < 80 ? "World languages" : "Modern & display",
 }));
 export const colorFamilies = [
   ["Olive & ivory", 78, 20],
@@ -543,6 +556,9 @@ export const assets = [
   ...studioAssets
     .filter((a) => a.kind !== "Vintage botanicals")
     .map((a) => ({ ...a, url: assetUrl(a.url) })),
+  ...atelierAssets,
+  ...galleryAtelierPhotos,
+  ...galleryPinterestPhotos,
   ...originalAssets,
 ];
 // Existing websites may reference an archive image removed from the picker.
