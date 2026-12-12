@@ -176,6 +176,9 @@ function TemplateThumb({ item, large = false }) {
       ) : (
         <>
           <img className="thumb-photo" src={item.image} alt="" loading="lazy" />
+          {["diptych-cover", "archive"].includes(item.layout) && item.gallery?.[0] && (
+            <img className="thumb-photo thumb-photo-secondary" src={item.gallery[0]} alt="" loading="lazy" />
+          )}
           <div className="thumb-content">
             <span className="thumb-kicker">THE BEGINNING OF FOREVER</span>
             <h3>{item.couple}</h3>
@@ -283,6 +286,7 @@ function App() {
   function navigate(name) {
     window.scrollTo({ top: 0, behavior: "instant" });
     setPage(name);
+    setFilterOpen(false);
     setQuery("");
     setCategory("All styles");
     setMobileNav(false);
@@ -427,9 +431,9 @@ function App() {
         >
           <Logo />
         </button>
-        <div className="sidebar-intro">YOUR FOREVER STARTS HERE</div>
+        <div className="sidebar-intro">WEDDING STUDIO</div>
         <nav>
-          <span className="nav-label">CREATE & EXPLORE</span>
+          <span className="nav-label">DESIGN LIBRARY</span>
           {tabs.map((name) => {
             const Icon = icons[name];
             return (
@@ -447,7 +451,7 @@ function App() {
             );
           })}
           <div className="nav-divider" />
-          <span className="nav-label">YOUR LITTLE CORNER</span>
+          <span className="nav-label">WORKSPACE</span>
           {["My websites", "Favorites"].map((name) => {
             const Icon = icons[name];
             return (
@@ -469,33 +473,23 @@ function App() {
           })}
         </nav>
         <div className="sidebar-bottom">
-          <div className="free-card">
-            <span className="free-heart">
-              <Heart size={18} />
-            </span>
-            <h4>
-              Love is for everyone.
-              <br />
-              So is everything here.
-            </h4>
-            <p>
-              No upgrades. No fine print.
-              <br />
-              Just your happily ever after.
-            </p>
-            <span>
-              100% FREE, ALWAYS <Sparkles size={11} />
-            </span>
-          </div>
+          {projects[0] ? (
+            <button className="resume" onClick={() => {setMobileNav(false); setEditing(projects[0]);}}>
+              <span>OPEN PROJECT <ArrowUpRight size={15}/></span>
+              <strong>{projects[0].couple}</strong>
+            </button>
+          ) : (
+            <button className="resume" onClick={() => navigate("Photos & assets")}>
+              <span>THE ART COLLECTION <ArrowUpRight size={15}/></span>
+              <strong>Florals &amp; details</strong>
+            </button>
+          )}
           <button
             className="help-link"
             onClick={() => setModal({ type: "help" })}
           >
-            <HelpCircle size={17} /> A little help <ArrowUpRight size={14} />
+            <HelpCircle size={17} /> Help center <ArrowUpRight size={14} />
           </button>
-          <p className="sidebar-foot">
-            Made for love, not profit. <Heart size={10} />
-          </p>
         </div>
       </aside>
       {mobileNav && (
@@ -515,31 +509,25 @@ function App() {
             >
               <Menu size={20} />
             </button>
+            <div className="mobile-brand"><Logo /></div>
             <span>Design library</span>
             <ChevronRight size={13} />
             <strong>{page}</strong>
           </div>
           <div className="top-actions">
-            <span className="free-badge">
-              <span /> Everything is free
-            </span>
+            <button className="saved-link" onClick={() => navigate("Favorites")} aria-label="View saved designs">
+              <Heart size={17} fill={favorites.length ? "currentColor" : "none"}/> <span>Saved{favorites.length ? " ("+favorites.length+")" : ""}</span>
+            </button>
             <button
               className="primary small"
               onClick={() => setModal({ type: "create" })}
             >
               Create your website <Plus size={15} />
             </button>
-            <button
-              className="avatar"
-              onClick={() => navigate("My websites")}
-              aria-label="Your websites"
-            >
-              Y
-            </button>
           </div>
         </header>
         <main className="main-content" key={page}>
-          {page === "Templates" ? <Cover /> : (
+          {page === "Templates" ? <Cover onPreview={(template) => setModal({ type: "preview", template })} /> : (
           <div className="page-heading">
             <div>
               <div className="eyebrow">A LITTLE PLACE FOR YOUR FOREVER</div>
@@ -567,26 +555,6 @@ function App() {
             <Art index={2} color="#bcc6a8" className="tiny-flower" />
           </div>
           )}
-          {page === "Templates" && (
-            <div className="library-stats motion-reveal">
-              <span>
-                <LayoutGrid size={15} />
-                <b>{templates.length}</b> complete templates
-              </span>
-              <span>
-                <Layers size={15} />
-                <b>{sections.length}</b> flexible sections
-              </span>
-              <span>
-                <Palette size={15} />
-                <b>{libraryCount.toLocaleString()}</b> creative possibilities
-              </span>
-              <span>
-                <Heart size={15} />
-                <b>Zero</b> paywalls. Ever.
-              </span>
-            </div>
-          )}
           {page === "Photos & assets" && (
             <>
               <StudioBanner
@@ -599,45 +567,17 @@ function App() {
               <AssetCollections selected={category} onSelect={setCategory} />
             </>
           )}
-          {page === "Templates" && (
-            <button
-              className="studio-announcement"
-              onClick={() => navigate("Photos & assets")}
-            >
-              ✿ New: {studioCount} floral artworks, bows & romantic backgrounds{" "}
-              <ArrowRight size={15} />
-            </button>
-          )}
           {isLibrary && (
             <>
-              <div className="library-tabs motion-reveal" id="collection" key={page}>
-                {tabs.map((name) => {
-                  const Icon = icons[name];
-                  return (
-                    <button
-                      className={page === name ? "selected" : ""}
-                      key={name}
-                      onClick={() => navigate(name)}
-                    >
-                      <Icon size={16} />
-                      {name}
-                      <span>{catalog[name].length}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <div id="collection" />
               <div className="collection-heading motion-reveal" key={page}>
                 <h2>
                   {page === "Templates"
-                    ? "Find the one."
+                    ? "Wedding templates"
                     : page === "Favorites"
                       ? "Your saved favorites"
                       : `Explore ${page.toLowerCase()}`}{" "}
-                  <span>
-                    {page === "Templates"
-                      ? "A template for every kind of “I do”."
-                      : `${items.length} beautiful ways to make it yours.`}
-                  </span>
+                  <span aria-live="polite">{items.length.toLocaleString()}</span>
                 </h2>
                 <div className="collection-tools">
                   <label className="search">
@@ -661,13 +601,16 @@ function App() {
                       </button>
                     )}
                   </label>
-                  <button
-                    className={`filter-button ${filterOpen ? "on" : ""}`}
-                    onClick={() => setFilterOpen(!filterOpen)}
-                    aria-label="Filter layouts"
-                  >
-                    <SlidersHorizontal size={17} />
-                  </button>
+                  {["Templates","Sections"].includes(page) && (
+                    <button
+                      className={`filter-button ${filterOpen || layoutFilter !== "All layouts" ? "on" : ""}`}
+                      onClick={() => setFilterOpen(!filterOpen)}
+                      aria-label="Filter layouts"
+                      aria-expanded={filterOpen}
+                    >
+                      <SlidersHorizontal size={17} />
+                    </button>
+                  )}
                 </div>
               </div>
               <div className="filter-row">
@@ -700,6 +643,7 @@ function App() {
                     <button
                       key={name}
                       className={category === name ? "selected" : ""}
+                      aria-pressed={category === name}
                       onClick={() => setCategory(name)}
                     >
                       {name === "All styles" && <Sparkles size={12} />}{" "}
@@ -762,6 +706,20 @@ function App() {
                   </select>
                 </label>
               </div>
+              {(category !== "All styles" || layoutFilter !== "All layouts") && (
+                <div className="active-filters">
+                  {category !== "All styles" && (
+                    <button onClick={() => setCategory("All styles")} aria-label={`Remove ${category} filter`}>
+                      {category} <X size={14}/>
+                    </button>
+                  )}
+                  {layoutFilter !== "All layouts" && (
+                    <button onClick={() => setLayoutFilter("All layouts")} aria-label={`Remove ${layoutFilter} layout`}>
+                      {layoutFilter} <X size={14}/>
+                    </button>
+                  )}
+                </div>
+              )}
               {filterOpen && (
                 <div className="filter-panel">
                   <span>Layout</span>
@@ -1602,6 +1560,7 @@ function Editor({ project: p, update, onClose, notify }) {
               <button
                 key={t}
                 className={tab === t ? "selected" : ""}
+                aria-pressed={tab === t}
                 onClick={() => setTab(t)}
               >
                 {t}
@@ -1614,7 +1573,7 @@ function Editor({ project: p, update, onClose, notify }) {
                 <div className="editor-section-title">
                   <span className="eyebrow">LET’S TELL YOUR STORY</span>
                   <h2>The two of you.</h2>
-                  <p>Every change appears right beside you.</p>
+                  <p>Your changes save automatically on this device.</p>
                 </div>
                 {[
                   ["couple", "Your names", "text"],
@@ -1896,7 +1855,7 @@ function Editor({ project: p, update, onClose, notify }) {
                     onChange={(e) =>
                       update({
                         ...p,
-                        layout: [...heroLayouts.slice(0, 16), "folio", "cinema", "chapel", "ribbon"].includes(e.target.value) ? e.target.value : "botanical",
+                        layout: [...heroLayouts.slice(0, 16), "folio", "cinema", "chapel", "ribbon", "coverline", "diptych-cover", "terrace", "silver-screen", "notebook", "archive"].includes(e.target.value) ? e.target.value : "botanical",
                         sections: p.sections.map((s) =>
                           s.kind === "hero"
                             ? { ...s, ...storedSectionChoice(sections.find((item) => item.kind === "hero" && item.heroLayout === e.target.value)), id: s.id }

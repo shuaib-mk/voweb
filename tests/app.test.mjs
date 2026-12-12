@@ -31,7 +31,7 @@ async function request(path, body, token) {
 }
 test("catalog has complete, unique configurations and safe original art", () => {
   assert.ok(templates.length >= 572);
-  assert.equal(sections.length, 1570);
+  assert.equal(sections.length, 1544 + heroLayouts.length);
   assert.equal(palettes.length, 240);
   assert.ok(fonts.length >= 151);
   assert.ok(assets.length >= 1408);
@@ -148,11 +148,17 @@ test(
       await page
         .getByRole("heading", { name: "Your love. Your story. Your website." })
         .waitFor();
+      await page.getByLabel("Next photo").click();
+      await page.getByRole("button", { name: /Midnight Cinema/ }).first().click();
+      await page.getByRole("button", { name: "Make this one yours" }).waitFor();
+      await page.getByRole("button", { name: "Close dialog" }).click();
       await page.getByRole("button", { name: "Indian", exact: true }).click();
       assert.ok((await page.locator(".template-card").count()) >= 4);
       await page
         .getByRole("button", { name: "All styles", exact: true })
         .click();
+      await page.getByRole("button", { name: "Indian", exact: true }).click();
+      await page.getByLabel("Remove Indian filter").click();
       await page.getByLabel("Search library").fill("Olive &");
       assert.ok((await page.locator(".template-card").count()) >= 4);
       await page.getByLabel("Clear search").click();
