@@ -66,7 +66,8 @@ import "./styles.css";
 import "./motion.css";
 import { useMotionReveals } from "./motion.js";
 import "./studio.css";
-import { Cover, FontPreview } from "./Studio.jsx";
+import "./stationery.css";
+import { Chapter, Cover, FontPreview } from "./Studio.jsx";
 import { byHeading, moods } from "./typography.js";
 import {
   AssetVisual,
@@ -235,6 +236,7 @@ function SectionThumb({ item }) {
   );
 }
 function App() {
+  useFont("Instrument Serif");
   useMotionReveals();
   const [page, setPage] = useState(
       location.hash === "#assets" ? "Photos & assets" : "Templates",
@@ -422,7 +424,7 @@ function App() {
       </>
     );
   return (
-    <div className="app">
+    <div className="app stationery">
       <aside className={`sidebar ${mobileNav ? "open" : ""}`}>
         <button
           className="brand-button"
@@ -509,51 +511,37 @@ function App() {
             >
               <Menu size={20} />
             </button>
-            <div className="mobile-brand"><Logo /></div>
-            <span>Design library</span>
-            <ChevronRight size={13} />
-            <strong>{page}</strong>
-          </div>
-          <div className="top-actions">
-            <button className="saved-link" onClick={() => navigate("Favorites")} aria-label="View saved designs">
-              <Heart size={17} fill={favorites.length ? "currentColor" : "none"}/> <span>Saved{favorites.length ? " ("+favorites.length+")" : ""}</span>
+            <button className="wordmark" onClick={() => navigate("Templates")} aria-label="Voweb home">
+              <Logo />
             </button>
+          </div>
+          <nav className="mast-links" aria-label="Design library">
+            {tabs.map(name => (
+              <button key={name} aria-current={page === name ? "page" : undefined} onClick={() => navigate(name)}>
+                {name}
+              </button>
+            ))}
+          </nav>
+          <div className="top-actions">
+            <button className="mast-help" aria-label="Help center" onClick={() => setModal({ type: "help" })}><HelpCircle size={18}/></button>
+            <button className="saved-link" onClick={() => navigate("Favorites")} aria-label="View saved designs" title="Favorites">
+              <Heart size={19} fill={favorites.length ? "currentColor" : "none"}/>
+              {favorites.length > 0 && <sup>{favorites.length}</sup>}
+            </button>
+            <button className="projects-link" onClick={() => navigate("My websites")}>My websites</button>
             <button
               className="primary small"
               onClick={() => setModal({ type: "create" })}
             >
-              Create your website <Plus size={15} />
+              <Plus size={16} /> Create website
             </button>
           </div>
         </header>
         <main className="main-content" key={page}>
-          {page === "Templates" ? <Cover onPreview={(template) => setModal({ type: "preview", template })} /> : (
-          <div className="page-heading">
-            <div>
-              <div className="eyebrow">A LITTLE PLACE FOR YOUR FOREVER</div>
-              <h1>
-                {page === "My websites"
-                    ? "Your happily ever after, in progress."
-                    : page === "Favorites"
-                      ? "A collection close to your heart."
-                      : page === "Sections"
-                        ? "Little details. Endless possibilities."
-                        : page === "Color palettes"
-                          ? "Find your kind of color."
-                          : page === "Typography"
-                            ? "Words, beautifully dressed."
-                            : "The finishing touches, all here."}
-              </h1>
-              <p>
-                {page === "My websites"
-                    ? "Pick up where you left off. Every little detail is saved on this browser."
-                    : page === "Favorites"
-                      ? "All the things you love, saved in one beautiful place."
-                      : "Mix, match, and make it yours. Every design is yours to use, for free."}
-              </p>
-            </div>
-            <Art index={2} color="#bcc6a8" className="tiny-flower" />
-          </div>
+          {page === "Templates" ? (
+            <Cover onPreview={(template) => setModal({ type: "preview", template })} />
+          ) : (
+            <Chapter page={page} />
           )}
           {page === "Photos & assets" && (
             <>
@@ -573,7 +561,7 @@ function App() {
               <div className="collection-heading motion-reveal" key={page}>
                 <h2>
                   {page === "Templates"
-                    ? "Wedding templates"
+                    ? "The template collection"
                     : page === "Favorites"
                       ? "Your saved favorites"
                       : `Explore ${page.toLowerCase()}`}{" "}
@@ -1556,13 +1544,14 @@ function Editor({ project: p, update, onClose, notify }) {
       <div className="editor-body">
         <aside className="editor-panel">
           <div className="editor-tabs">
-            {["Details", "Sections", "Design", "Decor", "RSVPs"].map((t) => (
+            {Object.entries({ Details: BookOpen, Sections: Layers, Design: Palette, Decor: Leaf, RSVPs: Mail }).map(([t, Icon]) => (
               <button
                 key={t}
                 className={tab === t ? "selected" : ""}
                 aria-pressed={tab === t}
                 onClick={() => setTab(t)}
               >
+                <Icon size={16} strokeWidth={1.6} aria-hidden="true" />
                 {t}
               </button>
             ))}
