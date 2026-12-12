@@ -31,9 +31,9 @@ async function request(path, body, token) {
 }
 test("catalog has complete, unique configurations and safe original art", () => {
   assert.ok(templates.length >= 572);
-  assert.equal(sections.length, 1570);
+  assert.equal(sections.length, 1544 + heroLayouts.length);
   assert.equal(palettes.length, 240);
-  assert.equal(fonts.length, 90);
+  assert.ok(fonts.length >= 151);
   assert.ok(assets.length >= 1408);
   assert.equal(libraryCount, templates.length + sections.length + palettes.length + fonts.length + assets.length);
   for (const list of [templates, sections, palettes, fonts, assets])
@@ -148,14 +148,21 @@ test(
       await page
         .getByRole("heading", { name: "Your love. Your story. Your website." })
         .waitFor();
+      await page.getByLabel("Next photo").click();
+      await page.getByRole("button", { name: /Midnight Cinema/ }).first().click();
+      await page.getByRole("button", { name: "Make this one yours" }).waitFor();
+      await page.getByRole("button", { name: "Close dialog" }).click();
       await page.getByRole("button", { name: "Indian", exact: true }).click();
       assert.ok((await page.locator(".template-card").count()) >= 4);
       await page
         .getByRole("button", { name: "All styles", exact: true })
         .click();
+      await page.getByRole("button", { name: "Indian", exact: true }).click();
+      await page.getByLabel("Remove Indian filter").click();
       await page.getByLabel("Search library").fill("Olive &");
       assert.ok((await page.locator(".template-card").count()) >= 4);
       await page.getByLabel("Clear search").click();
+      await page.getByLabel("Search library").fill("Olive & Ivory");
       await page
         .getByRole("button", { name: "Save Olive & Ivory", exact: true })
         .click();
@@ -184,6 +191,17 @@ test(
         await page.getByLabel("Your names").inputValue(),
         "Jamie & Morgan",
       );
+      await page.getByLabel("Hide editing tools").click();
+      assert.ok(await page.locator(".editor-panel").isHidden());
+      await page.getByLabel("Jump to section").selectOption("2");
+      await page.waitForFunction(() => {
+        const section = document.querySelectorAll(".canvas-document .wedding > section")[2];
+        const toolbar = document.querySelector(".canvas-toolbar");
+        return Math.abs(section.getBoundingClientRect().top - toolbar.getBoundingClientRect().bottom) < 4;
+      }, null, { timeout: 5000 });
+      await page.getByLabel("Show editing tools").click();
+      assert.equal(await page.getByLabel("Your names").inputValue(), "Jamie & Morgan");
+      assert.equal(await page.locator(".editor-fields").evaluate(el => getComputedStyle(el).animationName), "none");
       await page.getByRole("button", { name: "Sections", exact: true }).click();
       await page.getByRole("button", { name: /Add a section/ }).click();
       await page.getByLabel("Search resources").fill("registry");
@@ -200,8 +218,11 @@ test(
       await page.getByRole("button", { name: "Explore 240" }).click();
       await page.getByLabel("Search resources").fill("Ocean blue");
       await page.locator(".picker-card").first().click();
-      await page.getByRole("button", { name: "Explore 80" }).click();
+      await page.getByRole("button", { name: `Explore ${fonts.length}` }).click();
       await page.getByLabel("Search resources").fill("Playfair");
+      await page.locator(".picker-card").filter({ has: page.getByText("Playfair Display", { exact: true }) }).click();
+      await page.getByRole("button", { name: `Explore ${fonts.length}` }).click();
+      await page.getByLabel("Search resources").fill("MonteCarlo");
       await page.locator(".picker-card").click();
       await page.getByRole("button", { name: "Mobile canvas" }).click();
       assert.equal(
@@ -229,6 +250,12 @@ test(
       const guest = await context.newPage();
       await guest.goto(base + "/w/" + slug);
       await guest.getByRole("heading", { name: "Jamie & Morgan" }).waitFor();
+      await guest.waitForFunction(() =>
+        ["MonteCarlo", "Libre Caslon Text"].every(name =>
+          [...document.fonts].some(face => face.family.includes(name) && face.status === "loaded")
+        )
+      );
+      assert.match(await guest.locator(".wedding").evaluate(el => getComputedStyle(el).fontFamily), /Libre Caslon Text/);
       await guest.getByLabel("Your full name").fill("A Happy Guest");
       await guest.getByLabel("Email address").fill("happy@example.com");
       await guest.getByLabel("Number of guests").fill("2");

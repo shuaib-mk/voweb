@@ -1,0 +1,8 @@
+/* @fontsource/homemade-apple · Apache-2.0 */
+@font-face {
+  font-family: 'Homemade Apple';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/homemade-apple.woff2') format('woff2');
+}

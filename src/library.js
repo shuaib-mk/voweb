@@ -1,3 +1,8 @@
+import { herbarium } from "./herbarium.js";
+import extraPhotos from "./extra-photos.json" with { type: "json" };
+import gardenFonts from "./garden-fonts.json" with { type: "json" };
+import directions from "./directions.json" with { type: "json" };
+import { pairings } from "./typography.js";
 import studioAssets from "./studio-assets.json" with { type: "json" };
 import commonsArt from "./commons-art.json" with { type: "json" };
 import approvedCutouts from "./approved-cutouts.json" with { type: "json" };
@@ -102,7 +107,7 @@ export const atelierPhotos = [
   url: assetUrl(`/photos/curated-${id.replace("unsplash-", "")}.jpg`),
   kind: "Photography",
 }));
-export const fontNames = [
+const originalFonts = [
   "Cormorant Garamond",
   "Playfair Display",
   "Lora",
@@ -194,11 +199,20 @@ export const fontNames = [
   "Roboto",
   "Space Grotesk",
 ];
-export const fonts = fontNames.map((name, i) => ({
+export const fontNames = [...originalFonts, ...pairings.map(({ name }) => name), ...gardenFonts.map(([name]) => name)];
+export const fonts = originalFonts.map((name, i) => ({
   id: `font-${i}`,
   name,
   kind: i < 53 ? "Serif & sans" : i < 70 ? "Script" : i < 80 ? "World languages" : "Modern & display",
-}));
+})).concat(pairings, gardenFonts.map(([name, kind, slug]) => ({
+  id: `garden-font-${slug}`,
+  name,
+  kind,
+  source: "Google Fonts",
+  sourceUrl: `https://github.com/google/fonts/tree/main/ofl/${slug}`,
+  license: "SIL Open Font License 1.1",
+  licenseUrl: `/fonts/licenses/extra-${slug}.txt`,
+})));
 export const colorFamilies = [
   ["Olive & ivory", 78, 20],
   ["Sage garden", 105, 18],
@@ -225,17 +239,37 @@ export const colorFamilies = [
   ["Slate", 209, 12],
   ["Mocha", 24, 22],
 ];
+// Companion hues follow colorFamilies: e.g. olive with clay, ocean with sand.
+const companionHues = [21, 348, 167, 108, 36, 212, 348, 38, 87, 31, 43, 13,
+  187, 153, 39, 169, 198, 191, 31, 211, 151, 17, 32, 107];
+// The four roles are ink, accent, wash and paper. Keep the ink dark enough
+// for text on both surfaces even when the family is a bright yellow.
+const paletteEditions = [
+  ["Dawn", 22, 68, 92, 98, "warm"],
+  ["Soft", 25, 76, 94, 97, "tone"],
+  ["Bloom", 20, 58, 91, 99, "pair"],
+  ["Dusk", 14, 56, 87, 95, "cool"],
+  ["Air", 23, 80, 96, 100, "cool"],
+  ["Earth", 19, 46, 89, 96, "warm"],
+  ["Glow", 17, 63, 93, 98, "gold"],
+  ["Mist", 24, 71, 90, 96, "cool"],
+  ["Velvet", 12, 43, 86, 97, "pair"],
+  ["Classic", 18, 65, 95, 99, "tone"],
+];
 export const palettes = colorFamilies.flatMap(([name, h, s], i) =>
-  Array.from({ length: 10 }, (_, j) => ({
-    id: `palette-${i}-${j}`,
-    name: `${name} ${["Dawn", "Soft", "Bloom", "Dusk", "Air", "Earth", "Glow", "Mist", "Velvet", "Classic"][j]}`,
-    colors: [
-      `hsl(${h} ${s}% ${25 + j * 3}%)`,
-      `hsl(${h} ${s + 8}% ${66 + j * 2}%)`,
-      `hsl(${(h + 25) % 360} ${s}% ${83 + j}%)`,
-      `hsl(${h} ${Math.max(12, s - 8)}% ${96 - j * 0.4}%)`,
-    ],
-  })),
+  paletteEditions.map(([edition, ink, accent, wash, paper, mode], j) => {
+    const secondary = { warm: 23, cool: 211, pair: companionHues[i], gold: 42, tone: h }[mode];
+    return {
+      id: `palette-${i}-${j}`,
+      name: `${name} ${edition}`,
+      colors: [
+        `hsl(${h} ${Math.min(s, 36)}% ${ink}%)`,
+        `hsl(${secondary} ${mode === "gold" ? 56 : s + 8}% ${accent}%)`,
+        `hsl(${h} ${s}% ${wash}%)`,
+        `hsl(${secondary} ${Math.max(12, s - 8)}% ${paper}%)`,
+      ],
+    };
+  }),
 );
 export const styleDefinitions = [
   [
@@ -415,7 +449,7 @@ export const templates = Array.from({ length: editionNames.length }, (_, v) =>
       couple,
       image: photos[(img + v) % photos.length].url,
       palette: palettes[(pal + v * 2) % palettes.length],
-      font: fontNames[([0, 10, 6, 8, 4, 3, 1, 2, 12, 13, 5, 11, 7, 9, 22, 34][i % 16] + v * 2) % fontNames.length],
+      font: fontNames[([0, 10, 6, 8, 4, 3, 1, 2, 12, 13, 5, 11, 7, 9, 22, 34][i % 16] + v * 2) % originalFonts.length],
       layout: v === 0 ? layout : heroLayouts[(i + v * 3) % heroLayouts.length],
       variant: v,
       decorations: [{id:`template-decor-${i}-${v}`,assetId:`studio-${[0,18,24,28,50,51,52,62,64,67,68,69][(i+v)%12]}-${v%12}`,scope:"hero",position:v%2?"bottom-left":"top-right",size:25+(v%4)*6,opacity:.82,rotation:0,flip:false}],
@@ -656,6 +690,8 @@ export const assets = [
   ...atelierAssets,
   ...galleryAtelierPhotos,
   ...galleryPinterestPhotos,
+  ...extraPhotos,
+  ...herbarium,
   ...originalAssets,
   ...keepsakeAssets,
 ];
@@ -995,11 +1031,89 @@ templates.unshift(...newDesigns.map(([name, style, layout, couple, tagline, imag
     tags: [style, "Editorial collection", layout],
   };
 }));
+// The photo key is independent of asset ordering. Append to preserve existing assignments.
+const photoKey = [
+  "atelier-unsplash-1769812344081-92b3e2ac39c0",
+  "atelier-unsplash-1769812344259-73877d0c7bc4",
+  "atelier-unsplash-1775126964424-913480443772",
+  "atelier-unsplash-1783818413128-c3e27b013457",
+  "atelier-pexels-35629390",
+  "atelier-pexels-20417780",
+  "atelier-pexels-28450665",
+  "atelier-pexels-16601930",
+  "atelier-pexels-31847831",
+  "atelier-pexels-32995140",
+  "photo-0",
+  "photo-1",
+  "photo-2",
+  "photo-3",
+  "photo-4",
+  "photo-5",
+  "photo-6",
+  "photo-7",
+  "photo-8",
+  "photo-9",
+  "photo-10",
+  "photo-11",
+  "pexels-1214566",
+  "pexels-1024993",
+  "pexels-169198",
+  "pexels-265722",
+  "pexels-1444442",
+  "pexels-2959192",
+  "pexels-2253870",
+  "pexels-931796",
+  "pinterest-couple",
+  "pinterest-lilies",
+  "pinterest-bouquet",
+  "pinterest-reception",
+  "pinterest-blue-reception",
+  "pinterest-veil",
+  "pinterest-motion",
+  "pinterest-unsplash-floral",
+  "atelier-pexels-30760098",
+  "atelier-pexels-14216341",
+  "atelier-pexels-35546930",
+  "atelier-pexels-16866919",
+  "atelier-pexels-34317963",
+  "atelier-pexels-29768159",
+  "atelier-unsplash-monochrome",
+  "atelier-unsplash-marigold",
+  "atelier-unsplash-sunset"
+];
+const sectionKey = { S: "story", G: "gallery", D: "schedule", V: "venue", C: "countdown", F: "faq", R: "rsvp" };
+const choices = new Map(sections.map(choice => [choice.kind + choice.variant, choice]));
+const photoAt = index => assetById.get(photoKey[index]).url;
+
+// directions.json holds one editable record per stable template ID:
+// cover, three gallery frames, Pinterest venue number, type, four colors,
+// reading order, seven matching section choices, finishing detail.
+for (const template of templates) {
+  const [cover, portrait, detail, setting, venue, font, colors, order, ...variants] = directions[template.id];
+  template.finish = variants.pop();
+  template.image = photoAt(cover);
+  template.gallery = [portrait, detail, setting].map(photoAt);
+  template.font = font;
+  template.palette = { ...template.palette, colors: colors.split(" ").map(hex => "#" + hex) };
+  if (template.id.startsWith("template-21-")) {
+    template.name = template.name.replace("Golden Gathering", "The Palm Courtyard");
+  }
+  const originals = new Map(template.sections.map(s => [s.kind, s]));
+  template.sections = [originals.get("hero"), ...Array.from(order, (letter, i) => {
+    const kind = sectionKey[letter];
+    const choice = choices.get(kind + variants[i]);
+    const section = { ...storedSectionChoice(choice), id: originals.get(kind).id };
+    if (kind === "venue") section.image = assetById.get("pinterest-venue-" + String(venue).padStart(3, "0")).url;
+    if (kind === "story") section.image = template.gallery[0];
+    return section;
+  })];
+}
+export const finishByTemplate = new Map(templates.map(t => [t.id, t.finish]));
 export const catalog = {
   Templates: templates,
   Sections: sections,
   "Color palettes": palettes,
-  Typography: fonts,
+  Typography: [...pairings, ...fonts.filter((font) => !font.body)],
   "Photos & assets": assets,
 };
 export const libraryCount = Object.values(catalog).reduce(

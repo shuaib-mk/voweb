@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import postcss from "postcss";
 import { createServer } from "vite";
 import { additionalLayouts, additionalLayoutCSS } from "../src/layout-recipes.js";
-import { sections, sectionTypes, layoutNames, templates, palettes, fonts, createProject, curatedLayouts, storedSectionChoice, effectiveSectionVariant, normalizeLayoutProject, pinterestPhotos, assets } from "../src/library.js";
+import { sections, sectionTypes, heroLayouts, layoutNames, templates, palettes, fonts, createProject, curatedLayouts, storedSectionChoice, effectiveSectionVariant, normalizeLayoutProject, pinterestPhotos, assets } from "../src/library.js";
 import { validProject } from "../src/validate.js";
 import { stat } from "node:fs/promises";
 
@@ -13,8 +13,8 @@ test("1,140 new section choices have styles and render their real content", asyn
   assert.equal(additionalLayouts.length, 60);
   assert.equal(new Set(additionalLayouts.map((x) => x.name)).size, 60);
   assert.equal(layoutNames.length, 80);
-  assert.equal(sections.length, 1570);
-  assert.equal(sections.length - 404, 1166);
+  assert.equal(sections.length, (sectionTypes.length - 1) * layoutNames.length + curatedLayouts.length + heroLayouts.length);
+  assert.equal(sections.filter(s => s.kind === "hero").length, heroLayouts.length);
   postcss.parse(additionalLayoutCSS);
   for (let variant = 20; variant < 80; variant++)
     assert.ok(additionalLayoutCSS.includes(`.wedding .w-section.v-${variant} .w-panel{`));

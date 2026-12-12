@@ -1,0 +1,8 @@
+/* @fontsource/unifrakturcook · OFL-1.1 */
+@font-face {
+  font-family: 'UnifrakturCook';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/unifrakturcook.woff2') format('woff2');
+}

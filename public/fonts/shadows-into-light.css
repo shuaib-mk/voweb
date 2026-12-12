@@ -1,0 +1,8 @@
+/* @fontsource/shadows-into-light · OFL-1.1 */
+@font-face {
+  font-family: 'Shadows Into Light';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/shadows-into-light.woff2') format('woff2');
+}

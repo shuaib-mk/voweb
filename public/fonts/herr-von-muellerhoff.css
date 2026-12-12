@@ -1,0 +1,8 @@
+/* @fontsource/herr-von-muellerhoff · OFL-1.1 */
+@font-face {
+  font-family: 'Herr Von Muellerhoff';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/herr-von-muellerhoff.woff2') format('woff2');
+}

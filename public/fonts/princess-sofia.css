@@ -1,0 +1,8 @@
+/* @fontsource/princess-sofia · OFL-1.1 */
+@font-face {
+  font-family: 'Princess Sofia';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/princess-sofia.woff2') format('woff2');
+}

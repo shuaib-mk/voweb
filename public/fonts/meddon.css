@@ -1,0 +1,8 @@
+/* Meddon: SIL Open Font License 1.1; /fonts/licenses/extra-meddon.txt */
+@font-face {
+  font-family: 'Meddon';
+  src: url('/fonts/extra/meddon.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}

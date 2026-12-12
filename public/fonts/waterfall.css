@@ -1,0 +1,8 @@
+/* Waterfall: SIL Open Font License 1.1; /fonts/licenses/extra-waterfall.txt */
+@font-face {
+  font-family: 'Waterfall';
+  src: url('/fonts/extra/waterfall.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}

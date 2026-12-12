@@ -1,18 +1,21 @@
+import { byHeading, slug as fontSlug } from "./typography.js";
 import React, { useState, useEffect } from "react";
-import { assetById, motifSvg, creditedPhotos, heroVariantLayouts, effectiveSectionVariant } from "./library";
+import detailCSS from "./details.css?raw";
+import { finishByTemplate, assetById, motifSvg, creditedPhotos, heroVariantLayouts, effectiveSectionVariant } from "./library";
 import layoutCSS from "./layouts.css?raw";
 import curatedCSS from "./curated-layouts.css?raw";
 import weddingMotionCSS from "./wedding-motion.css?raw";
 import { useMotionReveals } from "./motion.js";
-import { additionalLayoutCSS } from "./layout-recipes.js";
+import { additionalLayouts, additionalLayoutCSS } from "./layout-recipes.js";
 export function useFont(font) {
   useEffect(() => {
-    const id = "font-" + font.replaceAll(" ", "-");
-    if (!document.getElementById(id)) {
+    for (const face of [font, byHeading.get(font)?.body]) {
+      if (!face) continue;
+      const href = "/fonts/" + fontSlug(face) + ".css";
+      if (document.querySelector(`link[href="${CSS.escape(href)}"]`)) continue;
       const link = document.createElement("link");
-      link.id = id;
       link.rel = "stylesheet";
-      link.href = "/fonts/" + font.toLowerCase().replaceAll(" ", "-") + ".css";
+      link.href = href;
       document.head.appendChild(link);
     }
   }, [font]);
@@ -33,6 +36,12 @@ export function dateLabel(date) {
   });
 }
 export const weddingCSS = `
+.wedding[data-paired] {container-type:inline-size}
+.wedding[data-paired] :is(h1,h2,h3,blockquote) {line-height:var(--leading);letter-spacing:var(--tracking);overflow-wrap:anywhere;text-wrap:balance}
+.wedding[data-paired] .w-hero h1 {font-size:calc(clamp(34px,8cqi,94px) * var(--scale))}
+.wedding[data-paired] h2 {font-size:calc(clamp(30px,5cqi,56px) * var(--scale))}
+.wedding[data-paired=script] .w-hero h1 {text-transform:none;font-style:normal}
+
 .wedding{--ink:#525d43;--soft:#d1d6c6;--paper:#f7f5ef;color:var(--ink);background:var(--paper);font-family:Arial,sans-serif;font-size:15px;line-height:1.7;min-height:100vh}.wedding *{box-sizing:border-box}.wedding h1,.wedding h2,.wedding h3,.wedding blockquote{font-family:var(--font),Georgia,serif;font-weight:400;line-height:1.1}.wedding h1{font-size:clamp(46px,7vw,100px);margin:20px 0}.wedding h2{font-size:clamp(34px,4vw,58px);margin:16px 0 28px}.wedding h3{font-size:27px}.wedding p{max-width:620px;margin:16px auto;white-space:pre-line}.wedding a{color:inherit}.wedding .eyebrow{font-size:10px;letter-spacing:3px;text-transform:uppercase}.w-nav{display:flex;justify-content:space-between;gap:20px;padding:26px 5%;border-bottom:1px solid color-mix(in srgb,var(--ink) 15%,transparent);font-size:11px;letter-spacing:1px}.w-nav div{display:flex;gap:24px}.w-nav a{text-decoration:none}.w-hero{min-height:660px;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;padding:70px 8%;background-size:cover;background-position:center}.w-hero .hero-content{position:relative;z-index:1;max-width:800px}.w-hero.editorial,.w-hero.coastal{background-image:linear-gradient(#0002,#0006),var(--hero);color:white}.w-hero.split{display:grid;grid-template-columns:1fr 1fr;gap:50px}.w-hero.split .hero-img{width:100%;height:500px;object-fit:cover}.w-hero.arch .hero-img,.w-hero.botanical .hero-img{width:240px;height:300px;object-fit:cover;border-radius:160px 160px 0 0;display:block;margin:28px auto 0}.w-hero.royal{margin:20px;border:1px solid var(--ink);outline:1px solid var(--ink);outline-offset:-8px}.w-hero.classic .hero-img{height:260px;width:75%;object-fit:cover;margin-top:25px}.w-art{position:absolute;width:180px;opacity:.25;left:-30px;bottom:40px;transform:rotate(20deg)}.w-art.right{left:auto;right:-30px;top:10px;transform:rotate(190deg)}.w-button{display:inline-block;border:1px solid var(--ink);padding:13px 27px;background:var(--ink);color:var(--paper)!important;border-radius:2px;font:inherit;cursor:pointer;text-decoration:none;font-size:12px;margin-top:18px}.w-hero.editorial .w-button,.w-hero.coastal .w-button{background:white;color:#34382e!important;border-color:white}.w-section{padding:80px 9%;text-align:center;scroll-margin-top:20px}.w-section:nth-child(odd){background:color-mix(in srgb,var(--blush) 30%,var(--paper))}.w-section.v-1{text-align:left}.w-section.v-1 p{margin-left:0}.w-section.v-2{padding:100px 14%}.w-section.v-2 h2{font-size:clamp(45px,5vw,75px)}.w-section.v-3{margin:24px;border:1px solid var(--soft);padding:60px 9%}.w-section.v-4{background:var(--paper);padding:60px 18%}.w-section.v-5 .w-panel{background:var(--paper);border:1px solid var(--soft);padding:35px;border-radius:10px}.w-section.v-6{border-radius:200px 200px 0 0;margin:20px;padding-top:100px}.w-section.v-7{background:var(--ink);color:var(--paper)}.w-section.v-7 .w-button{border-color:var(--paper);color:var(--ink)!important;background:var(--paper)}.w-gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.w-gallery img{width:100%;height:300px;object-fit:cover}.v-1 .w-gallery{grid-template-columns:2fr 1fr 1fr}.v-6 .w-gallery img{border-radius:200px 200px 0 0}.w-schedule{max-width:650px;margin:auto}.w-event{display:grid;grid-template-columns:1fr 2fr;gap:20px;text-align:left;padding:24px 0;border-bottom:1px solid var(--soft)}.w-count{font-family:var(--font),serif;font-size:80px;line-height:1.1}.w-faq{max-width:700px;margin:auto;text-align:left}.w-faq details{padding:18px 0;border-bottom:1px solid var(--soft)}.w-faq summary{cursor:pointer;font-weight:600}.w-form{max-width:500px;text-align:left;margin:30px auto}.w-form label{display:block;margin:15px 0;font-size:13px}.w-form input,.w-form select,.w-form textarea{display:block;width:100%;padding:14px;margin-top:7px;border:1px solid var(--soft);border-radius:3px;background:var(--paper);color:var(--ink);font:inherit}.w-form button{width:100%}.w-footer{text-align:center;padding:45px 20px;font-size:12px}.w-footer small{display:block;opacity:.6;margin-top:10px}.wedding blockquote{font-size:42px;max-width:740px;margin:30px auto}.w-venue-photo{width:100%;height:330px;object-fit:cover;margin-bottom:24px}@media(max-width:600px){.w-nav div{gap:12px}.w-nav{font-size:9px}.w-hero{min-height:600px;padding:50px 8%}.w-hero.split{grid-template-columns:1fr}.w-hero.split .hero-img{height:300px}.w-gallery{grid-template-columns:1fr}.w-gallery img{height:320px}.w-section{padding:55px 7%}.w-section.v-4{padding:55px 10%}.w-event{grid-template-columns:1fr 2fr}}
 .w-hero.poster{margin:28px;background:var(--blush);border:9px solid var(--paper);outline:1px solid var(--ink);outline-offset:-20px}.w-hero.poster h1{text-transform:uppercase;letter-spacing:-.07em;font-size:clamp(62px,9vw,150px)}.w-hero.poster .hero-img{width:170px;height:210px;object-fit:cover;transform:rotate(-6deg);box-shadow:12px 14px 0 var(--paper);margin:18px auto}
 .w-hero.ornate{margin:18px;border:2px solid var(--ink);border-radius:48% 48% 0 0;outline:1px solid var(--ink);outline-offset:-12px;background:var(--blush)}.w-hero.ornate h1{font-style:italic}
@@ -175,8 +184,29 @@ function DecorLayer({ project: p, kind }) {
     </div>
   );
 }
-export function Wedding({ project: p, slug, preview = false }) {
+const coverLines = {
+  coverline: "The wedding edition", notebook: "A letter to our favorite people",
+  archive: "From our family album", terrace: "An invitation",
+  "diptych-cover": "Two stories, one day", "silver-screen": "Presenting",
+  folio: "The marriage of", cinema: "An evening with", chapel: "With our families",
+  ribbon: "Tied together", botanical: "In full bloom", arch: "Join us for the wedding of",
+  coastal: "Meet us by the water", split: "Save the date", letter: "Dearest friends",
+  royal: "The wedding celebration of", minimal: "We’re getting married",
+  classic: "You are cordially invited", editorial: "The wedding of",
+  poster: "Come celebrate", ornate: "With love and gratitude", garland: "A joyful union",
+  column: "Please join us", panorama: "A day to remember", deco: "An occasion to celebrate",
+  "gallery-wall": "Our favorite chapter", filmstrip: "A love story", vignette: "With love",
+  album: "Our next chapter", sunset: "As daylight fades", polaroid: "A moment together",
+  modernist: "Wedding invitation",
+};
+
+export function WeddingStyles() {
+  return <style>{weddingCSS + decorationCSS + layoutCSS + additionalLayoutCSS + curatedCSS + weddingMotionCSS + detailCSS}</style>;
+}
+
+export function Wedding({ project: p, slug, preview = false, miniature = false }) {
   useMotionReveals(!preview);
+  const pair = byHeading.get(p.font);
   const date = dateLabel(p.date),
     days = Math.max(
       0,
@@ -186,11 +216,26 @@ export function Wedding({ project: p, slug, preview = false }) {
     .map((id) => assetById.get(id))
     .filter((asset) => asset?.license?.startsWith("CC BY"));
   const usedPhotos = new Set([p.image, ...(p.gallery || []), ...p.sections.flatMap((s) => [s.image, ...(s.images || [])])]);
-  const pinterestCredits = creditedPhotos.filter((photo) => usedPhotos.has(photo.url));
+  const pinterestCredits = creditedPhotos.filter(photo => usedPhotos.has(photo.url));
+  for (const url of usedPhotos) {
+    if (typeof url !== "string" || !url.startsWith("/photos/pinterest-venue-")) continue;
+    const venue = assetById.get(url.slice("/photos/".length, -4));
+    if (venue) pinterestCredits.push(venue);
+  }
   return (
     <div
       className="wedding"
+      data-finish={finishByTemplate.get(p.templateId)}
+      data-paired={pair && (pair.script ? "script" : "standard")}
       style={{
+        ...(pair && {
+          fontFamily: `"${pair.body}", Georgia, sans-serif`,
+          fontSize: "16px",
+          lineHeight: 1.65,
+          "--leading": pair.leading,
+          "--tracking": pair.tracking,
+          "--scale": pair.scale,
+        }),
         "--ink": p.palette[0],
         "--soft": p.palette[1],
         "--blush": p.palette[2],
@@ -199,8 +244,8 @@ export function Wedding({ project: p, slug, preview = false }) {
         "--hero": `url("${safeUrl(p.image)}")`,
       }}
     >
-      <style>{weddingCSS + decorationCSS + layoutCSS + additionalLayoutCSS + curatedCSS + weddingMotionCSS}</style>
-      <nav className="w-nav">
+      {!miniature && <WeddingStyles />}
+      {!miniature && <nav className="w-nav">
         <a href="#hero">{p.couple}</a>
         <div>
           {["story", "schedule", "venue", "rsvp"]
@@ -215,7 +260,7 @@ export function Wedding({ project: p, slug, preview = false }) {
               </a>
             ))}
         </div>
-      </nav>
+      </nav>}
       {p.sections.map((s, i) => {
         const chosen = effectiveSectionVariant(s);
         const heroLayout = s.kind === "hero" && s.layoutId ? heroVariantLayouts[chosen] || s.heroLayout || p.layout : s.heroLayout || p.layout;
@@ -225,7 +270,7 @@ export function Wedding({ project: p, slug, preview = false }) {
             <section
               className={`w-hero ${heroLayout} ${designsHero ? "designs-hero" : ""}`.trim()}
               key={s.id + "-" + i}
-              id="hero"
+              id={miniature ? undefined : "hero"}
             >
               <DecorLayer project={p} kind="hero" />
               <div
@@ -242,7 +287,7 @@ export function Wedding({ project: p, slug, preview = false }) {
               />
               <div className="hero-content">
                 <span className="eyebrow">
-                  Together is a beautiful place to be
+                  {coverLines[heroLayout] || "Together is a beautiful place to be"}
                 </span>
                 <h1>{p.couple}</h1>
                 <p>{p.tagline}</p>
@@ -255,7 +300,7 @@ export function Wedding({ project: p, slug, preview = false }) {
                     We saved you a seat
                   </a>
                 )}
-                {(["arch", "botanical", "classic", "poster", "garland", "letter", "deco", "gallery-wall", "vignette", "album", "chapel", "polaroid"].includes(heroLayout) || (heroLayout === "ribbon" && !designsHero)) && (
+                {(["royal", "minimal", "arch", "botanical", "classic", "poster", "garland", "letter", "deco", "gallery-wall", "vignette", "album", "chapel", "polaroid"].includes(heroLayout) || (heroLayout === "ribbon" && !designsHero)) && (
                   <img
                     className="hero-img"
                     src={safeUrl(p.image)}
@@ -271,7 +316,7 @@ export function Wedding({ project: p, slug, preview = false }) {
                 />
               )}
               {["diptych-cover", "archive"].includes(heroLayout) && (
-                <img className="hero-img hero-secondary" src={safeUrl(p.gallery?.[0])} alt="" />
+                <img className="hero-img hero-secondary" src={safeUrl(p.gallery?.[0] || p.image)} alt="" />
               )}
             </section>
           );
@@ -301,7 +346,9 @@ export function Wedding({ project: p, slug, preview = false }) {
             className={`w-section v-${chosen}`}
             data-layout-recipe={chosen >= 20 && chosen < 80 ? chosen : undefined}
             data-curated={chosen >= 80 ? chosen : undefined}
-            id={s.kind}
+            id={miniature ? undefined : s.kind}
+            data-kind={s.kind}
+            data-composition={chosen >= 20 && chosen < 80 ? additionalLayouts[chosen - 20].composition.name : undefined}
             key={s.id + "-" + i}
             data-motion-reveal=""
           >
@@ -354,6 +401,7 @@ export function Wedding({ project: p, slug, preview = false }) {
                       <img
                         src={safeUrl(s.image || p.image)}
                         className="w-venue-photo"
+                        data-postcard={s.image?.includes("pinterest-venue-") || undefined}
                         alt="Wedding celebration setting"
                         loading="lazy"
                       />
@@ -451,14 +499,14 @@ export function Wedding({ project: p, slug, preview = false }) {
           </section>
         );
       })}
-      <footer className="w-footer motion-reveal">
+      {!miniature && <footer className="w-footer motion-reveal">
         Made with love. Made with Voweb.
         <small>
           Photography: Unsplash & Pexels · Original artwork: Voweb
         </small>
         {pinterestCredits.length > 0 && <details className="w-credits"><summary>Photo credits</summary>{pinterestCredits.map((photo) => <p key={photo.id}><a href={photo.sourceUrl} target="_blank" rel="noreferrer">{photo.name} · {photo.source}</a>{photo.pinterestUrl && <> · <a href={photo.pinterestUrl} target="_blank" rel="noreferrer">Found on Pinterest</a></>}</p>)}</details>}
         {artCredits.length > 0 && <details className="w-credits"><summary>Artwork credits</summary>{artCredits.map((asset) => <p key={asset.id}><a href={asset.sourceUrl} target="_blank" rel="noreferrer">{asset.name}</a> by {asset.author} · <a href={asset.licenseUrl} target="_blank" rel="noreferrer">{asset.license}</a></p>)}</details>}
-      </footer>
+      </footer>}
     </div>
   );
 }
