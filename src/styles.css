@@ -4243,3 +4243,29 @@ button:hover {
 .thumb-archive .thumb-content { width: 50%; margin-top: 50px; text-align: left; }
 .thumb-archive .thumb-content h3 { font-size: 25px; }
 @media(max-width:600px){.thumb-coverline .thumb-content h3,.thumb-terrace .thumb-content h3,.thumb-notebook .thumb-content h3,.thumb-archive .thumb-content h3{font-size:21px}.thumb-terrace .thumb-content{margin-top:130px}.thumb-silver-screen .thumb-content h3{font-size:29px}}
+
+.cover-proof, .section-proof {
+  position: relative;
+  overflow: hidden;
+  height: 292px;
+  width: 100%;
+  pointer-events: none;
+}
+.section-proof { height: 235px; }
+.resource-preview .section-proof { height: min(55vh, 460px); }
+:is(.cover-proof, .section-proof) > .wedding {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1000px;
+  min-height: 0;
+  transform-origin: center;
+  text-align: initial;
+  white-space: normal;
+}
+:is(.cover-proof, .section-proof) .wedding * { animation: none !important; }
+@media (max-width: 700px) {
+  :is(.cover-proof, .section-proof) > .wedding { width: 440px; }
+}
+.cover-proof {height:auto;aspect-ratio:1.36}
+@media (max-width:700px) { .cover-proof {aspect-ratio: .7} }

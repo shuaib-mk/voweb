@@ -1,0 +1,145 @@
+/* Finish the invitation and carry its line work through the page. */
+.wedding[data-finish] {
+  --hairline: color-mix(in srgb, currentColor 28%, transparent);
+  --pace: 5rem;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.wedding[data-finish] :is(.hero-content,.w-panel,.w-panel > *, .w-form, .w-schedule) { min-width: 0; }
+.wedding[data-finish] :is(h1,h2) { text-wrap: balance; }
+.wedding[data-finish] .w-hero .w-art { display:none }
+.wedding[data-finish] .hero-content > .eyebrow:first-child,
+.wedding[data-finish] .w-panel > .eyebrow:first-child {
+  font: 500 10px/1.6 Arial,sans-serif;
+  letter-spacing:.22em;
+}
+.wedding[data-finish="leaf"] { --pace: 6rem }
+.wedding[data-finish="leaf"] .w-button { border-radius: 30px 2px }
+.wedding[data-finish="leaf"] .hero-content::before {
+  content:"";display:block;width:26px;height:36px;margin:0 auto 22px;
+  border:1px solid;border-radius:100% 0;transform:rotate(-18deg);
+  background:linear-gradient(125deg,transparent 49%,currentColor 50%,transparent 52%);
+}
+.wedding[data-finish="seal"] .hero-content > .eyebrow:first-child {
+  border-block:3px double var(--hairline);padding:10px 0;display:inline-block;
+}
+.wedding[data-finish="seal"] .w-button {outline:1px solid var(--soft);outline-offset:4px}
+.wedding[data-finish="rule"] { --pace: 4rem }
+.wedding[data-finish="rule"] .w-button {background:none;color:inherit!important;border:0;border-bottom:1px solid;border-radius:0;padding:10px 0}
+.wedding[data-finish="rule"] .w-panel > .eyebrow:first-child::before {
+  content:"";display:inline-block;width:34px;border-top:1px solid;margin:0 12px .3em 0;
+}
+.wedding[data-finish="sun"] .hero-content > .eyebrow:first-child::before {
+  content:"";display:block;width:44px;height:22px;margin:0 0 16px;
+  background:repeating-conic-gradient(from -90deg at bottom,currentColor 0deg 2deg,transparent 2deg 12deg);
+  border-radius:50px 50px 0 0;border-bottom:1px solid;
+}
+.wedding[data-finish="wave"] { --pace: 6.5rem }
+.wedding[data-finish="wave"] .w-panel h2 {font-style:italic}
+.wedding[data-finish="wave"] .w-button {border-radius:100px}
+.wedding[data-finish="wave"] .w-hero.coastal {background-image:linear-gradient(0deg,#071a26b8,#11293466),var(--hero);align-items:flex-end;text-align:left;justify-content:start}
+.wedding[data-finish="frame"] .hero-content > .eyebrow:first-child {border-inline:1px solid;padding-inline:14px}
+.wedding[data-finish="frame"] .w-gallery img {border:7px solid var(--paper);box-shadow:0 3px 15px #20160820}
+.wedding[data-finish="arch"] .w-venue-photo {border-radius:200px 200px 0 0}
+.wedding[data-finish="arch"] .hero-content > .eyebrow:first-child::before {
+  content:"";display:block;width:24px;height:32px;margin:0 auto 18px;border:1px solid;border-radius:20px 20px 0 0;
+}
+.wedding[data-finish="script"] .w-panel h2 {font-style:italic}
+.wedding[data-finish="script"] .w-button {border-radius:50%;padding:20px 32px}
+.wedding[data-finish] .w-hero.minimal .hero-content {border-block:1px solid var(--hairline);padding-block:3rem}
+.wedding[data-finish] .w-hero.royal .hero-content {outline:3px double var(--soft);outline-offset:22px}
+.wedding[data-finish] .w-hero.editorial {background-image:linear-gradient(#0007,#0008),var(--hero)}
+.wedding[data-finish] .w-hero.diptych-cover {grid-template-columns:repeat(2,minmax(0,1fr))}
+.wedding[data-finish] .w-hero.terrace {grid-template-columns:minmax(0,1fr)}
+.wedding[data-finish] .w-hero.notebook .hero-img {min-width:0}
+.wedding[data-finish] .w-hero:is(.coverline,.folio,.column,.modernist,.split,.notebook,.filmstrip) h1 {
+  font-size:calc(clamp(40px,6cqi,88px) * var(--scale,1));
+}
+.wedding[data-finish] .w-section:not([data-curated]) {padding-block:clamp(46px, var(--pace), 13cqi)}
+.wedding [data-kind="story"] .w-panel > p {line-height:1.9;max-width:52ch}
+.wedding [data-kind="gallery"] .w-gallery {gap:clamp(6px,1.4cqi,22px)}
+.wedding [data-kind="schedule"] .w-event span {font-variant-numeric:tabular-nums;letter-spacing:.08em}
+.wedding [data-kind="rsvp"] .w-form {row-gap:18px;max-width:100%}
+.wedding [data-kind="countdown"] .w-count {font-variant-numeric:lining-nums;letter-spacing:-.055em}
+.wedding [data-kind="venue"] img.w-venue-photo[data-postcard] {
+  width:min(100%,236px);height:280px;object-fit:cover;padding:7px;border:1px solid var(--hairline);justify-self:center;
+}
+.wedding [data-kind="registry"] .w-panel > p {max-width:37ch;text-wrap:balance}
+.wedding [data-kind="travel"] .w-panel > p {border-inline-start:2px solid var(--soft);padding-inline-start:22px;text-align:start}
+.wedding [data-kind="accommodation"] .w-panel > p {padding:22px;border:1px solid var(--hairline)}
+.wedding [data-kind="faq"] summary {padding-block:10px;line-height:1.45}
+.wedding [data-kind="wedding-party"] .w-panel > p {font:italic 1.4em/1.6 Georgia,serif}
+.wedding [data-kind="dress-code"] .w-panel > p {letter-spacing:.12em;text-transform:uppercase;font-size:12px;border-block:1px solid;padding:14px}
+.wedding [data-kind="welcome"] .w-panel > p {font-size:1.18em;max-width:42ch;text-wrap:pretty}
+.wedding [data-kind="quote"] blockquote {margin:1em auto;max-width:24ch;font-size:clamp(24px,4cqi,50px);line-height:1.3}
+.wedding [data-kind="contact"] .w-panel > p:last-child {font-weight:bold}
+.wedding [data-kind="menu"] .w-panel > p {line-height:2.2;font-family:Georgia,serif;letter-spacing:.05em}
+.wedding [data-kind="ceremony"] .w-panel > p {border-top:3px double var(--hairline);padding-top:20px}
+.wedding [data-kind="thank-you"] .w-panel > p {font:italic 21px/1.6 Georgia,serif;max-width:32ch}
+.wedding [data-kind="footer"] .w-panel > p {font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+@container (max-width: 580px) {
+  .wedding[data-finish] .w-nav {flex-wrap:wrap;gap:10px;justify-content:center}
+  .wedding[data-finish] .w-nav div {gap:14px;flex-wrap:wrap}
+  .wedding[data-finish] .w-section .w-panel {grid-template-columns:minmax(0,1fr);columns:auto}
+  .wedding[data-finish] .w-section .w-panel > * {grid-column:1;grid-row:auto;max-width:100%}
+  .wedding[data-finish] .w-section .w-panel h2 {font-size:clamp(30px,9cqi,44px)}
+  .wedding[data-finish] .w-section .w-panel .w-count {font-size:17cqi}
+  .wedding[data-finish] .w-hero h1 {font-size:calc(12cqi * var(--scale,1))}
+}
+.wedding .w-hero:is(.minimal,.royal) .hero-img {display:block;object-fit:cover;margin:24px auto 0;width:min(90%,330px);height:148px}
+.wedding .w-hero.royal .hero-img {border-radius:50%;width:172px;height:215px;border:5px double var(--soft)}
+.wedding .w-hero.ornate .hero-img {display:block;width:min(90%,280px);height:235px;object-fit:cover;margin:24px auto 0;border-radius:50% 50% 0 0}
+.wedding[data-finish="leaf"] .w-hero:is(.coverline,.split,.column,.folio) .hero-img {border-radius:55% 0 0 0}
+.wedding[data-finish="arch"] .w-hero:is(.coverline,.split,.column,.folio) .hero-img {border-radius:48% 48% 0 0}
+.wedding[data-finish="seal"] .w-hero:is(.coverline,.split,.column,.folio) .hero-img {padding:18px;outline:1px solid var(--soft);outline-offset:-12px}
+.wedding[data-finish="frame"] .w-hero:is(.coverline,.split,.column,.folio) .hero-img {padding:5%;background:var(--blush)}
+.wedding[data-finish="wave"] .w-hero:is(.coverline,.split,.column,.folio) .hero-img {border-radius:0 0 45% 45%}
+/* Keep the mobile version of each composition recognizable after columns stack. */
+@container (max-width: 700px) {
+  .wedding [data-composition="Left rail"] .w-panel {border-left:3px solid;padding-left:7%;text-align:left}
+  .wedding [data-composition="Right rail"] .w-panel {border-right:3px solid;padding-right:7%;text-align:right}
+  .wedding [data-composition="Layered paper"] .w-panel {box-shadow:6px 8px 0 var(--soft);margin:0 8px 8px 0}
+  .wedding [data-composition="Museum label"] .w-panel > .eyebrow {display:block;text-align:left;border-bottom:1px solid;padding-bottom:12px}
+  .wedding [data-composition="Banner title"] .w-panel h2 {margin-inline:-6%;padding-block:18px}
+  .wedding [data-composition="Wide canvas"] .w-panel {padding-inline:0}
+  .wedding [data-composition="Corner frame"] .w-panel {border-width:2px 0 0 2px;border-style:solid;border-radius:0}
+  .wedding [data-composition="Two columns"] .w-panel h2 {text-align:left;border-bottom:1px solid;padding-bottom:20px}
+  .wedding [data-composition="Oval salon"] .w-panel {border-radius:50% 50% 6px 6px / 72px 72px 6px 6px;padding-top:70px}
+  .wedding [data-composition="Diagonal story"] .w-panel > .eyebrow:first-child {display:inline-block;transform:rotate(-5deg);border-bottom:1px solid}
+  .wedding [data-composition="Tall poster"] .w-panel h2 {max-width:10ch;margin-inline:auto;text-transform:uppercase}
+  .wedding [data-composition="Inset window"] .w-panel {outline:1px solid;outline-offset:-9px}
+  .wedding [data-composition="Dotted path"] .w-panel {border-inline-start:2px dotted;text-align:start}
+  .wedding [data-composition="Collected cards"] .w-panel > :is(p,.w-schedule,.w-gallery) {padding:12px;border:1px solid var(--soft);box-shadow:3px 5px 14px #0001}
+  .wedding [data-composition="Floating island"] .w-panel {border-radius:32px;box-shadow:0 12px 32px #0002}
+}
+
+/* Diagonal paper is light even in the evening series. */
+.wedding .w-section.v-74 {color:var(--ink)}
+.wedding .w-section:is(.v-67,.v-74,.v-78,.v-79) .w-button {
+  background:var(--ink);border-color:var(--ink);color:var(--paper)!important;
+}
+.wedding .w-section[data-composition="Wide canvas"] .w-gallery:has(> :last-child:nth-child(3)),
+.wedding .w-section[data-composition="Museum label"] .w-gallery:has(> :last-child:nth-child(3)),
+.wedding .w-section[data-composition="Banner title"] .w-gallery:has(> :last-child:nth-child(3)) {
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.wedding .w-section:is([data-composition="Tall poster"],[data-composition="Oval salon"],[data-composition="Two columns"]) .w-gallery > :last-child:nth-child(3) {grid-column:1/-1}
+.wedding .w-hero:is(.editorial,.coastal,.cinema,.silver-screen,.sunset) .hero-content {text-shadow:0 2px 16px #0008}
+.wedding .w-hero .w-button {text-shadow:none}
+.wedding .w-hero:is(.classic,.arch,.botanical,.deco,.poster,.album,.letter,.polaroid,.gallery-wall,.garland) .hero-img {display:block;max-width:100%;margin-inline:auto}
+.wedding .w-hero:is(.coverline,.folio) .hero-content {padding-top:max(84px,12%)}
+@container (max-width: 580px) {
+  .wedding[data-finish] .w-hero:is(.coverline,.folio,.notebook,.column,.split,.modernist,.filmstrip,.ribbon.designs-hero) {
+    display:flex;flex-direction:column;text-align:center;gap:0;padding:0;
+  }
+  .wedding[data-finish] .w-hero:is(.coverline,.folio,.notebook,.column,.split,.modernist,.filmstrip,.ribbon.designs-hero) .hero-content {
+    padding:72px 6% 32px;width:100%;order:0;
+  }
+  .wedding[data-finish] .w-hero:is(.coverline,.folio,.notebook,.column,.split,.modernist,.filmstrip,.ribbon.designs-hero) .hero-img {
+    width:100%;height:320px;min-height:0;order:1;transform:none;
+  }
+  .wedding[data-finish] .w-hero:is(.coverline,.folio,.notebook)::before {top:18px}
+  .wedding[data-finish] .w-hero.diptych-cover .hero-content {width:92%;padding:20px 14px}
+  .wedding[data-finish] .w-hero .hero-img {max-width:100%}
+  .wedding[data-finish] .w-section .w-gallery {gap:8px}
+}

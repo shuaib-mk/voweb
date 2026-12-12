@@ -1,11 +1,12 @@
 import { byHeading, slug as fontSlug } from "./typography.js";
 import React, { useState, useEffect } from "react";
-import { assetById, motifSvg, pinterestPhotos, heroVariantLayouts, effectiveSectionVariant } from "./library";
+import detailCSS from "./details.css?raw";
+import { finishByTemplate, assetById, motifSvg, pinterestPhotos, heroVariantLayouts, effectiveSectionVariant } from "./library";
 import layoutCSS from "./layouts.css?raw";
 import curatedCSS from "./curated-layouts.css?raw";
 import weddingMotionCSS from "./wedding-motion.css?raw";
 import { useMotionReveals } from "./motion.js";
-import { additionalLayoutCSS } from "./layout-recipes.js";
+import { additionalLayouts, additionalLayoutCSS } from "./layout-recipes.js";
 export function useFont(font) {
   useEffect(() => {
     for (const face of [font, byHeading.get(font)?.body]) {
@@ -183,7 +184,27 @@ function DecorLayer({ project: p, kind }) {
     </div>
   );
 }
-export function Wedding({ project: p, slug, preview = false }) {
+const coverLines = {
+  coverline: "The wedding edition", notebook: "A letter to our favorite people",
+  archive: "From our family album", terrace: "An invitation",
+  "diptych-cover": "Two stories, one day", "silver-screen": "Presenting",
+  folio: "The marriage of", cinema: "An evening with", chapel: "With our families",
+  ribbon: "Tied together", botanical: "In full bloom", arch: "Join us for the wedding of",
+  coastal: "Meet us by the water", split: "Save the date", letter: "Dearest friends",
+  royal: "The wedding celebration of", minimal: "We’re getting married",
+  classic: "You are cordially invited", editorial: "The wedding of",
+  poster: "Come celebrate", ornate: "With love and gratitude", garland: "A joyful union",
+  column: "Please join us", panorama: "A day to remember", deco: "An occasion to celebrate",
+  "gallery-wall": "Our favorite chapter", filmstrip: "A love story", vignette: "With love",
+  album: "Our next chapter", sunset: "As daylight fades", polaroid: "A moment together",
+  modernist: "Wedding invitation",
+};
+
+export function WeddingStyles() {
+  return <style>{weddingCSS + decorationCSS + layoutCSS + additionalLayoutCSS + curatedCSS + weddingMotionCSS + detailCSS}</style>;
+}
+
+export function Wedding({ project: p, slug, preview = false, miniature = false }) {
   useMotionReveals(!preview);
   const pair = byHeading.get(p.font);
   const date = dateLabel(p.date),
@@ -195,10 +216,16 @@ export function Wedding({ project: p, slug, preview = false }) {
     .map((id) => assetById.get(id))
     .filter((asset) => asset?.license?.startsWith("CC BY"));
   const usedPhotos = new Set([p.image, ...(p.gallery || []), ...p.sections.flatMap((s) => [s.image, ...(s.images || [])])]);
-  const pinterestCredits = pinterestPhotos.filter((photo) => usedPhotos.has(photo.url));
+  const pinterestCredits = pinterestPhotos.filter(photo => usedPhotos.has(photo.url));
+  for (const url of usedPhotos) {
+    if (typeof url !== "string" || !url.startsWith("/photos/pinterest-venue-")) continue;
+    const venue = assetById.get(url.slice("/photos/".length, -4));
+    if (venue) pinterestCredits.push(venue);
+  }
   return (
     <div
       className="wedding"
+      data-finish={finishByTemplate.get(p.templateId)}
       data-paired={pair && (pair.script ? "script" : "standard")}
       style={{
         ...(pair && {
@@ -217,8 +244,8 @@ export function Wedding({ project: p, slug, preview = false }) {
         "--hero": `url("${safeUrl(p.image)}")`,
       }}
     >
-      <style>{weddingCSS + decorationCSS + layoutCSS + additionalLayoutCSS + curatedCSS + weddingMotionCSS}</style>
-      <nav className="w-nav">
+      {!miniature && <WeddingStyles />}
+      {!miniature && <nav className="w-nav">
         <a href="#hero">{p.couple}</a>
         <div>
           {["story", "schedule", "venue", "rsvp"]
@@ -233,7 +260,7 @@ export function Wedding({ project: p, slug, preview = false }) {
               </a>
             ))}
         </div>
-      </nav>
+      </nav>}
       {p.sections.map((s, i) => {
         const chosen = effectiveSectionVariant(s);
         const heroLayout = s.kind === "hero" && s.layoutId ? heroVariantLayouts[chosen] || s.heroLayout || p.layout : s.heroLayout || p.layout;
@@ -243,7 +270,7 @@ export function Wedding({ project: p, slug, preview = false }) {
             <section
               className={`w-hero ${heroLayout} ${designsHero ? "designs-hero" : ""}`.trim()}
               key={s.id + "-" + i}
-              id="hero"
+              id={miniature ? undefined : "hero"}
             >
               <DecorLayer project={p} kind="hero" />
               <div
@@ -260,7 +287,7 @@ export function Wedding({ project: p, slug, preview = false }) {
               />
               <div className="hero-content">
                 <span className="eyebrow">
-                  Together is a beautiful place to be
+                  {coverLines[heroLayout] || "Together is a beautiful place to be"}
                 </span>
                 <h1>{p.couple}</h1>
                 <p>{p.tagline}</p>
@@ -273,7 +300,7 @@ export function Wedding({ project: p, slug, preview = false }) {
                     We saved you a seat
                   </a>
                 )}
-                {(["arch", "botanical", "classic", "poster", "garland", "letter", "deco", "gallery-wall", "vignette", "album", "chapel", "polaroid"].includes(heroLayout) || (heroLayout === "ribbon" && !designsHero)) && (
+                {(["royal", "minimal", "arch", "botanical", "classic", "poster", "garland", "letter", "deco", "gallery-wall", "vignette", "album", "chapel", "polaroid"].includes(heroLayout) || (heroLayout === "ribbon" && !designsHero)) && (
                   <img
                     className="hero-img"
                     src={safeUrl(p.image)}
@@ -289,7 +316,7 @@ export function Wedding({ project: p, slug, preview = false }) {
                 />
               )}
               {["diptych-cover", "archive"].includes(heroLayout) && (
-                <img className="hero-img hero-secondary" src={safeUrl(p.gallery?.[0])} alt="" />
+                <img className="hero-img hero-secondary" src={safeUrl(p.gallery?.[0] || p.image)} alt="" />
               )}
             </section>
           );
@@ -319,7 +346,9 @@ export function Wedding({ project: p, slug, preview = false }) {
             className={`w-section v-${chosen}`}
             data-layout-recipe={chosen >= 20 && chosen < 80 ? chosen : undefined}
             data-curated={chosen >= 80 ? chosen : undefined}
-            id={s.kind}
+            id={miniature ? undefined : s.kind}
+            data-kind={s.kind}
+            data-composition={chosen >= 20 && chosen < 80 ? additionalLayouts[chosen - 20].composition.name : undefined}
             key={s.id + "-" + i}
             data-motion-reveal=""
           >
@@ -372,6 +401,7 @@ export function Wedding({ project: p, slug, preview = false }) {
                       <img
                         src={safeUrl(s.image || p.image)}
                         className="w-venue-photo"
+                        data-postcard={s.image?.includes("pinterest-venue-") || undefined}
                         alt="Wedding celebration setting"
                         loading="lazy"
                       />
@@ -469,14 +499,14 @@ export function Wedding({ project: p, slug, preview = false }) {
           </section>
         );
       })}
-      <footer className="w-footer motion-reveal">
+      {!miniature && <footer className="w-footer motion-reveal">
         Made with love. Made with Voweb.
         <small>
           Photography: Unsplash & Pexels · Original artwork: Voweb
         </small>
         {pinterestCredits.length > 0 && <details className="w-credits"><summary>Photo credits</summary>{pinterestCredits.map((photo) => <p key={photo.id}><a href={photo.sourceUrl} target="_blank" rel="noreferrer">{photo.name} · {photo.source}</a>{photo.pinterestUrl && <> · <a href={photo.pinterestUrl} target="_blank" rel="noreferrer">Found on Pinterest</a></>}</p>)}</details>}
         {artCredits.length > 0 && <details className="w-credits"><summary>Artwork credits</summary>{artCredits.map((asset) => <p key={asset.id}><a href={asset.sourceUrl} target="_blank" rel="noreferrer">{asset.name}</a> by {asset.author} · <a href={asset.licenseUrl} target="_blank" rel="noreferrer">{asset.license}</a></p>)}</details>}
-      </footer>
+      </footer>}
     </div>
   );
 }
