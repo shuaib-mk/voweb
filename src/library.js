@@ -5,6 +5,7 @@ import existingCutouts from "./existing-cutouts.json" with { type: "json" };
 import { additionalLayouts } from "./layout-recipes.js";
 import atelierAssets from "./atelier-assets.json" with { type: "json" };
 import galleryAtelierPhotos from "./atelier-photos.json" with { type: "json" };
+import keepsakeAssets from "./keepsake-assets.json" with { type: "json" };
 import galleryPinterestPhotos from "./pinterest-photos.json" with { type: "json" };
 import { studioDirections } from "./studio-collection.js";
 import { newDesigns, newDesignPalettes } from "./next-designs.js";
@@ -656,6 +657,7 @@ export const assets = [
   ...galleryAtelierPhotos,
   ...galleryPinterestPhotos,
   ...originalAssets,
+  ...keepsakeAssets,
 ];
 // Existing websites may reference an archive image removed from the picker.
 // Keep those references resolvable without offering the scan as a new decoration.
@@ -664,6 +666,11 @@ export const assetById = new Map([
   ...studioAssets.map((a) => [a.id, { ...a, url: assetUrl(a.url) }]),
   ...assets.map((a) => [a.id, a]),
 ]);
+// Template defaults rely on the original pinterestPhotos order and length.
+export const creditedPhotos = [
+  ...pinterestPhotos,
+  ...keepsakeAssets.filter((item) => item.source === "Pinterest"),
+];
 export const studioCount = assets.filter((a) => a.usage === "decoration").length;
 export const assetCategories = [
   "Flowers",

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { assetById, motifSvg, pinterestPhotos, heroVariantLayouts, effectiveSectionVariant } from "./library";
+import { assetById, motifSvg, creditedPhotos, heroVariantLayouts, effectiveSectionVariant } from "./library";
 import layoutCSS from "./layouts.css?raw";
 import curatedCSS from "./curated-layouts.css?raw";
 import weddingMotionCSS from "./wedding-motion.css?raw";
@@ -186,7 +186,7 @@ export function Wedding({ project: p, slug, preview = false }) {
     .map((id) => assetById.get(id))
     .filter((asset) => asset?.license?.startsWith("CC BY"));
   const usedPhotos = new Set([p.image, ...(p.gallery || []), ...p.sections.flatMap((s) => [s.image, ...(s.images || [])])]);
-  const pinterestCredits = pinterestPhotos.filter((photo) => usedPhotos.has(photo.url));
+  const pinterestCredits = creditedPhotos.filter((photo) => usedPhotos.has(photo.url));
   return (
     <div
       className="wedding"
