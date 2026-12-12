@@ -1,0 +1,69 @@
+/* Motion is limited to opacity and transforms; the page remains usable without JS. */
+@keyframes motion-rise {
+  from { opacity: 0; transform: translate3d(0, 16px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes motion-appear {
+  from { opacity: 0; transform: translate3d(0, 8px, 0) scale(.99); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes motion-breathe {
+  0%, 100% { opacity: .42; transform: scale(.92); }
+  50% { opacity: .8; transform: scale(1.08); }
+}
+@keyframes motion-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+.motion-reveal[data-motion-pending] { opacity: 0; transform: translate3d(0, 22px, 0); }
+.motion-reveal { transition: opacity .55s ease, transform .65s cubic-bezier(.2,.75,.2,1); }
+.hero-copy > * { animation: motion-rise .7s both cubic-bezier(.2,.75,.2,1); }
+.hero-copy > :nth-child(2) { animation-delay: .07s; }
+.hero-copy > :nth-child(3) { animation-delay: .14s; }
+.hero-copy > :nth-child(4) { animation-delay: .21s; }
+.hero-copy > :nth-child(n+5) { animation-delay: .28s; }
+.hero-visual { animation: motion-appear .85s .12s both cubic-bezier(.2,.75,.2,1); }
+.hero-visual .hero-bg { transform: scale(1.06); }
+.hero-website { animation: motion-rise .8s .3s both cubic-bezier(.2,.75,.2,1); }
+.floating-note { animation: motion-appear .6s .7s both cubic-bezier(.2,.75,.2,1); }
+.library-tabs, .collection-heading, .filter-row { animation: motion-rise .4s both ease-out; }
+.catalog-grid .catalog-card:not([data-motion-pending]) { animation: motion-appear .48s both cubic-bezier(.2,.75,.2,1); animation-delay: min(calc(var(--motion-index, 0) * 35ms), 350ms); }
+.catalog-card .card-image, .project-card, .new-website, .studio-announcement {
+  transition: transform .3s cubic-bezier(.2,.75,.2,1), box-shadow .3s ease, border-color .3s ease;
+}
+@media (hover: hover) {
+  .catalog-card:hover .card-image { transform: translateY(-4px); box-shadow: 0 14px 32px #28301b16; }
+  .project-card:hover, .new-website:hover, .studio-announcement:hover { transform: translateY(-3px); box-shadow: 0 15px 35px #28301b14; }
+  .nav-item:hover svg, .primary:hover svg, .secondary:hover svg { transform: translateX(3px); }
+  .favorite-button:hover svg { transform: scale(1.18); }
+}
+.nav-item svg, .primary svg, .secondary svg, .favorite-button svg { transition: transform .25s cubic-bezier(.2,.75,.2,1); }
+.favorite-button.saved svg { animation: motion-appear .32s cubic-bezier(.2,.75,.2,1); }
+.catalog-card button:active, .primary:active, .secondary:active, .nav-item:active, .new-website:active { transform: scale(.97); }
+.empty-state > svg, .new-website > span { animation: motion-breathe 3s ease-in-out infinite; }
+.editor { animation: motion-appear .35s both ease-out; }
+.editor-fields { animation: motion-rise .3s both ease-out; }
+.editor-tabs button { transition: color .2s ease, border-color .2s ease, transform .2s ease; }
+@media (hover: hover) { .editor-tabs button:hover { transform: translateY(-2px); } }
+.editor-canvas .wedding { transition: opacity .25s ease; }
+.published-loading { min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 20px; background: #f7f5ef; color: #525d43; }
+.published-loading .logo-mark { animation: motion-breathe 1.6s ease-in-out infinite; }
+.published-loading p { font-family: var(--serif, Georgia, serif); font-size: 23px; }
+.published-loading-bar { width: min(220px, 65vw); height: 3px; background: #d6d9ce; overflow: hidden; border-radius: 5px; }
+.published-loading-bar::after { content: ""; display: block; width: 45%; height: 100%; background: #657253; animation: motion-sweep 1.4s ease-in-out infinite alternate; }
+
+@supports (animation-timeline: view()) {
+  @keyframes motion-parallax { from { transform: translateY(-3%) scale(1.08); } to { transform: translateY(3%) scale(1.08); } }
+  .hero-visual .hero-bg { animation: motion-parallax linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-reveal, .motion-reveal[data-motion-pending] { opacity: 1 !important; transform: none !important; }
+  .hero-visual .hero-bg { transform: none !important; }
+  .hero-copy > *, .hero-visual, .hero-website, .floating-note, .library-tabs, .collection-heading, .filter-row,
+  .catalog-grid .catalog-card, .catalog-grid .catalog-card:not([data-motion-pending]),
+  .favorite-button.saved svg, .empty-state > svg, .new-website > span,
+  .editor, .editor-fields, .published-loading .logo-mark, .published-loading-bar::after { animation: none !important; }
+  .catalog-card .card-image, .project-card, .new-website, .studio-announcement, .nav-item svg,
+  .primary svg, .secondary svg, .favorite-button svg, .motion-reveal, .editor-tabs button { transition: none !important; }
+}

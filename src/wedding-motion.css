@@ -1,0 +1,34 @@
+@keyframes wedding-arrive {
+  from { opacity: 0; transform: translate3d(0, 16px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes wedding-bloom {
+  from { opacity: 0; transform: scale(.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+.wedding { scroll-behavior: smooth; }
+.wedding .w-nav { animation: wedding-arrive .5s both ease-out; }
+.wedding .w-hero .hero-content { animation: wedding-arrive .8s .12s both cubic-bezier(.2,.75,.2,1); }
+.wedding .w-hero .w-art { animation: wedding-bloom .9s .3s both ease-out; }
+.wedding .w-hero .hero-img { transition: filter .5s ease; }
+.wedding .w-button { transition: transform .25s cubic-bezier(.2,.75,.2,1), box-shadow .25s ease, background-color .25s ease; }
+.wedding .w-faq details, .wedding .w-form input, .wedding .w-form select, .wedding .w-form textarea { transition: background-color .25s ease, border-color .25s ease, box-shadow .25s ease; }
+.wedding .w-faq details[open] { background: color-mix(in srgb, var(--soft) 15%, transparent); }
+.wedding .w-form :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.wedding [data-motion-reveal][data-motion-pending], .wedding .motion-reveal[data-motion-pending] { opacity: 0; transform: translate3d(0, 22px, 0); }
+.wedding [data-motion-reveal], .wedding .motion-reveal { transition: opacity .55s ease, transform .65s cubic-bezier(.2,.75,.2,1); }
+@media (hover: hover) {
+  .wedding .w-button:hover { transform: translateY(-3px); box-shadow: 0 10px 20px #0002; }
+  .wedding .w-gallery img:hover { filter: brightness(1.06); }
+}
+.wedding .w-button:active { transform: scale(.97); }
+.wedding .w-form button:disabled { box-shadow: none; transform: none; cursor: progress; }
+.wedding .w-panel > h3:first-child { animation: wedding-arrive .5s both ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .wedding { scroll-behavior: auto; }
+  .wedding .w-nav, .wedding .w-hero .hero-content, .wedding .w-hero .w-art { animation: none !important; }
+  .wedding .motion-reveal, .wedding .motion-reveal[data-motion-pending], .wedding [data-motion-reveal] { opacity: 1 !important; transform: none !important; }
+  .wedding .w-button, .wedding .w-hero .hero-img, .wedding .w-faq details,
+  .wedding .w-form input, .wedding .w-form select, .wedding .w-form textarea,
+  .wedding .motion-reveal, .wedding [data-motion-reveal] { transition: none !important; }
+}

@@ -2,6 +2,7 @@ import studioAssets from "./studio-assets.json" with { type: "json" };
 import commonsArt from "./commons-art.json" with { type: "json" };
 import approvedCutouts from "./approved-cutouts.json" with { type: "json" };
 import existingCutouts from "./existing-cutouts.json" with { type: "json" };
+import { additionalLayouts } from "./layout-recipes.js";
 import atelierAssets from "./atelier-assets.json" with { type: "json" };
 import galleryAtelierPhotos from "./atelier-photos.json" with { type: "json" };
 import galleryPinterestPhotos from "./pinterest-photos.json" with { type: "json" };
@@ -52,9 +53,24 @@ export const pexelsPhotos = [
   sourceUrl: `https://www.pexels.com/photo/${id}/`,
   kind: "Photography",
 }));
-// Discovered on Unsplash's Pinterest board; downloaded from the original
-// Unsplash page under its free photo license, not from Pinterest's CDN.
-export const pinterestPhotos = [{
+// Full photographs selected from Pinterest for layouts and the photo picker.
+// Keep a link to the specific Pin with each image used on a wedding page.
+export const pinterestPhotos = [
+  ["pinterest-couple", "A quiet wedding portrait", "048b36de929782f4a218687ea3f0edaf", "830210512565349833", "1200x"],
+  ["pinterest-lilies", "White lilies on silk", "5f4c1535665a49cb5fcadd28d211e663", "51861833204443204", "736x"],
+  ["pinterest-bouquet", "Bridal bouquet in hand", "a3f516a4a66fc845a94907378efa87d1", "717268678202909436", "736x"],
+  ["pinterest-reception", "Candlelit reception table", "e32b61f0853415c5cb402fab68bc96f9", "65794844550970410", "1200x"],
+  ["pinterest-blue-reception", "Blue floral reception", "c6fb457d0968983c80b2e7e8ce41bdae", "723109283980380839", "736x"],
+  ["pinterest-veil", "A kiss beneath the veil", "4d96b75e5baec8659950dea5cae8bf0b", "525091637828887854", "736x"],
+  ["pinterest-motion", "Running into forever", "39042670352b971ef18c11c3b13b288a", "1101482021414220816", "1200x"],
+].map(([id, name, imageId, pinId, size]) => ({
+  id, name,
+  url: `/photos/${id}.jpg`,
+  originalUrl: `https://i.pinimg.com/${size}/${imageId.slice(0, 2)}/${imageId.slice(2, 4)}/${imageId.slice(4, 6)}/${imageId}.jpg`,
+  source: "Pinterest",
+  sourceUrl: `https://www.pinterest.com/pin/${pinId}/`,
+  kind: "Photography",
+})).concat([{
   id: "pinterest-unsplash-floral",
   name: "Soft pastel flowers — Planet Volumes",
   url: assetUrl("/photos/pinterest-unsplash-floral.jpg"),
@@ -63,7 +79,7 @@ export const pinterestPhotos = [{
   sourceUrl: "https://unsplash.com/photos/abstract-blurred-flowers-in-soft-pastel-colors-vT4PzlxQsPg",
   pinterestUrl: "https://www.pinterest.com/pin/526147168990916245/",
   kind: "Photography",
-}];
+}]);
 // Individually reviewed for the Atelier collection. The source pages are kept
 // with each bundled image so the editor can show the original photo credit.
 export const atelierPhotos = [
@@ -415,7 +431,9 @@ styleDefinitions.push(
   ["Retro", "Cherry on Top", "A love that feels like sunshine.", "Daisy & Max", 2, 170, "poster"],
 );
 const editionNames = ["Original", "Daylight", "Evening", "Keepsake", "Dawn", "Midnight", "Bloom", "Velvet", "Pearl", "Rose", "Golden", "Storybook", "Meadow", "Moonlight", "Summer", "Winter", "Heirloom", "Celebration"];
-const heroLayouts = ["botanical", "royal", "minimal", "coastal", "editorial", "classic", "arch", "split", "poster", "ornate", "garland", "letter", "column", "panorama", "deco", "gallery-wall"];
+export const heroLayouts = ["botanical", "royal", "minimal", "coastal", "editorial", "classic", "arch", "split", "poster", "ornate", "garland", "letter", "column", "panorama", "deco", "gallery-wall", "filmstrip", "vignette", "album", "ribbon", "chapel", "sunset", "polaroid", "modernist", "folio", "cinema"];
+export const heroVariantLayouts = ["botanical", "split", "editorial", "royal", "minimal", "classic", "arch", "coastal", ...heroLayouts.filter((name) => !["botanical", "split", "editorial", "royal", "minimal", "classic", "arch", "coastal"].includes(name))];
+const directlyValidHeroLayouts = new Set([...heroLayouts.slice(0, 16), "folio", "cinema", "chapel", "ribbon"]);
 export const templates = Array.from({ length: editionNames.length }, (_, v) =>
   styleDefinitions.map(
     ([style, name, tagline, couple, img, pal, layout], i) => ({
@@ -483,16 +501,93 @@ export const layoutNames = [
   "Cards",
   "Soft arch",
   "Full bleed",
+  "Timeline",
+  "Mosaic",
+  "Double border",
+  "Side note",
+  "Postcard",
+  "Ribbon",
+  "Two columns",
+  "Inset",
+  "Scalloped",
+  "Portrait",
+  "Spotlight",
+  "Ruled",
+  ...additionalLayouts.map((layout) => layout.name),
 ];
+// Each entry has a content-specific composition, reviewed separately from the recipe grid.
+export const curatedLayouts = [
+  ["story", "Opening letter"], ["story", "Chapter divider"], ["story", "Portrait memoir"],
+  ["gallery", "Wedding photo journal"], ["gallery", "Film contact sheet"], ["gallery", "Gallery diptych"],
+  ["schedule", "Ceremony program"], ["schedule", "Evening timeline"], ["schedule", "Numbered agenda"],
+  ["rsvp", "Invitation card"], ["rsvp", "Response slip"], ["rsvp", "Formal reply"],
+  ["venue", "Destination feature"], ["venue", "Location postcard"], ["venue", "Arrival guide"],
+  ["faq", "Guest notes"], ["faq", "Question index"], ["faq", "Open details"],
+  ["countdown", "Save the date"], ["countdown", "Timepiece"], ["countdown", "Date window"],
+  ["footer", "Colophon"], ["footer", "Final note"], ["footer", "Closing ribbon"],
+].map(([kind, name], index) => ({
+  id: `section-curated-${index}`, name: `${kind.replaceAll("-", " ").replace(/\b\w/g, (c) => c.toUpperCase())} · ${name}`,
+  kind, layout: name, variant: 80 + index, curated: true,
+  ...([0, 1, 2].includes(index) ? { image: pinterestPhotos[[0, 6, 5][index]].url } : {}),
+  ...(index === 3 ? { images: [0, 1, 2, 3].map((i) => pinterestPhotos[i].url) } : {}),
+  ...(index === 4 ? { images: pinterestPhotos.map((photo) => photo.url) } : {}),
+  ...(index === 5 ? { images: [pinterestPhotos[5].url, pinterestPhotos[6].url] } : {}),
+  ...([12, 13].includes(index) ? { image: pinterestPhotos[index === 12 ? 4 : 3].url } : {}),
+}));
 export const sections = sectionTypes.flatMap((kind) =>
-  layoutNames.map((layout, variant) => ({
+  (kind === "hero" ? heroVariantLayouts.map((name) => name.replaceAll("-", " ")) : layoutNames).map((layout, variant) => ({
     id: `${kind}-${variant}`,
     name: `${kind.replaceAll("-", " ").replace(/\b\w/g, (c) => c.toUpperCase())} · ${layout}`,
     kind,
     variant,
     layout,
+    ...(kind === "hero" ? { heroLayout: heroVariantLayouts[variant] } : {}),
   })),
-);
+).concat(curatedLayouts);
+export function storedSectionChoice(item) {
+  const { id, kind, variant } = item;
+  return {
+    id: item.id,
+    kind,
+    variant: variant <= 7 ? variant : 0,
+    ...(variant > 7 ? { layoutId: id } : {}),
+    ...(kind === "hero" ? { heroLayout: directlyValidHeroLayouts.has(heroVariantLayouts[variant]) ? heroVariantLayouts[variant] : "botanical" } : {}),
+    ...(item.image ? { image: item.image } : {}),
+    ...(item.images ? { images: item.images } : {}),
+  };
+}
+export function effectiveSectionVariant(section) {
+  const layoutId = section.layoutId?.replace(/^(?:curated|curated-section)-(\d+)$/, "section-curated-$1");
+  const choice = layoutId && sections.find((x) => x.id === layoutId && x.kind === section.kind);
+  return choice ? choice.variant : section.variant;
+}
+export function normalizeLayoutProject(project) {
+  const savedHero = project.layout;
+  return {
+    ...project,
+    layout: directlyValidHeroLayouts.has(project.layout) ? project.layout : "botanical",
+    sections: (project.sections || []).map((section) => {
+      const next = { ...section };
+      if (/^(?:curated|curated-section)-\d+$/.test(next.layoutId || "")) {
+        next.layoutId = next.layoutId.replace(/^(?:curated-section|curated)-(\d+)$/, "section-curated-$1");
+      }
+      if (next.kind === "hero" && !next.layoutId && !next.heroLayout && !directlyValidHeroLayouts.has(savedHero) && heroVariantLayouts.indexOf(savedHero) >= 16) {
+        next.layoutId = `hero-${heroVariantLayouts.indexOf(savedHero)}`;
+      }
+      if (next.variant > 7) {
+        next.layoutId ||= next.variant >= 80
+          ? sections.find((item) => item.kind === next.kind && item.variant === next.variant)?.id
+          : `${next.kind}-${next.variant}`;
+        next.variant = 0;
+      }
+      if (next.kind === "hero" && next.heroLayout && !directlyValidHeroLayouts.has(next.heroLayout)) {
+        next.layoutId ||= `hero-${heroVariantLayouts.indexOf(next.heroLayout)}`;
+        next.heroLayout = "botanical";
+      }
+      return next;
+    }),
+  };
+}
 export const motifNames = [
   "Petal",
   "Botanical",
@@ -944,8 +1039,10 @@ export function createProject(template) {
     gallery: template.gallery ? structuredClone(template.gallery) : [photos[1].url, photos[2].url, photos[8].url],
     palette: template.palette.colors,
     font: template.font,
-    layout: template.layout,
-    sections: structuredClone(template.sections),
+    layout: directlyValidHeroLayouts.has(template.layout) ? template.layout : "botanical",
+    sections: structuredClone(template.sections).map((section) => section.kind === "hero" && !directlyValidHeroLayouts.has(template.layout)
+      ? { ...section, layoutId: `hero-${heroVariantLayouts.indexOf(template.layout)}` }
+      : section),
     updatedAt: Date.now(),
   };
 }
