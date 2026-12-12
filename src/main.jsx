@@ -55,6 +55,9 @@ import {
 } from "./library";
 import { Wedding, useFont, safeUrl, dateLabel } from "./Wedding";
 import "./styles.css";
+import "./studio.css";
+import { Cover, FontPreview } from "./Studio.jsx";
+import { byHeading, moods } from "./typography.js";
 import {
   AssetVisual,
   StudioBanner,
@@ -536,14 +539,13 @@ function App() {
             </button>
           </div>
         </header>
-        <main className="main-content">
+        <main className="main-content" key={page}>
+          {page === "Templates" ? <Cover /> : (
           <div className="page-heading">
             <div>
               <div className="eyebrow">A LITTLE PLACE FOR YOUR FOREVER</div>
               <h1>
-                {page === "Templates"
-                  ? "Your love. Your story. Your website."
-                  : page === "My websites"
+                {page === "My websites"
                     ? "Your happily ever after, in progress."
                     : page === "Favorites"
                       ? "A collection close to your heart."
@@ -556,9 +558,7 @@ function App() {
                             : "The finishing touches, all here."}
               </h1>
               <p>
-                {page === "Templates"
-                  ? "Start with something beautiful. Make it unmistakably you."
-                  : page === "My websites"
+                {page === "My websites"
                     ? "Pick up where you left off. Every little detail is saved on this browser."
                     : page === "Favorites"
                       ? "All the things you love, saved in one beautiful place."
@@ -567,75 +567,6 @@ function App() {
             </div>
             <Art index={2} color="#bcc6a8" className="tiny-flower" />
           </div>
-          {page === "Templates" && (
-            <section className="hero-banner">
-              <div className="hero-copy">
-                <span className="hero-label">
-                  <span /> MADE FOR YOUR KIND OF LOVE
-                </span>
-                <h2>
-                  A beautiful beginning.
-                  <br />
-                  <em>Without a price tag.</em>
-                </h2>
-                <p>
-                  Thoughtfully designed wedding websites.
-                  <br />
-                  Every template. Every feature. Forever free.
-                </p>
-                <button
-                  className="primary"
-                  onClick={() =>
-                    document
-                      .getElementById("collection")
-                      .scrollIntoView({ behavior: "smooth", block: "start" })
-                  }
-                >
-                  Find your perfect template <ArrowRight size={16} />
-                </button>
-                <div className="hero-proof">
-                  <span className="mini-avatars">
-                    <img src={photos[1].url} alt="" />
-                    <img src={photos[7].url} alt="" />
-                    <img src={photos[10].url} alt="" />
-                  </span>
-                  <span>For every couple. For every kind of forever.</span>
-                </div>
-              </div>
-              <div className="hero-visual">
-                <img
-                  className="hero-bg"
-                  src={photos[2].url}
-                  alt="A romantic garden wedding table with flowers"
-                />
-                <div className="hero-shade" />
-                <div className="hero-website">
-                  <div className="hero-mini-nav">
-                    O & J <span>OUR STORY　 THE DAY　 RSVP</span>
-                  </div>
-                  <Art index={1} className="hero-branch" />
-                  <span className="eyebrow">THE BEGINNING OF FOREVER</span>
-                  <h3>
-                    Olivia <i>&</i> James
-                  </h3>
-                  <p>Some things are meant to be.</p>
-                  <img
-                    src={photos[1].url}
-                    alt="A couple celebrating their wedding"
-                  />
-                  <span className="hero-mini-date">
-                    JUNE 21, 2027 · LAKE COMO, ITALY
-                  </span>
-                  <span className="hero-mini-button">WE SAVED YOU A SEAT</span>
-                </div>
-                <div className="floating-note">
-                  <span>♡</span> A website as lovely as your story.
-                </div>
-                <span className="hero-caption">
-                  THE OLIVE & IVORY COLLECTION
-                </span>
-              </div>
-            </section>
           )}
           {page === "Templates" && (
             <div className="library-stats">
@@ -765,7 +696,7 @@ function App() {
                         ]
                       : page === "Photos & assets"
                         ? ["All styles", ...assetCategories]
-                        : ["All styles"]
+                        : page === "Typography" ? ["All styles", ...moods] : ["All styles"]
                   ).map((name) => (
                     <button
                       key={name}
@@ -1211,7 +1142,7 @@ function App() {
                 {templates.length}
                 template configurations across 32 wedding styles and 20 hero layouts,
                 160 sections across 20 content types and eight layouts, 240 palettes,
-                80 Google Fonts, and {assets.length} photos and artworks including{" "}
+                {fonts.length} Google Fonts, and {assets.length} photos and artworks including{" "}
                 {studioCount} studio and sourced decorative pieces.
               </p>
               <p>
@@ -1221,8 +1152,7 @@ function App() {
               </p>
               <p>
                 Photography is served by Unsplash and Pexels. Each photo in the
-                library includes a source link. Fonts are served by Google
-                Fonts. Original Voweb artwork is free to use in your wedding
+                library includes a source link. We host the fonts locally. Original Voweb artwork is free to use in your wedding
                 website.
               </p>
               <p>
@@ -1247,18 +1177,6 @@ function App() {
           {toast}
         </div>
       )}
-    </div>
-  );
-}
-function FontPreview({ item }) {
-  useFont(item.name);
-  return (
-    <div
-      className="font-preview"
-      style={{ fontFamily: `"${item.name}",serif` }}
-    >
-      <span>Aa</span>
-      <p>The beginning of forever.</p>
     </div>
   );
 }
@@ -1672,7 +1590,7 @@ function Editor({ project: p, update, onClose, notify }) {
   }, [picker, search]);
   const pickerItems = picker
     ? (catalog[picker] || []).filter((x) =>
-        (x.name + " " + x.kind).toLowerCase().includes(search.toLowerCase()),
+        [x.name, x.kind, x.style, x.body].join(" ").toLowerCase().includes(search.toLowerCase()),
       )
     : [];
   return (
@@ -1981,7 +1899,7 @@ function Editor({ project: p, update, onClose, notify }) {
                       setSearch("");
                     }}
                   >
-                    Explore 80 <ArrowRight size={13} />
+                    Explore {fonts.length} <ArrowRight size={13} />
                   </button>
                 </h4>
                 <button
@@ -1992,7 +1910,7 @@ function Editor({ project: p, update, onClose, notify }) {
                   }}
                   style={{ fontFamily: `"${p.font}",serif` }}
                 >
-                  Aa <span>{p.font}</span>
+                  Aa <span>{p.font}{byHeading.has(p.font) && ` + ${byHeading.get(p.font).body}`}</span>
                   <ChevronDown size={16} />
                 </button>
                 <label className="field">
@@ -2249,6 +2167,15 @@ function Editor({ project: p, update, onClose, notify }) {
               />
             </label>
           </div>
+          {picker === "Typography" && (
+            <div className="type-moods">
+              {["", ...moods].map(mood => (
+                <button key={mood} aria-pressed={search === mood} onClick={() => setSearch(mood)}>
+                  {mood || "All fonts"}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="picker-grid">
             {pickerItems.slice(0, pickerLimit).map((item) => (
               <button
@@ -2263,7 +2190,7 @@ function Editor({ project: p, update, onClose, notify }) {
                     ))}
                   </div>
                 ) : picker === "Typography" ? (
-                  <span className="picker-font">{item.name}</span>
+                  <FontPreview item={item} couple={p.couple} />
                 ) : picker === "Sections" ? (
                   <SectionThumb item={item} />
                 ) : item.url ? (
