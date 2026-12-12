@@ -11,7 +11,7 @@ import { additionalLayouts } from "./layout-recipes.js";
 import atelierAssets from "./atelier-assets.json" with { type: "json" };
 import galleryAtelierPhotos from "./atelier-photos.json" with { type: "json" };
 import keepsakeAssets from "./keepsake-assets.json" with { type: "json" };
-import galleryPinterestPhotos from "./pinterest-photos.json" with { type: "json" };
+import weddingPhotography from "./assets-photography.json" with { type: "json" };
 import { studioDirections } from "./studio-collection.js";
 import { newDesigns, newDesignPalettes } from "./next-designs.js";
 export const assetUrl = (path) => path;
@@ -671,6 +671,10 @@ const originalAssets = colorFamilies
     })),
   )
   .concat(photos, pexelsPhotos, pinterestPhotos, atelierPhotos);
+// Keep legacy IDs usable for saved sites and template lookups.
+const venueAliases = new Map(weddingPhotography
+  .filter((item) => item.legacyId)
+  .map((item) => [item.legacyId, item]));
 const atelierColors = [
   "#975d73", "#527564", "#46526f", "#906435", "#6b5c85", "#3e777c",
   "#955b4e", "#8d577a", "#64724b", "#424a50", "#a66862", "#68475f",
@@ -703,11 +707,11 @@ export const assetOptions = [
     return palette ? { ...asset, color: atelierColors[Number(palette[1])] } : asset;
   }),
   ...galleryAtelierPhotos,
-  ...galleryPinterestPhotos,
+  ...weddingPhotography,
   ...extraPhotos,
   ...herbarium,
   ...originalAssets,
-  ...keepsakeAssets,
+  ...keepsakeAssets.filter((item) => item.source !== "Pinterest"),
 ];
 const designs = new Map();
 for (const option of assetOptions) {
@@ -724,12 +728,16 @@ export const assets = Array.from(designs.values(), (options) =>
 export const assetById = new Map([
   ...commonsArt.map((a) => [a.id, { ...a, url: `/previews/${a.url.split("/").at(-1)}` }]),
   ...studioAssets.map((a) => [a.id, { ...a, url: assetUrl(a.url) }]),
+  ...keepsakeAssets.map((item) => [item.id, item]),
+  ...venueAliases,
   ...assetOptions.map((a) => [a.id, a]),
 ]);
 // Template defaults rely on the original pinterestPhotos order and length.
 export const creditedPhotos = [
   ...pinterestPhotos,
   ...keepsakeAssets.filter((item) => item.source === "Pinterest"),
+  // Wedding resolves legacy venue credits separately by filename.
+  ...weddingPhotography.filter((item) => !item.legacyId && item.source === "Pinterest"),
 ];
 export const studioCount = assets.filter((a) => a.usage === "decoration").length;
 export const assetCategories = [
