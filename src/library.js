@@ -7,6 +7,7 @@ import atelierAssets from "./atelier-assets.json" with { type: "json" };
 import galleryAtelierPhotos from "./atelier-photos.json" with { type: "json" };
 import galleryPinterestPhotos from "./pinterest-photos.json" with { type: "json" };
 import { studioDirections } from "./studio-collection.js";
+import { newDesigns, newDesignPalettes } from "./next-designs.js";
 export const assetUrl = (path) => path;
 export const photo = (id, w = 1200) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`;
@@ -400,9 +401,9 @@ styleDefinitions.push(
   ["Retro", "Cherry on Top", "A love that feels like sunshine.", "Daisy & Max", 2, 170, "poster"],
 );
 const editionNames = ["Original", "Daylight", "Evening", "Keepsake", "Dawn", "Midnight", "Bloom", "Velvet", "Pearl", "Rose", "Golden", "Storybook", "Meadow", "Moonlight", "Summer", "Winter", "Heirloom", "Celebration"];
-export const heroLayouts = ["botanical", "royal", "minimal", "coastal", "editorial", "classic", "arch", "split", "poster", "ornate", "garland", "letter", "column", "panorama", "deco", "gallery-wall", "filmstrip", "vignette", "album", "ribbon", "chapel", "sunset", "polaroid", "modernist", "folio", "cinema"];
+export const heroLayouts = ["botanical", "royal", "minimal", "coastal", "editorial", "classic", "arch", "split", "poster", "ornate", "garland", "letter", "column", "panorama", "deco", "gallery-wall", "filmstrip", "vignette", "album", "ribbon", "chapel", "sunset", "polaroid", "modernist", "folio", "cinema", "coverline", "diptych-cover", "terrace", "silver-screen", "notebook", "archive"];
 export const heroVariantLayouts = ["botanical", "split", "editorial", "royal", "minimal", "classic", "arch", "coastal", ...heroLayouts.filter((name) => !["botanical", "split", "editorial", "royal", "minimal", "classic", "arch", "coastal"].includes(name))];
-const directlyValidHeroLayouts = new Set([...heroLayouts.slice(0, 16), "folio", "cinema", "chapel", "ribbon"]);
+const directlyValidHeroLayouts = new Set([...heroLayouts.slice(0, 16), "folio", "cinema", "chapel", "ribbon", "coverline", "diptych-cover", "terrace", "silver-screen", "notebook", "archive"]);
 export const templates = Array.from({ length: editionNames.length }, (_, v) =>
   styleDefinitions.map(
     ([style, name, tagline, couple, img, pal, layout], i) => ({
@@ -959,6 +960,33 @@ templates.splice(atelierDesigns.length, 0, ...studioDirections.flatMap((directio
       tags: [style, "Studio collection", composition],
     };
   });
+}));
+const editorialSectionOrder = {
+  "coverline": ["hero", "story", "gallery", "schedule", "venue", "countdown", "rsvp", "faq"],
+  "diptych-cover": ["hero", "gallery", "story", "schedule", "venue", "countdown", "rsvp", "faq"],
+  "terrace": ["hero", "story", "venue", "schedule", "gallery", "countdown", "rsvp", "faq"],
+  "silver-screen": ["hero", "countdown", "story", "schedule", "gallery", "venue", "rsvp", "faq"],
+  "notebook": ["hero", "story", "gallery", "venue", "schedule", "countdown", "rsvp", "faq"],
+  "archive": ["hero", "gallery", "story", "schedule", "venue", "countdown", "rsvp", "faq"],
+};
+templates.unshift(...newDesigns.map(([name, style, layout, couple, tagline, imageId, galleryIds, paletteId, font, location, story], i) => {
+  const id = `editorial-design-${i}`;
+  const resolvePhoto = (photoId) => {
+    const asset = assetById.get(photoId);
+    if (!asset?.url) throw new Error(`Missing photograph ${photoId} in ${name}`);
+    return asset.url;
+  };
+  return {
+    id, name, style, layout, couple, tagline, location, story,
+    image: resolvePhoto(imageId),
+    gallery: galleryIds.map(resolvePhoto),
+    palette: { id: `${id}-palette`, name, colors: newDesignPalettes[paletteId] },
+    font, variant: 0, decorations: [],
+    sections: editorialSectionOrder[layout].map((kind, k) => ({
+      id: `${id}-${kind}`, kind, variant: [0, 1, 6, 3, 2, 5, 0, 4][k],
+    })),
+    tags: [style, "Editorial collection", layout],
+  };
 }));
 export const catalog = {
   Templates: templates,
