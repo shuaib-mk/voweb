@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 import { assetById, motifSvg, pinterestPhotos, heroVariantLayouts, effectiveSectionVariant } from "./library";
 import layoutCSS from "./layouts.css?raw";
 import curatedCSS from "./curated-layouts.css?raw";
+import weddingMotionCSS from "./wedding-motion.css?raw";
+import { useMotionReveals } from "./motion.js";
 import { additionalLayoutCSS } from "./layout-recipes.js";
 export function useFont(font) {
   useEffect(() => {
@@ -174,6 +176,7 @@ function DecorLayer({ project: p, kind }) {
   );
 }
 export function Wedding({ project: p, slug, preview = false }) {
+  useMotionReveals(!preview);
   const date = dateLabel(p.date),
     days = Math.max(
       0,
@@ -196,7 +199,7 @@ export function Wedding({ project: p, slug, preview = false }) {
         "--hero": `url("${safeUrl(p.image)}")`,
       }}
     >
-      <style>{weddingCSS + decorationCSS + layoutCSS + additionalLayoutCSS + curatedCSS}</style>
+      <style>{weddingCSS + decorationCSS + layoutCSS + additionalLayoutCSS + curatedCSS + weddingMotionCSS}</style>
       <nav className="w-nav">
         <a href="#hero">{p.couple}</a>
         <div>
@@ -300,6 +303,7 @@ export function Wedding({ project: p, slug, preview = false }) {
             data-curated={chosen >= 80 ? chosen : undefined}
             id={s.kind}
             key={s.id + "-" + i}
+            data-motion-reveal=""
           >
             <DecorLayer project={p} kind={s.kind} />
             <div className="w-panel">
@@ -447,7 +451,7 @@ export function Wedding({ project: p, slug, preview = false }) {
           </section>
         );
       })}
-      <footer className="w-footer">
+      <footer className="w-footer motion-reveal">
         Made with love. Made with Voweb.
         <small>
           Photography: Unsplash & Pexels · Original artwork: Voweb

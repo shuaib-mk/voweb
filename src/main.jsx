@@ -63,6 +63,8 @@ import {
 import { Wedding, useFont, safeUrl, dateLabel } from "./Wedding";
 import { additionalLayouts, compositions, treatments } from "./layout-recipes.js";
 import "./styles.css";
+import "./motion.css";
+import { useMotionReveals } from "./motion.js";
 import {
   AssetVisual,
   StudioBanner,
@@ -230,6 +232,7 @@ function SectionThumb({ item }) {
   );
 }
 function App() {
+  useMotionReveals();
   const [page, setPage] = useState(
       location.hash === "#assets" ? "Photos & assets" : "Templates",
     ),
@@ -637,7 +640,7 @@ function App() {
             </section>
           )}
           {page === "Templates" && (
-            <div className="library-stats">
+            <div className="library-stats motion-reveal">
               <span>
                 <LayoutGrid size={15} />
                 <b>{templates.length}</b> complete templates
@@ -679,7 +682,7 @@ function App() {
           )}
           {isLibrary && (
             <>
-              <div className="library-tabs" id="collection">
+              <div className="library-tabs motion-reveal" id="collection" key={page}>
                 {tabs.map((name) => {
                   const Icon = icons[name];
                   return (
@@ -695,7 +698,7 @@ function App() {
                   );
                 })}
               </div>
-              <div className="collection-heading">
+              <div className="collection-heading motion-reveal" key={page}>
                 <h2>
                   {page === "Templates"
                     ? "Find the one."
@@ -886,7 +889,7 @@ function App() {
                   <p>Create another beautiful wedding website</p>
                 </button>
                 {projects.map((p) => (
-                  <article className="project-card" key={p.id}>
+                  <article className="project-card motion-reveal" key={p.id}>
                     <TemplateThumb
                       item={{
                         ...templates.find((t) => t.id === p.templateId),
@@ -920,14 +923,16 @@ function App() {
           ) : (
             <>
               <div
+                key={page}
                 className={`catalog-grid ${page === "Color palettes" ? "palette-grid" : page === "Typography" ? "font-grid" : page === "Photos & assets" ? "asset-grid" : ""}`}
               >
                 {items.slice(0, limit).map((item, index) => {
                   const type = item._type || page;
                   return (
                     <article
-                      className={`catalog-card ${type === "Templates" ? "template-card" : ""}`}
+                      className={`catalog-card motion-reveal ${type === "Templates" ? "template-card" : ""}`}
                       key={item.id}
+                      style={{ "--motion-index": index }}
                     >
                       <div
                         className="card-image"
@@ -1071,7 +1076,7 @@ function App() {
                 })}
               </div>
               {!items.length && (
-                <div className="empty-state">
+                <div className="empty-state motion-reveal">
                   <Search size={30} />
                   <h3>
                     {page === "Favorites"
@@ -1688,7 +1693,7 @@ function Editor({ project: p, update, onClose, notify }) {
               </button>
             ))}
           </div>
-          <div className="editor-fields">
+          <div className="editor-fields" key={tab}>
             {tab === "Details" ? (
               <>
                 <div className="editor-section-title">
@@ -2370,9 +2375,10 @@ function Published() {
   ) : project ? (
     <Wedding project={project} slug={slug} />
   ) : (
-    <div className="published-error">
+    <div className="published-loading" role="status" aria-live="polite">
       <Logo />
       <p>A beautiful story is on its way…</p>
+      <span className="published-loading-bar" aria-hidden="true" />
     </div>
   );
 }
